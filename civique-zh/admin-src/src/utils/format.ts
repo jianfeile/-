@@ -129,6 +129,10 @@ export function formatEur(cents: number): string {
   return `€${eur.toFixed(2)}`;
 }
 
+export function getPartnerLink(view: string): string {
+  return `https://kaocivique.com/partner#${view}`;
+}
+
 export function getRefLink(code: string): string {
   if (!code) return 'https://kaocivique.com/';
   return `https://kaocivique.com/?r=${encodeURIComponent(code)}`;

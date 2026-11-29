@@ -24,7 +24,7 @@ export async function ensure(env) {
   if (!d) return null;
   if (ready !== d) {
     await d.batch(SCHEMA.map((s) => d.prepare(s)));
-    for (const col of ['login TEXT']) { try { await d.prepare('ALTER TABLE users ADD COLUMN ' + col).run(); } catch { /* already there */ } }
+    for (const [table, col] of [['users', 'login TEXT'], ['refs', 'view TEXT']]) { try { await d.prepare('ALTER TABLE ' + table + ' ADD COLUMN ' + col).run(); } catch { /* already there */ } }
     ready = d;
   }
   return d;

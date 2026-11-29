@@ -62,6 +62,7 @@ export interface RefItem {
   name: string;
   pct: number;
   created: number;
+  view?: string; // key of the referrer's own page: /partner#<view>
 }
 
 export interface SaleItem {

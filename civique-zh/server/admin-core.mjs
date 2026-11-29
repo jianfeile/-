@@ -117,6 +117,7 @@ export async function patches(request, env) {
 }
 
 // ---------------------------------------------------------------- /api/admin
+const viewKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 const LIST = 'id, login, email, ref, created, paid_at, last_seen, country, city, ua, level, exam_date, unlocked, sum, (SELECT COUNT(*) FROM days WHERE days.user = users.id) AS days';
 export async function admin(request, env) {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
@@ -157,7 +158,10 @@ export async function admin(request, env) {
     return json({ ok: true });
   }
   if (op === 'refs') {
-    const rows = (await d.prepare('SELECT code, name, pct, created FROM refs ORDER BY created DESC LIMIT 2000').all()).results || [];
+    // every referrer has a page of their own: kaocivique.com/partner#<view>. Made here for those who have none yet.
+    const missing = (await d.prepare("SELECT code FROM refs WHERE view IS NULL OR view = ''").all()).results || [];
+    if (missing.length) await d.batch(missing.map((r) => d.prepare('UPDATE refs SET view = ?2 WHERE code = ?1').bind(r.code, viewKey())));
+    const rows = (await d.prepare('SELECT code, name, pct, created, view FROM refs ORDER BY created DESC LIMIT 2000').all()).results || [];
     return json({ ok: true, refs: rows });
   }
   if (op === 'ref-set') {          // a new referrer (the code is made up here unless one is given), or new details for one
@@ -173,8 +177,14 @@ export async function admin(request, env) {
       }
       if (!code) return json({ error: 'server' }, 500);
     } else if (body.fresh && await d.prepare('SELECT 1 AS x FROM refs WHERE code = ?1').bind(code).first()) return json({ error: 'taken' }, 409);
-    await d.prepare('INSERT INTO refs (code, name, pct, created) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(code) DO UPDATE SET name = excluded.name, pct = excluded.pct').bind(code, name, pct, Date.now()).run();
-    return json({ ok: true, code });
+    await d.prepare('INSERT INTO refs (code, name, pct, created, view) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(code) DO UPDATE SET name = excluded.name, pct = excluded.pct').bind(code, name, pct, Date.now(), viewKey()).run();
+    const row = await d.prepare('SELECT view FROM refs WHERE code = ?1').bind(code).first();
+    return json({ ok: true, code, view: row ? row.view : '' });
+  }
+  if (op === 'ref-view-new') {     // the referrer's page link leaked or should stop working: a new one, the old one dies
+    const view = viewKey();
+    await d.prepare('UPDATE refs SET view = ?2 WHERE code = ?1').bind(String(body.code || ''), view).run();
+    return json({ ok: true, view });
   }
   if (op === 'ref-del') {          // the link keeps working and past visits stay counted; the name just leaves the list
     await d.prepare('DELETE FROM refs WHERE code = ?1').bind(String(body.code || '')).run();

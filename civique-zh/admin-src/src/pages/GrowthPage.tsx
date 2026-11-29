@@ -6,6 +6,7 @@ import {
   Copy,
   Download,
   Edit3,
+  Eye,
   Plus,
   QrCode,
   RefreshCw,
@@ -24,6 +25,7 @@ import {
   formatParisMonth,
   formatRelativeTime,
   getLevelLabel,
+  getPartnerLink,
   getRefLink,
   getUserDisplayName,
   getUserIdentityLabel,
@@ -87,7 +89,7 @@ export const GrowthPage: React.FC<GrowthPageProps> = ({
   const [formSaving, setFormSaving] = useState(false);
 
   // Newly created referrer banner
-  const [createdRef, setCreatedRef] = useState<{ code: string; name: string } | null>(null);
+  const [createdRef, setCreatedRef] = useState<{ code: string; name: string; view?: string } | null>(null);
 
   // Confirm Delete Referrer
   const [deletingRef, setDeletingRef] = useState<RefItem | null>(null);
@@ -243,11 +245,11 @@ export const GrowthPage: React.FC<GrowthPageProps> = ({
         payload.fresh = true;
       }
 
-      const resp = await adminRequest<{ ok: true; code: string }>('ref-set', payload);
+      const resp = await adminRequest<{ ok: true; code: string; view?: string }>('ref-set', payload);
       await onRefreshRefs();
       setFormOpen(false);
       if (!editingCode) {
-        setCreatedRef({ code: resp.code, name });
+        setCreatedRef({ code: resp.code, name, view: resp.view });
         onToast('已添加推荐人');
       } else {
         onToast('已更新推荐人');
@@ -285,6 +287,12 @@ export const GrowthPage: React.FC<GrowthPageProps> = ({
   const handleCopy = async (code: string) => {
     const ok = await copyText(getRefLink(code));
     onToast(ok ? '推荐链接已复制' : '复制失败，请手动复制');
+  };
+  // the referrer's own page, where they see who came through their link and what is owed to them
+  const handleCopyPartner = async (view?: string) => {
+    if (!view) { onToast('刷新一下页面再试'); return; }
+    const ok = await copyText(getPartnerLink(view));
+    onToast(ok ? '推荐人后台链接已复制，发给对方即可' : '复制失败，请手动复制');
   };
 
   const handleExportRefsCsv = () => {
@@ -508,7 +516,18 @@ export const GrowthPage: React.FC<GrowthPageProps> = ({
                   <QrCode className="w-3.5 h-3.5" />
                   <span>生成海报与二维码</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopyPartner(createdRef.view)}
+                  className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#121B17] border border-[#00A66C]/30 text-xs font-medium text-[#101815] dark:text-[#EDF3F0] flex items-center gap-1.5"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>复制推荐人后台</span>
+                </button>
               </div>
+              <p className="text-xs text-[#5C6B64] dark:text-[#93A69D]">
+                “推荐人后台”是给对方自己看的页面：能看到通过他的链接进来多少人、多少人付费、他的佣金，还能下载他自己的海报。看不到任何人的电话和邮箱。
+              </p>
             </div>
           )}
 
@@ -727,6 +746,14 @@ export const GrowthPage: React.FC<GrowthPageProps> = ({
                         >
                           <QrCode className="w-3.5 h-3.5" />
                           <span>海报</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyPartner(r.view)}
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F6F8F7] dark:bg-[#192620] hover:bg-[#EAEFED] dark:hover:bg-[#22332B] text-xs font-medium text-[#101815] dark:text-[#EDF3F0] flex items-center gap-1 transition-colors"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>推荐人后台</span>
                         </button>
                         <button
                           type="button"

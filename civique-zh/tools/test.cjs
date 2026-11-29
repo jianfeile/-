@@ -65,12 +65,22 @@ async function stripeStandIn(url, opts) {
   }
   return reply(404, {});
 }
-let core = null, salesCore = null, adminCore = null;
+let core = null, salesCore = null, adminCore = null, partnerCore = null;
 
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
+      if (p === '/api/partner') {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', async () => {
+          const r = await partnerCore.partner(new Request('http://x/api/partner', { method: req.method, body: req.method === 'POST' ? Buffer.concat(chunks) : undefined }), ENV, stripeStandIn);
+          res.writeHead(r.status, { 'content-type': 'application/json' });
+          res.end(await r.text());
+        });
+        return;
+      }
       if (p === '/api/sync' || p === '/api/patches' || p === '/api/admin') {
         const chunks = [];
         req.on('data', (c) => chunks.push(c));
@@ -131,6 +141,7 @@ if (CODE) {
   core = await import(require('url').pathToFileURL(path.resolve(__dirname, '..', 'server', 'unlock-core.mjs')).href);
   salesCore = await import(require('url').pathToFileURL(path.resolve(__dirname, '..', 'server', 'sales-core.mjs')).href);
   adminCore = await import(require('url').pathToFileURL(path.resolve(__dirname, '..', 'server', 'admin-core.mjs')).href);
+  partnerCore = await import(require('url').pathToFileURL(path.resolve(__dirname, '..', 'server', 'partner-core.mjs')).href);
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
@@ -1593,6 +1604,39 @@ if (CODE) {
     check('admin: nothing is loaded from another site', external.length === 0, external.join());
     await ctx.close();
     await call({ token: full.token, op: 'device-del', id: oldDev.device });
+  }
+
+  // ---- a referrer's own page
+  console.log('referrer page');
+  {
+    const call = async (body) => adminCore.admin(new Request('http://x/api/admin', { method: 'POST', body: JSON.stringify(body) }), ENV, CF);
+    const ask = async (view) => partnerCore.partner(new Request('http://x/api/partner', { method: 'POST', body: JSON.stringify({ view }) }), ENV, stripeStandIn);
+    const tok = (await (await call({ key: ENV.ADMIN_KEY, op: 'login' })).json()).token;
+    const made = await (await call({ token: tok, op: 'ref-set', name: '小丽（朋友圈）', code: 'lili-01', pct: 40 })).json();
+    check('referrer page: each referrer gets a page key, kept when the details change', /^[0-9a-f]{24}$/.test(made.view) && (await (await call({ token: tok, op: 'ref-set', name: '小丽', code: 'lili-01', pct: 40 })).json()).view === made.view, JSON.stringify(made));
+    check('referrer page: a wrong or malformed key shows nothing', (await ask('0'.repeat(24))).status === 404 && (await ask('nope')).status === 404);
+    const users = (await (await call({ token: tok, op: 'users' })).json()).users.filter((u) => u.ref === 'lili-01');
+    const rep = await (await ask(made.view)).json();
+    const sold = Object.values(SESSIONS).filter((x) => x.client_reference_id === 'lili-01' && x.livemode && x.payment_status === 'paid');
+    const cents = sold.reduce((a, x) => a + x.amount_total, 0);
+    check('referrer page: the people who came through the link, the payments and 40 % of them', rep.ok && rep.totals.people === users.length && rep.totals.orders === sold.length && rep.totals.revenue === cents && rep.totals.commission === Math.round(cents * 0.4) && rep.link === 'https://kaocivique.com/?r=lili-01' && rep.days.length === 30, JSON.stringify(rep.totals));
+    const text = JSON.stringify(rep);
+    check('referrer page: nothing that says who anyone is (no email, phone, device, place, id)', !/@|\+33|"id"|"email"|"login"|"city"|"country"|"device"|"ua"/.test(text) && rep.recent.every((r) => Object.keys(r).sort().join() === 'level,paid,seen,t'), text.slice(0, 200));
+    const listed = (await (await call({ token: tok, op: 'refs' })).json()).refs.find((r) => r.code === 'lili-01');
+    check('referrer page: the admin list carries the key', listed.view === made.view);
+    const renewed = await (await call({ token: tok, op: 'ref-view-new', code: 'lili-01' })).json();
+    check('referrer page: a new key can be made, and the old one stops working', renewed.view !== made.view && (await ask(made.view)).status === 404 && (await ask(renewed.view)).status === 200);
+    ({ ctx, page } = await fresh({ viewport: { width: 375, height: 800 } }));
+    const view = (await (await call({ token: tok, op: 'refs' })).json()).refs.find((r) => r.code === 'lili-01').view;
+    await page.goto(base + 'partner.html#' + view);
+    await page.waitForSelector('#page:not([hidden])');
+    await page.waitForFunction(() => /^data:image\/png/.test(document.getElementById('p-friend').src) && /^data:image\/png/.test(document.getElementById('p-recall').src), null, { timeout: 15000 });
+    const shown = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    check('referrer page in the browser: name, numbers, own link, own posters, fits a phone', /小丽 的推广数据/.test(shown) && shown.includes('https://kaocivique.com/?r=lili-01') && /通过你的链接进来/.test(shown) && /你的佣金（40%）/.test(shown) && await noOverflow(page), shown.slice(0, 200));
+    await page.goto(base + 'partner.html#' + 'f'.repeat(24));
+    await page.waitForFunction(() => /已失效/.test(document.getElementById('msg').textContent));
+    check('referrer page in the browser: a dead link says so', !(await page.locator('#page').isVisible()));
+    await ctx.close();
   }
 
   // ---- signing in with a phone number or an email

@@ -11,3 +11,6 @@
 /admin*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
+/partner*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

@@ -142,8 +142,8 @@ function createInitialMockStore(): MockStore {
       },
     },
     refs: [
-      { code: 'a7k2m', name: '小丽（朋友圈）', pct: 25, created: 1795620000000 },
-      { code: 'wang', name: '老王', pct: 50, created: 1795621000000 },
+      { code: 'a7k2m', name: '小丽（朋友圈）', pct: 25, created: 1795620000000, view: 'a'.repeat(24) },
+      { code: 'wang', name: '老王', pct: 50, created: 1795621000000, view: 'b'.repeat(24) },
     ],
     sales: [
       { t: 1795624903, amount: 1299, currency: 'eur', ref: 'a7k2m' },
@@ -371,9 +371,9 @@ export async function mockAdminRequest(op: string, body: Record<string, unknown>
       if (existingIdx >= 0) {
         store.refs[existingIdx] = { ...store.refs[existingIdx], name, pct };
       } else {
-        store.refs.unshift({ code, name, pct, created: Date.now() });
+        store.refs.unshift({ code, name, pct, created: Date.now(), view: 'c'.repeat(24) });
       }
-      return { ok: true, code };
+      return { ok: true, code, view: store.refs.find((r) => r.code === code)?.view || '' };
     }
     case 'ref-del': {
       const code = String(body.code || '');

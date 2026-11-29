@@ -24,25 +24,31 @@ export async function handle(request, env, fetchImpl = fetch) {
   const auth = await authorize(body, env);
   if (!auth.ok) return json({ error: auth.error }, statusOf(auth.error));
   try {
-    const sales = [];
-    let after = '', more = false;
-    for (let page = 0; page < PAGES; page++) {
-      const r = await fetchImpl('https://api.stripe.com/v1/checkout/sessions?limit=100&status=complete&payment_link=' + encodeURIComponent(env.PAYMENT_LINK) +
-        (after ? '&starting_after=' + encodeURIComponent(after) : ''), { headers: { authorization: 'Bearer ' + env.STRIPE_KEY } });
-      if (r.status !== 200) return json({ error: 'payment_service' }, 502);
-      const list = await r.json(), data = list.data || [];
-      for (const s of data) {
-        if (!s.livemode && env.ALLOW_TEST !== '1') continue;
-        if (s.payment_status !== 'paid') continue;
-        const ref = /^[A-Za-z0-9_-]{1,40}$/.test(s.client_reference_id || '') ? s.client_reference_id : '';
-        sales.push({ t: s.created, amount: s.amount_total || 0, currency: s.currency || 'eur', ref });
-      }
-      more = !!list.has_more && data.length > 0;
-      if (!more) break;
-      after = data[data.length - 1].id;
-    }
-    return json({ ok: true, sales, more, token: auth.token || '' });
+    const r = await paidSales(env, fetchImpl);
+    if (!r) return json({ error: 'payment_service' }, 502);
+    return json({ ok: true, sales: r.sales, more: r.more, token: auth.token || '' });
   } catch {
     return json({ error: 'server' }, 500);
   }
+}
+// every paid payment through our link, newest first: { sales: [{ t, amount, currency, ref }], more } or null when Stripe fails
+export async function paidSales(env, fetchImpl = fetch) {
+  const sales = [];
+  let after = '', more = false;
+  for (let page = 0; page < PAGES; page++) {
+    const r = await fetchImpl('https://api.stripe.com/v1/checkout/sessions?limit=100&status=complete&payment_link=' + encodeURIComponent(env.PAYMENT_LINK) +
+      (after ? '&starting_after=' + encodeURIComponent(after) : ''), { headers: { authorization: 'Bearer ' + env.STRIPE_KEY } });
+    if (r.status !== 200) return null;
+    const list = await r.json(), data = list.data || [];
+    for (const s of data) {
+      if (!s.livemode && env.ALLOW_TEST !== '1') continue;
+      if (s.payment_status !== 'paid') continue;
+      const ref = /^[A-Za-z0-9_-]{1,40}$/.test(s.client_reference_id || '') ? s.client_reference_id : '';
+      sales.push({ t: s.created, amount: s.amount_total || 0, currency: s.currency || 'eur', ref });
+    }
+    more = !!list.has_more && data.length > 0;
+    if (!more) break;
+    after = data[data.length - 1].id;
+  }
+  return { sales, more };
 }

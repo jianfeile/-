@@ -13,10 +13,16 @@ interface PosterModalProps {
   onToast: (msg: string) => void;
 }
 
-const TABS: Array<{ key: PosterKind; label: string }> = [
-  { key: 'poster', label: '推广海报' },
-  { key: 'guide', label: '桌面教程海报' },
-  { key: 'qr', label: '纯二维码' },
+const TABS: Array<{ key: PosterKind; label: string; hint: string; needsRef?: boolean }> = [
+  { key: 'recall', label: '机经', hint: '主打机经：65 场考生回忆、反复出现的题，最吸引人' },
+  { key: 'quiz', label: '这题你会吗', hint: '放一道官方题，答案扫码看。适合引人互动，可以换题' },
+  { key: 'friend', label: '朋友推荐', hint: '以推荐人的名字开头，像朋友在说话，适合发朋友圈', needsRef: true },
+  { key: 'main', label: '综合', hint: '题库、机经、模考、速记一张说清' },
+  { key: 'csp', label: '多年卡', hint: '只讲多年居留卡，发给办多年卡的人' },
+  { key: 'cr', label: '十年卡', hint: '只讲十年居留卡' },
+  { key: 'nat', label: '入籍', hint: '只讲入籍' },
+  { key: 'guide', label: '桌面教程', hint: '教已经在用的人把网站放到手机桌面' },
+  { key: 'qr', label: '只要二维码', hint: '自己设计海报时用' },
 ];
 
 export const PosterModal: React.FC<PosterModalProps> = ({
@@ -27,7 +33,8 @@ export const PosterModal: React.FC<PosterModalProps> = ({
   onClose,
   onToast,
 }) => {
-  const [kind, setKind] = useState<PosterKind>('poster');
+  const [kind, setKind] = useState<PosterKind>('recall');
+  const [pick, setPick] = useState(0);
   const [loading, setLoading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string>('');
   const [isFallback, setIsFallback] = useState(false);
@@ -50,7 +57,7 @@ export const PosterModal: React.FC<PosterModalProps> = ({
     setLoading(true);
     setPreviewUrl('');
 
-    generatePosterCanvas(kind, { link, total: totalQuestions || 617 }, isDemoMode())
+    generatePosterCanvas(kind, { link, total: totalQuestions || 617, name: refName, pick }, isDemoMode())
       .then(({ canvas, isFallback: fb }) => {
         if (cancelled) return;
         canvasRef.current = canvas;
@@ -67,7 +74,7 @@ export const PosterModal: React.FC<PosterModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, kind, link, totalQuestions, onToast]);
+  }, [open, kind, link, totalQuestions, onToast, refName, pick]);
 
   if (!open) return null;
 
@@ -109,21 +116,31 @@ export const PosterModal: React.FC<PosterModalProps> = ({
         </div>
 
         <div className="px-5 pt-3">
-          <div className="grid grid-cols-3 gap-1 p-1 bg-[#F1F5F3] dark:bg-[#1A2620] rounded-xl">
-            {TABS.map((tab) => (
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="海报种类">
+            {TABS.filter((tab) => !tab.needsRef || refCode).map((tab) => (
               <button
                 key={tab.key}
                 type="button"
                 onClick={() => setKind(tab.key)}
-                className={`min-h-[40px] px-2 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                role="tab"
+                aria-selected={kind === tab.key}
+                className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-full border transition-colors whitespace-nowrap ${
                   kind === tab.key
-                    ? 'bg-white dark:bg-[#24342C] text-[#101815] dark:text-[#EDF3F0] shadow-xs'
-                    : 'text-[#5C6B64] dark:text-[#93A69D] hover:text-[#101815] dark:hover:text-[#EDF3F0]'
+                    ? 'bg-[#00A66C] border-[#00A66C] text-white'
+                    : 'bg-white dark:bg-[#1A2620] border-[#DCE4E0] dark:border-[#26362E] text-[#34453E] dark:text-[#C6D3CD]'
                 }`}
               >
                 {tab.label}
               </button>
             ))}
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <p className="text-xs text-[#5C6B64] dark:text-[#93A69D]">{TABS.find((t) => t.key === kind)?.hint}</p>
+            {kind === 'quiz' && (
+              <button type="button" onClick={() => setPick((p) => p + 1)} className="shrink-0 min-h-[36px] px-3 rounded-full border border-[#DCE4E0] dark:border-[#26362E] text-xs font-semibold text-[#00704A] dark:text-[#4AD29E]">
+                换一题
+              </button>
+            )}
           </div>
         </div>
 

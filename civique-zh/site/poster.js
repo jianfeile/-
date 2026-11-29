@@ -136,5 +136,230 @@
     drawQr(cv.getContext('2d'), link, 0, 0, cv.width);
     return cv;
   }
-  window.Poster = { poster: poster, guide: guide, qrOnly: qrOnly, matrix: matrix };
+
+  // ---------------------------------------------------------------- the second series: one message per poster
+  // Each poster says one thing in big type, shows one proof, and ends on the QR code with what scanning gives.
+  var INK = '#0B1915', GREEN = '#00A66C', DEEP = '#00704A', SUN = '#FFC933';
+  var LEVEL = {
+    csp: { name: '多年居留卡', fr: 'carte de séjour pluriannuelle', c: '#00A66C', d: '#00704A' },
+    cr: { name: '十年居留卡', fr: 'carte de résident', c: '#2F7CF6', d: '#1D4FB0' },
+    nat: { name: '入籍', fr: 'naturalisation', c: '#E67E22', d: '#A8520C' }
+  };
+  var dataP = null;
+  function data() {
+    if (!dataP) dataP = fetch('/data/free.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return dataP;
+  }
+  function facts(d) {
+    var f = { total: 617, sessions: 0, recalled: 0, hot: 0, latest: '', perLevel: {}, sessionsBy: {}, lines: [], quiz: [] };
+    if (!d) return f;
+    f.total = (d.meta && d.meta.total) || f.total; f.cards = d.meta && d.meta.cards;
+    ['csp', 'cr', 'nat'].forEach(function (lv) {
+      var c = d.meta && d.meta.counts && d.meta.counts[lv], n = 0;
+      if (c) Object.keys(c).forEach(function (t) { n += (c[t].c || 0) + (c[t].s || 0); });
+      f.perLevel[lv] = n; f.sessionsBy[lv] = 0;
+    });
+    var rec = d.recall || [], heat = {};
+    f.sessions = rec.length; f.latest = rec.length ? rec[0].w : '';
+    rec.forEach(function (r) {
+      if (f.sessionsBy[r.l] !== undefined) f.sessionsBy[r.l]++;
+      r.i.forEach(function (x) { if (x.r) heat[x.r] = (heat[x.r] || 0) + 1; });
+    });
+    f.recalled = Object.keys(heat).length;
+    f.hot = Object.keys(heat).filter(function (k) { return heat[k] >= 2; }).length;
+    // short recollections in Chinese, newest first, for the recollections poster
+    var seen = {};
+    rec.forEach(function (r) { r.i.forEach(function (x) { var t = (x.x || '').replace(/\s+/g, ''); if (t && t.length >= 6 && t.length <= 16 && !seen[t]) { seen[t] = 1; f.lines.push(t); } }); });
+    // official knowledge questions that candidates reported, shortest first: the quiz poster
+    (d.qs || []).forEach(function (q) { if (q.k === 'c' && heat[q.id] >= 2 && q.o && q.oz) f.quiz.push(q); });
+    if (!f.quiz.length) f.quiz = (d.qs || []).filter(function (q) { return q.k === 'c'; });
+    f.quiz.sort(function (a, b) { return (a.q.length + a.o.join('').length) - (b.q.length + b.o.join('').length); });
+    return f;
+  }
+  function month(w) { var p = String(w).split('-'); return p.length === 2 ? p[0] + ' 年 ' + Number(p[1]) + ' 月' : ''; }
+
+  // text: words stay whole in French, Chinese breaks anywhere, punctuation never starts a line
+  var CJK = '\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F';
+  var TOK = new RegExp('[' + CJK + ']|[^\\s' + CJK + ']+|\\s+', 'g');
+  function wrap(x, t, maxW) {
+    var lines = [], cur = '';
+    (String(t).match(TOK) || []).forEach(function (tok) {
+      var test = cur + tok;
+      if (x.measureText(test.replace(/\s+$/, '')).width > maxW && cur.trim() && !/^[，。！？、；：）」』,.!?;:)]/.test(tok)) { lines.push(cur.replace(/\s+$/, '')); cur = tok.replace(/^\s+/, ''); }
+      else cur = test;
+    });
+    if (cur.trim()) lines.push(cur.replace(/\s+$/, ''));
+    return lines;
+  }
+  function fit(x, t, weight, max, min, maxW, maxLines) {
+    for (var s = max; s >= min; s -= 2) {
+      x.font = weight + ' ' + s + 'px ' + FONT;
+      var l = wrap(x, t, maxW);
+      if (l.length <= maxLines) return { size: s, lines: l, weight: weight };
+    }
+    x.font = weight + ' ' + min + 'px ' + FONT;
+    var all = wrap(x, t, maxW), cut = all.slice(0, maxLines);
+    if (all.length > maxLines) cut[maxLines - 1] = cut[maxLines - 1].replace(/.$/, '…');
+    return { size: min, lines: cut, weight: weight };
+  }
+  function write(x, f, left, top, color, lh, align) {
+    x.font = f.weight + ' ' + f.size + 'px ' + FONT; x.fillStyle = color; x.textBaseline = 'top'; x.textAlign = align || 'left';
+    f.lines.forEach(function (l, i) { x.fillText(l, left, top + i * f.size * (lh || 1.3)); });
+    x.textAlign = 'left';
+    return top + f.lines.length * f.size * (lh || 1.3);
+  }
+  function label(x, text, size, weight, color, left, top, align) {
+    x.font = weight + ' ' + size + 'px ' + FONT; x.fillStyle = color; x.textBaseline = 'top'; x.textAlign = align || 'left';
+    x.fillText(text, left, top); var w = x.measureText(text).width; x.textAlign = 'left'; return w;
+  }
+  function pill(x, text, left, top, bg, fg, size) {
+    x.font = '800 ' + size + 'px ' + FONT;
+    var w = x.measureText(text).width + size * 1.4, h = size * 1.9;
+    x.fillStyle = bg; rounded(x, left, top, w, h, h / 2); x.fill();
+    x.fillStyle = fg; x.textBaseline = 'middle'; x.fillText(text, left + size * 0.7, top + h / 2 + 1);
+    return w;
+  }
+  // the end of every poster: the QR code and what scanning gives
+  function scanBar(x, link, title, sub, accent, onDark) {
+    var top = 1112, h = 248;
+    x.fillStyle = '#FFFFFF'; rounded(x, 48, top, W - 96, h, 40); x.fill();
+    x.strokeStyle = accent; x.lineWidth = 6; rounded(x, 48, top, W - 96, h, 40); x.stroke();
+    drawQr(x, link, 66, top + 18, 212);
+    var t = fit(x, title, '900', 60, 40, W - 96 - 260 - 40, 1);
+    write(x, t, 310, top + 52, accent === SUN ? INK : accent, 1.2);
+    var s2 = fit(x, sub, '700', 34, 26, W - 96 - 260 - 40, 2);
+    write(x, s2, 310, top + 52 + t.size * 1.35, '#34453E', 1.35);
+    label(x, '长按识别 · kaocivique.com', 28, '600', '#5B6B64', 310, top + h - 56);
+    label(x, '非官方网站，与法国政府和考试机构无关。官方备考资料免费。', 26, '500', onDark ? 'rgba(255,255,255,.62)' : '#5B6B64', W / 2, 1392, 'center');
+  }
+  function mascotImg() { return image('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(MASCOT)); }
+  function canvas() { var cv = document.createElement('canvas'); cv.width = W; cv.height = H; return cv; }
+
+  // 机经: the main reason people come
+  function recallPoster(opt, f, mascot) {
+    var cv = canvas(), x = cv.getContext('2d');
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0F3326'); g.addColorStop(1, '#071710');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(255,201,51,.07)'; hexagon(x, 930, 170, 260); x.fill(); hexagon(x, 80, 980, 180); x.fill();
+    var tw = pill(x, '考生回忆 · 非官方', 64, 70, 'rgba(255,201,51,.16)', SUN, 32);
+    label(x, '法国公民考试', 72, '800', '#FFFFFF', 64, 160);
+    label(x, '机经', 290, '900', SUN, 52, 262);
+    if (mascot) x.drawImage(mascot, 690, 190, 340, 340);
+    if (f.latest) { x.fillStyle = GREEN; x.beginPath(); x.arc(84, 618, 12, 0, Math.PI * 2); x.fill(); label(x, '已更新到 ' + month(f.latest), 44, '800', '#FFFFFF', 112, 592); }
+    var stats = [[f.sessions || 65, '场考试'], [f.recalled || 327, '道题'], [f.hot || 168, '道反复出现']];
+    stats.forEach(function (st, i) {
+      var left = 48 + i * 336, top = 664;
+      x.fillStyle = 'rgba(255,255,255,.08)'; rounded(x, left, top, 312, 190, 32); x.fill();
+      label(x, String(st[0]), 104, '900', SUN, left + 28, top + 22);
+      label(x, st[1], 34, '700', '#FFFFFF', left + 30, top + 136);
+    });
+    x.fillStyle = 'rgba(255,255,255,.08)'; rounded(x, 48, 872, W - 96, 220, 32); x.fill();
+    label(x, '考生说考到了：', 30, '700', 'rgba(255,255,255,.7)', 80, 892);
+    (f.lines.length ? f.lines : ['两位男士可以结婚吗', '哪个地区曾被法国殖民']).slice(0, 3).forEach(function (t, i) {
+      x.fillStyle = SUN; hexagon(x, 94, 962 + i * 46, 9); x.fill();
+      label(x, t, 36, '700', '#FFFFFF', 120, 942 + i * 46);
+    });
+    scanBar(x, opt.link, '最新一场完整免费看', '每道题都有中文讲解，扫码就进，不用下载', GREEN, true);
+    return cv;
+  }
+  // 这道题你会吗: one official question, the answer behind the QR code
+  function quizPoster(opt, f, mascot) {
+    var cv = canvas(), x = cv.getContext('2d');
+    x.fillStyle = SUN; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(255,255,255,.28)'; hexagon(x, 960, 120, 220); x.fill();
+    var list = f.quiz.length ? f.quiz : [{ q: 'Quelle est la devise de la République française ?', qz: '法兰西共和国的格言是什么？', o: ['Liberté, Égalité, Fraternité', 'Travail, Famille, Patrie', 'Un pour tous, tous pour un', 'Paix et Prospérité'], oz: ['自由、平等、博爱', '劳动、家庭、祖国', '人人为我，我为人人', '和平与繁荣'] }];
+    var q = null;
+    if (opt.qid) list.forEach(function (c) { if (c.id === opt.qid) q = c; });
+    if (!q) q = list[((opt.pick || 0) % Math.min(list.length, 12) + Math.min(list.length, 12)) % Math.min(list.length, 12)];
+    label(x, '这道题', 120, '900', INK, 64, 64);
+    label(x, '你会吗？', 120, '900', INK, 64, 196);
+    label(x, '法国公民考试 · 官方知识题', 36, '700', '#5A4300', 68, 340);
+    if (mascot) x.drawImage(mascot, 760, 92, 270, 270);
+    x.fillStyle = '#FFFFFF'; rounded(x, 48, 410, W - 96, 670, 40); x.fill();
+    var y = write(x, fit(x, q.q, '800', 46, 34, W - 176, 3), 88, 446, INK, 1.28);
+    y = write(x, fit(x, q.qz, '600', 34, 28, W - 176, 2), 88, y + 12, '#5B6B64', 1.3) + 20;
+    var order = [2, 0, 3, 1], room = (1080 - 24 - y) / 4;
+    order.forEach(function (o, i) {
+      var top = y + i * room, h = room - 14;
+      x.fillStyle = '#F2F6F4'; rounded(x, 76, top, W - 152, h, 22); x.fill();
+      x.fillStyle = GREEN; hexagon(x, 122, top + h / 2, 26); x.fill();
+      label(x, 'ABCD'[i], 32, '900', '#FFFFFF', 122, top + h / 2 - 17, 'center');
+      var fr = fit(x, q.o[o], '700', 34, 26, W - 152 - 120, 1), zh = fit(x, q.oz[o], '500', 26, 22, W - 152 - 120, 1);
+      var block = fr.size * 1.2 + zh.size * 1.2;
+      write(x, fr, 170, top + (h - block) / 2, INK, 1.2);
+      write(x, zh, 170, top + (h - block) / 2 + fr.size * 1.2, '#5B6B64', 1.2);
+    });
+    scanBar(x, opt.link, '答案和中文讲解', '扫码就能看，还有 ' + f.total + ' 道题可以练', DEEP, false);
+    return cv;
+  }
+  // a friend's recommendation: their name first, the words of a person rather than an advert
+  function friendPoster(opt, f) {
+    var cv = canvas(), x = cv.getContext('2d');
+    x.fillStyle = '#F1F7F3'; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(0,166,108,.08)'; hexagon(x, 960, 110, 240); x.fill(); hexagon(x, 60, 1000, 200); x.fill();
+    var name = String(opt.name || '').replace(/[（(][^）)]*[）)]/g, '').trim() || '朋友';
+    if (name.length > 8) name = name.slice(0, 8);
+    x.fillStyle = GREEN; x.beginPath(); x.arc(150, 190, 86, 0, Math.PI * 2); x.fill();
+    label(x, name.charAt(0), 92, '900', '#FFFFFF', 150, 136, 'center');
+    var nf = fit(x, name, '900', 84, 56, W - 300, 1);
+    write(x, nf, 270, 112, INK, 1.1);
+    label(x, '推荐给你', 52, '800', DEEP, 272, 112 + nf.size * 1.15);
+    x.fillStyle = '#FFFFFF'; rounded(x, 48, 340, W - 96, 480, 44); x.fill();
+    label(x, '“', 200, '900', SUN, 72, 300);
+    write(x, fit(x, '朋友做的法国公民考试中文题库。每道题都有中文讲解，还有考生机经和模拟考试。要办居留卡、入籍的朋友，可以先免费试试。', '700', 52, 40, W - 200, 5), 100, 440, INK, 1.45);
+    var chips = [f.total + ' 道题带讲解', (f.sessions || 65) + ' 场机经', '40 题模考'], left = 64;
+    chips.forEach(function (c) { left += pill(x, c, left, 870, '#FFFFFF', DEEP, 36) + 18; });
+    label(x, '多年居留卡 · 十年居留卡 · 入籍 都能练', 36, '700', '#34453E', 68, 980);
+    scanBar(x, opt.link, '扫码免费试用', '微信里直接打开，不用下载，不用注册', GREEN, false);
+    return cv;
+  }
+  // one exam type, or the whole site when lv is empty
+  function levelPoster(opt, f, mascot, lv) {
+    var L = LEVEL[lv] || { name: '中文题库', fr: 'examen civique', c: GREEN, d: DEEP };
+    var cv = canvas(), x = cv.getContext('2d');
+    x.fillStyle = '#F3F7F5'; x.fillRect(0, 0, W, H);
+    var g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, L.c); g.addColorStop(1, L.d);
+    x.fillStyle = g; rounded(x, 0, -80, W, 680, 80); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.10)'; hexagon(x, 960, 110, 220); x.fill();
+    pill(x, '法国公民考试 · examen civique', 64, 70, 'rgba(0,0,0,.18)', '#FFFFFF', 30);
+    var hf = fit(x, L.name, '900', lv === 'nat' ? 220 : 150, 96, 640, 1);
+    write(x, hf, 60, 170, '#FFFFFF', 1.05);
+    label(x, lv ? '公民考试中文题库' : '用中文看懂每一题', 62, '900', SUN, 64, 180 + hf.size * 1.1);
+    label(x, L.fr, 32, '600', 'rgba(255,255,255,.8)', 66, 270 + hf.size * 1.1);
+    if (mascot) x.drawImage(mascot, 700, 210, 340, 340);
+    var rows = [
+      [String(lv ? f.perLevel[lv] || f.total : f.total), '道题', '每道题都有中文翻译和讲解'],
+      lv && f.sessionsBy[lv] >= 5 ? [String(f.sessionsBy[lv]), '场机经', '这一类考生的考后回忆，标出反复考到的题'] : [String(f.sessions || 65), '场机经', lv ? '三类考试的考生回忆，标出反复考到的题' : '考生的考后回忆，标出反复考到的题'],
+      ['40', '题模考', '45 分钟，答对 32 题及格'],
+      [String(f.cards || 84), '张速记', '中文考点卡，生词点一下就出中文']
+    ];
+    x.fillStyle = '#FFFFFF'; rounded(x, 48, 640, W - 96, 440, 40); x.fill();
+    rows.forEach(function (r, i) {
+      var top = 668 + i * 102;
+      var w = label(x, r[0], 64, '900', L.d, 84, top);
+      label(x, r[1], 34, '800', L.d, 92 + w, top + 24);
+      write(x, fit(x, r[2], '600', 32, 24, W - 96 - 380, 1), 400, top + 22, '#34453E');
+      if (i < 3) { x.fillStyle = '#E4ECE8'; x.fillRect(84, top + 90, W - 168, 2); }
+    });
+    scanBar(x, opt.link, '扫码免费试用', lv ? '先免费做一组' + L.name + '的题，看中文讲解' : '多年卡、十年卡、入籍都能练，先免费试', L.d, false);
+    return cv;
+  }
+  var KINDS = {
+    recall: { name: '机经', draw: recallPoster },
+    quiz: { name: '这题你会吗', draw: quizPoster },
+    friend: { name: '朋友推荐', draw: friendPoster },
+    main: { name: '综合', draw: function (o, f, m) { return levelPoster(o, f, m, ''); } },
+    csp: { name: '多年卡', draw: function (o, f, m) { return levelPoster(o, f, m, 'csp'); } },
+    cr: { name: '十年卡', draw: function (o, f, m) { return levelPoster(o, f, m, 'cr'); } },
+    nat: { name: '入籍', draw: function (o, f, m) { return levelPoster(o, f, m, 'nat'); } }
+  };
+  // Poster.make(kind, { link, name, pick, qid }) → Promise<canvas>; kind: one of Poster.kinds, or 'guide'
+  function make(kind, opt) {
+    opt = opt || {};
+    if (kind === 'guide') return guide(opt);
+    var k = KINDS[kind] || KINDS.main;
+    return Promise.all([data(), mascotImg()]).then(function (r) { return k.draw(opt, facts(r[0]), r[1]); });
+  }
+  window.Poster = { poster: poster, guide: guide, qrOnly: qrOnly, matrix: matrix, make: make,
+    kinds: Object.keys(KINDS).map(function (k) { return { key: k, name: KINDS[k].name }; }) };
 })();

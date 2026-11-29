@@ -1,9 +1,11 @@
-export type PosterKind = 'poster' | 'guide' | 'qr';
+export type PosterKind = 'recall' | 'quiz' | 'friend' | 'main' | 'csp' | 'cr' | 'nat' | 'guide' | 'qr' | 'poster';
+const MADE: PosterKind[] = ['recall', 'quiz', 'friend', 'main', 'csp', 'cr', 'nat'];
 
 interface PosterGlobal {
   poster: (opts: { link: string; total: number }) => Promise<HTMLCanvasElement>;
   guide: (opts: { link: string }) => Promise<HTMLCanvasElement>;
   qrOnly: (link: string, size: number) => HTMLCanvasElement;
+  make?: (kind: string, opts: { link: string; name?: string; pick?: number }) => Promise<HTMLCanvasElement>;
 }
 
 declare global {
@@ -23,6 +25,7 @@ function loadScript(src: string): Promise<void> {
     }
     const s = document.createElement('script');
     s.src = src;
+    s.charset = 'utf-8';
     s.async = false;
     s.onload = () => resolve();
     s.onerror = () => reject(new Error(`Failed to load ${src}`));
@@ -132,12 +135,15 @@ function drawDemoPlaceholderCanvas(kind: PosterKind, link: string, total: number
 
 export async function generatePosterCanvas(
   kind: PosterKind,
-  opts: { link: string; total: number },
+  opts: { link: string; total: number; name?: string; pick?: number },
   demoMode: boolean,
 ): Promise<{ canvas: HTMLCanvasElement; isFallback: boolean }> {
   if (!demoMode) {
     const posterLib = await ensurePosterScript();
     if (posterLib) {
+      if (posterLib.make && MADE.indexOf(kind) >= 0) {
+        return { canvas: await posterLib.make(kind, { link: opts.link, name: opts.name, pick: opts.pick }), isFallback: false };
+      }
       if (kind === 'poster') {
         return { canvas: await posterLib.poster({ link: opts.link, total: opts.total }), isFallback: false };
       }
@@ -154,6 +160,7 @@ export async function generatePosterCanvas(
 export function getPosterFilename(code: string, kind: PosterKind): string {
   const tag = code || 'home';
   if (kind === 'poster') return `kaocivique-${tag}-poster.png`;
+  if (MADE.indexOf(kind) >= 0) return `kaocivique-${tag}-${kind}.png`;
   if (kind === 'guide') return `kaocivique-${tag}-desktop-guide.png`;
   return `kaocivique-${tag}-qr.png`;
 }

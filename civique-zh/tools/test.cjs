@@ -1559,7 +1559,24 @@ if (CODE) {
     await page.locator('button:visible', { hasText: '生成海报与二维码' }).first().click();
     await page.waitForFunction(() => [...document.querySelectorAll('img')].some((i) => /^(data:image\/png|blob:)/.test(i.src) && i.naturalWidth >= 1000));
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('button:visible', { hasText: '下载 PNG' }).first().click()]);
-    check('admin: the referrer\'s poster is the real one (1080 wide) and downloads under its code', dl.suggestedFilename() === 'kaocivique-' + made.code + '-poster.png', dl.suggestedFilename());
+    check('admin: the referrer\'s poster opens on the recollections one, real (1080 wide), and downloads under its code', dl.suggestedFilename() === 'kaocivique-' + made.code + '-recall.png', dl.suggestedFilename());
+    {
+      const chips = await page.locator('[role=tablist][aria-label="海报种类"] [role=tab]').allInnerTexts();
+      const bad = [];
+      for (const name of chips.slice(1)) {             // the first one is already shown
+        const before = await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => i.src).join('|'));
+        await page.locator('[role=tab]', { hasText: name }).first().click();
+        try { await page.waitForFunction((b) => { const now = [...document.querySelectorAll('img')].filter((i) => /^(data:image\/png|blob:)/.test(i.src) && i.naturalWidth >= 500); return now.length && now.map((i) => i.src).join('|') !== b; }, before, { timeout: 8000 }); } catch (e) { bad.push(name); }
+      }
+      check('admin: nine kinds of poster for a referrer, each drawn', chips.length === 9 && chips.includes('机经') && chips.includes('朋友推荐') && chips.includes('这题你会吗') && bad.length === 0, chips.join(',') + ' bad:' + bad.join(','));
+      const q1 = await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => i.src).join('|'));
+      await page.locator('[role=tab]', { hasText: '这题你会吗' }).click();
+      await page.waitForTimeout(600);
+      const qa = await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => i.src).join('|'));
+      await page.locator('button', { hasText: '换一题' }).click();
+      await page.waitForFunction((b) => [...document.querySelectorAll('img')].map((i) => i.src).join('|') !== b, qa, { timeout: 8000 }).catch(() => {});
+      check('admin: "another question" draws the quiz poster with another question', (await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => i.src).join('|'))) !== qa && q1 !== qa);
+    }
     await call({ token: full.token, op: 'ref-del', code: made.code });
     // a device whose pattern was set on the earlier admin page still gets in
     await page.evaluate((d) => { sessionStorage.clear(); localStorage.setItem('civique.admin.dev', JSON.stringify(d)); }, { device: oldDev.device, secret: oldDev.secret });

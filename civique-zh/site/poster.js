@@ -4,7 +4,7 @@
   'use strict';
   var MASCOT = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" width=\"480\" height=\"480\"><g fill=\"none\" stroke=\"#5A2F1C\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M48 97 19 76M72 97l29-21\" stroke-width=\"13\"/><path d=\"M16 73h.01M104 73h.01\" stroke-width=\"17\"/><path d=\"M48 97 19 76M72 97l29-21\" stroke-width=\"8\" stroke=\"#FFDFC4\"/><path d=\"M16 73h.01M104 73h.01\" stroke-width=\"12\" stroke=\"#FFDFC4\"/><path d=\"M25 62C25 28 95 28 95 62c0 12 3 21-5 26H30c-8-5-5-14-5-26z\" fill=\"#5A2F1C\"/><path d=\"M53 113v4M67 113v4\" stroke-width=\"7\"/><path d=\"M49 90l-11 22q22 6 44 0L71 90z\" fill=\"#FFC933\"/><ellipse cx=\"60\" cy=\"64\" rx=\"32\" ry=\"27\" fill=\"#FFDFC4\"/><path d=\"M29 59q4-19 31-19t31 19q-16 0-25-12-11 13-37 12z\" fill=\"#5A2F1C\"/><path d=\"M34 77h4M82 77h4\" stroke-width=\"6.5\" stroke=\"#FF9E9E\"/><path d=\"M42 89q18 9 36 0l1 7q-19 10-38 0zM64 99l9 9-12 1z\" fill=\"#FFF4DC\" stroke=\"#0B7A52\"/><path d=\"M23 48Q10 25 48 16q42-9 50 16 3 15-10 14-33-8-65 2z\" stroke-width=\"6.4\" stroke=\"#FFEFE2\"/><g stroke=\"#A81F1A\"><path d=\"M62 15l3-8\" stroke-width=\"4\"/><path d=\"M23 48Q10 25 48 16q42-9 50 16 3 15-10 14-33-8-65 2z\" fill=\"#E8362D\"/></g><path d=\"M33 30q9-7 21-8\" stroke-width=\"4\" stroke=\"#FF8E7E\"/><g stroke=\"#3B1D10\" stroke-width=\"3\"><path d=\"M45 67v2M75 67v2\" stroke-width=\"10\"/><path d=\"M46.6 65.5h.01m30 0h.01\" stroke-width=\"3.8\" stroke=\"#fff\"/><path d=\"M51 76h18q-1 10-9 10t-9-10z\" fill=\"#C8302A\"/></g></g></svg>";
   var W = 1080, H = 1440;
-  var FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif';
+  var FONT = '"Poster Sans", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 
   // the QR code of a text as a square of booleans
   function matrix(text) {
@@ -433,13 +433,38 @@
     x.font = '400 24px ' + BF; x.fillStyle = '#8a8378'; x.textBaseline = 'top'; x.fillText('kaocivique.com · ' + (d.foot || '非官方网站，与法国政府和考试机构无关'), 76, H - 48);
     return cv;
   }
+  // one picture that says it all: the cover's title, one screenshot, the QR code. For 朋友圈, groups and printing.
+  function solo(opt, im) {
+    var cv = canvas(), x = cv.getContext('2d'), d = SIX[0];
+    x.fillStyle = '#F6F3EC'; x.fillRect(0, 0, W, H);
+    x.font = '700 32px ' + BF; x.fillStyle = '#6f6a5f'; x.textBaseline = 'top'; x.fillText(d.k, 76, 84);
+    var size = 96, top = 136, cx, y;
+    x.font = '900 ' + size + 'px ' + TF;
+    [[['公民考试', 0], ['机经', 1]], [['我整理好了', 0]]].forEach(function (line, li) {
+      cx = 76; y = top + size * 0.86 + li * size * 1.18;
+      line.forEach(function (t) { var w = x.measureText(t[0]).width; if (t[1]) { x.fillStyle = '#FFD84D'; x.fillRect(cx, y - size * 0.3, w, size * 0.34); } x.fillStyle = INK; x.textBaseline = 'alphabetic'; x.fillText(t[0], cx, y); cx += w; });
+    });
+    y = write(x, fit(x, '65 场考生回忆、327 道题，每道题都有中文讲解。被不同的人反复提到的题，单独标了出来。', '500', 36, 30, W - 152, 3), 76, top + 2 * size * 1.18 + 20, '#4e4a43', 1.5);
+    // the phone, cut at the QR card
+    x.save(); x.beginPath(); x.rect(0, 0, W, 1098); x.clip(); phone(x, im, 520, 0); x.restore();
+    x.fillStyle = '#F6F3EC'; x.fillRect(0, 1098, W, H - 1098);
+    x.fillStyle = '#FFFFFF'; rounded(x, 56, 1116, W - 112, 236, 32); x.fill(); x.strokeStyle = '#e6e1d6'; x.lineWidth = 3; rounded(x, 56, 1116, W - 112, 236, 32); x.stroke();
+    drawQr(x, opt.link, 72, 1130, 208);
+    x.font = '900 52px ' + TF; x.fillStyle = INK; x.textBaseline = 'top'; x.fillText('最新一场完整免费看', 310, 1150);
+    x.font = '400 30px ' + BF; x.fillStyle = '#4e4a43'; x.fillText('长按识别，微信里直接打开，不用下载', 310, 1226);
+    x.fillStyle = '#8a8378'; x.fillText('kaocivique.com', 310, 1276);
+    x.font = '400 24px ' + BF; x.fillStyle = '#8a8378'; x.fillText('机经是考生回忆，不是官方题 · 非官方网站，与法国政府和考试机构无关', 76, 1392);
+    return cv;
+  }
   // Poster.six({ link }) → Promise<[canvas × 6]>
   function six(opt) {
     opt = opt || {};
     return fonts().then(function () { return Promise.all(SIX.map(function (d) { return d.shot ? shot(d.shot) : null; })); })
       .then(function (ims) { return SIX.map(function (d, i) { return sixOne(i, opt, ims[i]); }); });
   }
+  function soloP(opt) { return fonts().then(function () { return shot('recall'); }).then(function (im) { return solo(opt, im); }); }
   var KINDS = {
+    solo: { name: '单图', draw: function (o) { return soloP(o); } },
     recall: { name: '机经', draw: recallPoster },
     quiz: { name: '这题你会吗', draw: quizPoster },
     friend: { name: '朋友推荐', draw: friendPoster },
@@ -453,7 +478,8 @@
     opt = opt || {};
     if (kind === 'guide') return guide(opt);
     var k = KINDS[kind] || KINDS.main;
-    return Promise.all([data(), mascotImg()]).then(function (r) { return k.draw(opt, facts(r[0]), r[1]); });
+    if (kind === 'solo') return soloP(opt);
+    return Promise.all([data(), mascotImg(), fonts()]).then(function (r) { return k.draw(opt, facts(r[0]), r[1]); });
   }
   window.Poster = { poster: poster, guide: guide, qrOnly: qrOnly, matrix: matrix, make: make, six: six,
     kinds: Object.keys(KINDS).map(function (k) { return { key: k, name: KINDS[k].name }; }) };

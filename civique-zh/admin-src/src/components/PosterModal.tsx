@@ -15,6 +15,7 @@ interface PosterModalProps {
 
 const TABS: Array<{ key: PosterKind; label: string; hint: string; needsRef?: boolean }> = [
   { key: 'six', label: '六张一组', hint: '小红书一篇笔记放这 6 张，朋友圈挑 1、2、6。真实截图，二维码在第 6 张' },
+  { key: 'solo', label: '单图', hint: '一张说完：标题、真实截图、二维码。发朋友圈单图、转群、打印都用这张' },
   { key: 'recall', label: '机经', hint: '主打机经：65 场考生回忆、反复出现的题，最吸引人' },
   { key: 'quiz', label: '这题你会吗', hint: '放一道官方题，答案扫码看。适合引人互动，可以换题' },
   { key: 'friend', label: '朋友推荐', hint: '以推荐人的名字开头，像朋友在说话，适合发朋友圈', needsRef: true },

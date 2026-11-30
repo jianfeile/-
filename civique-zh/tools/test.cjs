@@ -1579,12 +1579,12 @@ if (CODE) {
     {
       const chips = await page.locator('[role=tablist][aria-label="海报种类"] [role=tab]').allInnerTexts();
       const bad = [];
-      for (const name of chips.slice(2)) {             // the first two are already shown
+      for (const name of chips.slice(3)) {             // the first three are already shown
         const before = await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => i.src).join('|'));
         await page.locator('[role=tab]', { hasText: name }).first().click();
         try { await page.waitForFunction((b) => { const now = [...document.querySelectorAll('img')].filter((i) => /^(data:image\/png|blob:)/.test(i.src) && i.naturalWidth >= 500); return now.length && now.map((i) => i.src).join('|') !== b; }, before, { timeout: 8000 }); } catch (e) { bad.push(name); }
       }
-      check('admin: ten kinds of poster for a referrer, each drawn', chips.length === 10 && chips.includes('机经') && chips.includes('朋友推荐') && chips.includes('这题你会吗') && bad.length === 0, chips.join(',') + ' bad:' + bad.join(','));
+      check('admin: eleven kinds of poster for a referrer, each drawn', chips.length === 11 && chips.includes('机经') && chips.includes('朋友推荐') && chips.includes('这题你会吗') && bad.length === 0, chips.join(',') + ' bad:' + bad.join(','));
       const q1 = await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => i.src).join('|'));
       await page.locator('[role=tab]', { hasText: '这题你会吗' }).click();
       await page.waitForTimeout(600);
@@ -1635,7 +1635,7 @@ if (CODE) {
     const view = (await (await call({ token: tok, op: 'refs' })).json()).refs.find((r) => r.code === 'lili-01').view;
     await page.goto(base + 'partner.html#' + view);
     await page.waitForSelector('#page:not([hidden])');
-    await page.waitForFunction(() => /^data:image\/png/.test(document.getElementById('p-friend').src) && /^data:image\/png/.test(document.getElementById('p-recall').src), null, { timeout: 15000 });
+    await page.waitForFunction(() => /^data:image\/png/.test(document.getElementById('p-friend').src) && /^data:image\/png/.test(document.getElementById('p-solo').src), null, { timeout: 15000 });
     const shown = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
     await page.waitForFunction(() => document.querySelectorAll('#six img').length === 6, null, { timeout: 20000 });
     check('referrer page in the browser: name, numbers, own link, own posters, fits a phone', /小丽 的推广数据/.test(shown) && shown.includes('https://kaocivique.com/?r=lili-01') && /通过你的链接进来/.test(shown) && /你的佣金（40%）/.test(shown) && await noOverflow(page), shown.slice(0, 200));

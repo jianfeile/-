@@ -1,5 +1,5 @@
-export type PosterKind = 'six' | 'recall' | 'quiz' | 'friend' | 'main' | 'csp' | 'cr' | 'nat' | 'guide' | 'qr' | 'poster';
-const MADE: PosterKind[] = ['recall', 'quiz', 'friend', 'main', 'csp', 'cr', 'nat'];
+export type PosterKind = 'six' | 'solo' | 'recall' | 'quiz' | 'friend' | 'main' | 'csp' | 'cr' | 'nat' | 'guide' | 'qr' | 'poster';
+const MADE: PosterKind[] = ['solo', 'recall', 'quiz', 'friend', 'main', 'csp', 'cr', 'nat'];
 
 interface PosterGlobal {
   poster: (opts: { link: string; total: number }) => Promise<HTMLCanvasElement>;

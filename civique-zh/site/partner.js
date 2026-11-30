@@ -62,7 +62,7 @@
       });
     }
     if (window.Poster && window.Poster.make) {
-      ['friend', 'recall'].forEach(function (k) {
+      ['friend', 'solo'].forEach(function (k) {
         window.Poster.make(k, { link: data.link, name: data.name }).then(function (cv) { canv[k] = cv; $('p-' + k).src = cv.toDataURL('image/png'); });
       });
     }

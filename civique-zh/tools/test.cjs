@@ -112,6 +112,7 @@ function serve() {
         return;
       }
       if (p.endsWith('/')) p += 'index.html';
+      if (!path.extname(p) && fs.existsSync(path.join(SITE, p + '.html'))) p += '.html';     // the host serves pages without the extension
       const f = path.join(SITE, p);
       if (!f.startsWith(SITE) || !fs.existsSync(f)) { res.writeHead(404); res.end('not found'); return; }
       res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
@@ -1651,20 +1652,20 @@ if (CODE) {
     const guides = ['examen-civique', 'qui-doit-passer', 'inscription', 'programme', 'jijing', 'preparation'];
     const sitemap = fs.readFileSync(path.join(SITE, 'sitemap.xml'), 'utf8'), robots = fs.readFileSync(path.join(SITE, 'robots.txt'), 'utf8');
     check('seo: the sitemap lists the home page, the guide index and every guide; robots hides the admin pages and names the sitemap',
-      guides.every((g) => sitemap.includes('https://kaocivique.com/guide/' + g + '.html')) && sitemap.includes('https://kaocivique.com/guide/</loc>') && sitemap.includes('https://kaocivique.com/</loc>')
+      guides.every((g) => sitemap.includes('<loc>https://kaocivique.com/guide/' + g + '</loc>')) && sitemap.includes('https://kaocivique.com/guide/</loc>') && sitemap.includes('https://kaocivique.com/</loc>')
       && /Disallow: \/admin\//.test(robots) && /Disallow: \/partner\.html/.test(robots) && /Disallow: \/api\//.test(robots) && /Sitemap: https:\/\/kaocivique\.com\/sitemap\.xml/.test(robots));
     const shell = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
     check('seo: the home page carries a canonical address, an absolute preview image, structured data and a link to the guides', /rel="canonical" href="https:\/\/kaocivique\.com\/"/.test(shell) && /og:image" content="https:\/\/kaocivique\.com\/icon-512\.png"/.test(shell) && /application\/ld\+json/.test(shell) && /href="\/guide\/"/.test(shell));
     ({ ctx, page } = await fresh());
     const bad = [];
     for (const g of guides.concat([''])) {
-      await page.goto(base + 'guide/' + (g ? g + '.html' : ''));
+      await page.goto(base + 'guide/' + g);
       const t = await page.title(), canon = await page.locator('link[rel=canonical]').getAttribute('href'), desc = await page.locator('meta[name=description]').getAttribute('content');
       const words = (await page.locator('main').innerText()).replace(/\s/g, '').length;
-      if (!/公民考试|examen civique/.test(t) || !canon || !canon.startsWith('https://kaocivique.com/guide/') || !desc || desc.length < 60 || words < 500 || !(await noOverflow(page)) || !(await page.locator('a[href^="/?utm_source=guide"]').count())) bad.push(g || 'index');
+      if (!/公民考试|examen civique/.test(t) || !canon || !canon.startsWith('https://kaocivique.com/guide/') || /\.html$/.test(canon) || !desc || desc.length < 60 || words < 500 || !(await noOverflow(page)) || !(await page.locator('a[href^="/?utm_source=guide"]').count())) bad.push(g || 'index');
     }
     check('seo: every guide page has a title, a canonical address, a description, at least 500 characters and a way into the app, and fits a phone', bad.length === 0, bad.join());
-    await page.goto(base + 'guide/qui-doit-passer.html');
+    await page.goto(base + 'guide/qui-doit-passer');
     await page.locator('a[href="/#check"]').click();
     await page.waitForSelector('.chk-opt');
     check('seo: a deep link from a guide opens the right screen of the app', await page.locator('.chk-opt').count() > 0);

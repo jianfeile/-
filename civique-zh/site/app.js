@@ -526,6 +526,7 @@
   (function () {
     var m = /[?&]r(?:ef)?=([A-Za-z0-9_-]{1,40})(?=[&#]|$)/.exec(location.search || '');
     if (m) lsSet(REF_KEY, m[1]);
+    else { var u = /[?&]utm_source=([A-Za-z0-9_-]{1,30})/.exec(location.search || ''); if (u && !lsGet(REF_KEY)) lsSet(REF_KEY, 'src-' + u[1]); }      // a search visitor shows as src-guide
   })();
   // the name stays in the address, so that "open in the browser" from WeChat, a copied link or a forwarded page still carry it
   function keepRef() {

@@ -48,6 +48,19 @@
       b.className = 'tag' + (r.paid ? ' paid' : ''); b.textContent = r.paid ? '已付费' : '试用中';
       li.appendChild(a); li.appendChild(b); $('recent').appendChild(li);
     });
+    if (window.Poster && window.Poster.six) {
+      window.Poster.six({ link: data.link }).then(function (cs) {
+        var box = $('six'); box.innerHTML = '';
+        cs.forEach(function (cv, i) {
+          canv['six' + (i + 1)] = cv;
+          var fig = document.createElement('figure'), im = document.createElement('img'), cap = document.createElement('figcaption');
+          im.src = cv.toDataURL('image/png'); im.alt = '第 ' + (i + 1) + ' 张';
+          cap.textContent = (i + 1) + '/6 ';
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = '下载'; b.setAttribute('data-dl', 'six' + (i + 1)); b.style.padding = '2px 8px'; b.style.minHeight = '30px'; b.style.fontSize = '12px';
+          cap.appendChild(b); fig.appendChild(im); fig.appendChild(cap); box.appendChild(fig);
+        });
+      });
+    }
     if (window.Poster && window.Poster.make) {
       ['friend', 'recall'].forEach(function (k) {
         window.Poster.make(k, { link: data.link, name: data.name }).then(function (cv) { canv[k] = cv; $('p-' + k).src = cv.toDataURL('image/png'); });

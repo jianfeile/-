@@ -75,6 +75,7 @@ cd site && python3 -m http.server 8080      # 打开 http://localhost:8080
 - 后台登录（`server/auth.mjs`）：管理密码 `ADMIN_KEY`；再设机密 `ADMIN_TOTP`（验证器密钥，base32）后，还要验证器 App 的 6 位数字。登录成功得到 12 小时有效的通行证，存在浏览器的会话存储里。用密码登录后可以在“安全”栏给这台设备设一个手势：之后 30 天内这台设备滑手势就能进（设备上存一个随机密钥，服务器核对密钥和手势；连错 5 次忘掉这台设备）。验证器丢了：在 Cloudflare 删掉 `ADMIN_TOTP` 再部署一次，就回到只用密码。开了验证器时密码可以短到 8 位，否则至少 16 位；15 分钟内输错 8 次，后台锁到这 15 分钟过完。改了任何机密后要重新部署才生效。
 - 设备上限：一次购买最多在 5 台设备上解锁（同一部手机的微信、浏览器、桌面图标各算一台）（可用变量 `DEVICE_LIMIT` 改），后台可以清空某个买家的设备。
 - 推荐人自己的页面：`/partner#<key>`（`site/partner.html`、`server/partner-core.mjs`）。每个推荐人一个随机钥匙，后台“推广”里“推荐人后台”复制；页面显示带来的人数、付费、佣金、自己的链接和海报，不含任何人的联系方式和位置。`ref-view-new` 换钥匙，旧链接失效。
+- 六张一组的海报（`Poster.six`）：每张一句标题加一张真实截图，截图在 `site/posters/`（iPhone 13 尺寸、宽 780）。网站界面改了之后要重截：`scratchpad` 里的 `set6/shots.cjs`、`shots2.cjs`、`shot3.cjs` 对着本地副本截，再缩到 780 宽存回去。字体在 `site/fonts/`：思源宋体 Black（标题）、思源黑体（正文），用 pyftsubset 按题库用到的字裁过，SIL Open Font License。
 - 推荐人和海报：后台“推荐人”栏登记推广的人（名字、代号、佣金比例），生成 `?r=代号` 链接；每个链接可以生成带二维码的海报（`site/poster.js`，画在画布上）和单独的二维码。二维码用的是 `site/vendor/qrcode.js`（Kazuhiko Arase，MIT 许可）。
 - 题库更正存在数据库里，应用启动时从 `/api/patches` 读取并盖在题库文件上；付费题的更正用 `CONTENT_KEY` 加密。下次重建题库文件时应把更正并入源文件。
 

@@ -1,4 +1,4 @@
-export type PosterKind = 'recall' | 'quiz' | 'friend' | 'main' | 'csp' | 'cr' | 'nat' | 'guide' | 'qr' | 'poster';
+export type PosterKind = 'six' | 'recall' | 'quiz' | 'friend' | 'main' | 'csp' | 'cr' | 'nat' | 'guide' | 'qr' | 'poster';
 const MADE: PosterKind[] = ['recall', 'quiz', 'friend', 'main', 'csp', 'cr', 'nat'];
 
 interface PosterGlobal {
@@ -6,6 +6,7 @@ interface PosterGlobal {
   guide: (opts: { link: string }) => Promise<HTMLCanvasElement>;
   qrOnly: (link: string, size: number) => HTMLCanvasElement;
   make?: (kind: string, opts: { link: string; name?: string; pick?: number }) => Promise<HTMLCanvasElement>;
+  six?: (opts: { link: string }) => Promise<HTMLCanvasElement[]>;
 }
 
 declare global {
@@ -131,6 +132,13 @@ function drawDemoPlaceholderCanvas(kind: PosterKind, link: string, total: number
   ctx.fillText('演示模式占位图 · 正式环境自动调用 /poster.js', 540, 1210);
 
   return canvas;
+}
+
+// the set of six (title + real screenshot each); the last one carries the QR code
+export async function generateSix(link: string): Promise<HTMLCanvasElement[] | null> {
+  const lib = await ensurePosterScript();
+  if (!lib || !lib.six) return null;
+  return lib.six({ link });
 }
 
 export async function generatePosterCanvas(

@@ -1568,18 +1568,23 @@ if (CODE) {
     const made = (await (await call({ token: full.token, op: 'refs' })).json()).refs.find((r) => r.name === '后台测试人');
     check('admin: a new referrer gets a short code and 30 % by default', !!made && /^[a-z2-9]{5}$/.test(made.code) && made.pct === 30, JSON.stringify(made));
     await page.locator('button:visible', { hasText: '生成海报与二维码' }).first().click();
+    await page.waitForFunction(() => document.querySelectorAll('img[alt$="张"]').length === 6 && [...document.querySelectorAll('img[alt$="张"]')].every((i) => i.naturalWidth === 1080 && i.naturalHeight === 1440), null, { timeout: 20000 });
+    check('admin: the set of six opens first, every one drawn at 1080 × 1440 with the site\'s own fonts', await page.evaluate(() => document.fonts.check('900 20px "Poster Serif"')));
+    await page.locator('[role=tab]', { hasText: '机经' }).first().click();
     await page.waitForFunction(() => [...document.querySelectorAll('img')].some((i) => /^(data:image\/png|blob:)/.test(i.src) && i.naturalWidth >= 1000));
+    await page.locator('[role=tab]', { hasText: '机经' }).first().click();
+    await page.waitForFunction(() => [...document.querySelectorAll('img')].some((i) => /^data:image\/png/.test(i.src) && i.naturalWidth >= 1000 && !/张$/.test(i.alt)));
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('button:visible', { hasText: '下载 PNG' }).first().click()]);
     check('admin: the referrer\'s poster opens on the recollections one, real (1080 wide), and downloads under its code', dl.suggestedFilename() === 'kaocivique-' + made.code + '-recall.png', dl.suggestedFilename());
     {
       const chips = await page.locator('[role=tablist][aria-label="海报种类"] [role=tab]').allInnerTexts();
       const bad = [];
-      for (const name of chips.slice(1)) {             // the first one is already shown
+      for (const name of chips.slice(2)) {             // the first two are already shown
         const before = await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => i.src).join('|'));
         await page.locator('[role=tab]', { hasText: name }).first().click();
         try { await page.waitForFunction((b) => { const now = [...document.querySelectorAll('img')].filter((i) => /^(data:image\/png|blob:)/.test(i.src) && i.naturalWidth >= 500); return now.length && now.map((i) => i.src).join('|') !== b; }, before, { timeout: 8000 }); } catch (e) { bad.push(name); }
       }
-      check('admin: nine kinds of poster for a referrer, each drawn', chips.length === 9 && chips.includes('机经') && chips.includes('朋友推荐') && chips.includes('这题你会吗') && bad.length === 0, chips.join(',') + ' bad:' + bad.join(','));
+      check('admin: ten kinds of poster for a referrer, each drawn', chips.length === 10 && chips.includes('机经') && chips.includes('朋友推荐') && chips.includes('这题你会吗') && bad.length === 0, chips.join(',') + ' bad:' + bad.join(','));
       const q1 = await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => i.src).join('|'));
       await page.locator('[role=tab]', { hasText: '这题你会吗' }).click();
       await page.waitForTimeout(600);
@@ -1632,6 +1637,7 @@ if (CODE) {
     await page.waitForSelector('#page:not([hidden])');
     await page.waitForFunction(() => /^data:image\/png/.test(document.getElementById('p-friend').src) && /^data:image\/png/.test(document.getElementById('p-recall').src), null, { timeout: 15000 });
     const shown = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    await page.waitForFunction(() => document.querySelectorAll('#six img').length === 6, null, { timeout: 20000 });
     check('referrer page in the browser: name, numbers, own link, own posters, fits a phone', /小丽 的推广数据/.test(shown) && shown.includes('https://kaocivique.com/?r=lili-01') && /通过你的链接进来/.test(shown) && /你的佣金（40%）/.test(shown) && await noOverflow(page), shown.slice(0, 200));
     await page.goto(base + 'partner.html#' + 'f'.repeat(24));
     await page.waitForFunction(() => /已失效/.test(document.getElementById('msg').textContent));

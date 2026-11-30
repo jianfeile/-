@@ -37,6 +37,8 @@
   .tag { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; white-space: nowrap; background: var(--bg); color: var(--ink2); }
   .tag.paid { background: var(--g); color: #fff; }
   .posters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .posters.six { grid-template-columns: 1fr 1fr 1fr; margin-top: 8px; }
+  .posters.six figcaption { font-size: 12px; color: var(--ink2); }
   .posters figure { margin: 0; }
   .posters img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; background: var(--bg); aspect-ratio: 3 / 4; }
   .posters figcaption { font-size: 13px; text-align: center; margin-top: 6px; }
@@ -73,6 +75,9 @@
         <figure><img id="p-recall" alt="机经海报"><figcaption><button type="button" class="ghost" data-dl="recall">下载</button></figcaption></figure>
       </div>
       <p class="muted">海报上的二维码就是你的链接。手机上可以长按图片保存。</p>
+      <h2 style="margin-top:18px">六张一组</h2>
+      <p class="muted">发小红书一篇放全部 6 张，发朋友圈挑第 1、2、6 张。二维码在第 6 张。</p>
+      <div class="posters six" id="six"></div>
     </section>
 
     <section class="card">
@@ -92,7 +97,7 @@
   </div>
 </main>
 <script src="vendor/qrcode.js?v=18ae399f81"></script>
-<script src="poster.js?v=bc410be36e"></script>
-<script src="partner.js?v=881fe7ddc6"></script>
+<script src="poster.js?v=fb71d1988e"></script>
+<script src="partner.js?v=c3b28c9e8c"></script>
 </body>
 </html>

@@ -344,6 +344,101 @@
     scanBar(x, opt.link, '扫码免费试用', lv ? '先免费做一组' + L.name + '的题，看中文讲解' : '多年卡、十年卡、入籍都能练，先免费试', L.d, false);
     return cv;
   }
+  // ---------------------------------------------------------------- the set of six: one line of big type and a real screenshot
+  // The fonts come from the site (fonts/*.woff2, Noto Serif SC Black for titles, Noto Sans SC for the rest); the screenshots from posters/.
+  var fontsP = null;
+  function fonts() {
+    if (fontsP) return fontsP;
+    var list = [['Poster Serif', 'fonts/NotoSerifSC-Black.woff2', '900'], ['Poster Sans', 'fonts/NotoSansSC-Regular.woff2', '400'], ['Poster Sans', 'fonts/NotoSansSC-Black.woff2', '900']];
+    if (!window.FontFace || !document.fonts) return (fontsP = Promise.resolve(false));
+    fontsP = Promise.all(list.map(function (f) {
+      var ff = new FontFace(f[0], 'url(' + f[1] + ')', { weight: f[2] });
+      return ff.load().then(function (l) { document.fonts.add(l); return true; }, function () { return false; });
+    })).then(function (r) { return r.every(Boolean); });
+    return fontsP;
+  }
+  var TF = '"Poster Serif", "Noto Serif SC", "Songti SC", serif', BF = '"Poster Sans", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+  var shotP = {};
+  function shot(name) { return shotP[name] || (shotP[name] = image('posters/' + name + '.jpg')); }
+  // a line of type where some words carry a yellow marker: parts = [[text, marked], …]
+  function marked(x, parts, left, top, size, font, lh) {
+    x.font = '900 ' + size + 'px ' + font; x.textBaseline = 'alphabetic';
+    var lines = [[]], w = 0, maxW = W - 152;
+    parts.forEach(function (p) {
+      (p[0].match(TOK) || []).forEach(function (tok) {
+        var tw = x.measureText(tok).width;
+        if (w + tw > maxW && lines[lines.length - 1].length) { lines.push([]); w = 0; if (/^\s+$/.test(tok)) return; }
+        lines[lines.length - 1].push([tok, p[1], tw]); w += tw;
+      });
+    });
+    lines.forEach(function (line, i) {
+      var cx = left, y = top + size * 0.86 + i * size * lh;
+      line.forEach(function (t) {
+        if (t[1]) { x.fillStyle = '#FFD84D'; x.fillRect(cx, y - size * 0.3, t[2], size * 0.34); }
+        x.fillStyle = INK; x.fillText(t[0], cx, y); cx += t[2];
+      });
+    });
+    return top + lines.length * size * lh;
+  }
+  function phone(x, im, top, cut) {
+    var w = 560, h = H - 70 - top, left = (W - w) / 2, r = 52, b = 12;
+    x.save();
+    x.shadowColor = 'rgba(0,0,0,.22)'; x.shadowBlur = 70; x.shadowOffsetY = 34;
+    x.fillStyle = '#1c1c1c'; x.beginPath(); x.moveTo(left, top + r); x.arcTo(left, top, left + w, top, r); x.arcTo(left + w, top, left + w, top + h, r); x.lineTo(left + w, top + h); x.lineTo(left, top + h); x.closePath(); x.fill();
+    x.restore();
+    x.save(); x.beginPath(); var ir = r - b; x.moveTo(left + b, top + b + ir); x.arcTo(left + b, top + b, left + w - b, top + b, ir); x.arcTo(left + w - b, top + b, left + w - b, top + h, ir); x.lineTo(left + w - b, top + h); x.lineTo(left + b, top + h); x.closePath(); x.clip();
+    if (im) { var iw = w - 2 * b, ih = im.height * iw / im.width; x.drawImage(im, left + b, top + b - (cut || 0), iw, ih); }
+    x.restore();
+  }
+  var SIX = [
+    { k: '法国居留、入籍都要考的 examen civique', t: [['公民考试', 0], ['机经', 1], ['\n我整理好了', 0]], s: '65 场考生回忆、327 道题，按月份排好。被不同的人反复提到的题，单独标了出来。', shot: 'recall', top: 560, foot: '机经是考生回忆，不是官方题 · 非官方网站' },
+    { k: '法语题看不懂？', t: [['每道题都有\n', 0], ['中文讲解', 1]], s: '答完马上看：对在哪、错在哪，生词也顺手列好了。', shot: 'q-answer', top: 520 },
+    { k: '不认识的法语词', t: [['点一下\n就出', 0], ['中文', 1]], s: '还会告诉你它和哪个英语词长得像，记得住。', shot: 'q-word', top: 500 },
+    { k: '正式考试 40 题里有 12 道情景题', t: [['情景题', 1], ['\n先看懂，再选', 0]], s: '考的是法国的规矩：学校、工作、宗教、男女平等。题干有中文，答完还有讲解。', shot: 'situ', top: 560 },
+    { k: '模拟考试', t: [['40 题 · 45 分钟\n答对 ', 0], ['32 题', 1], ['就过', 0]], s: '和正式考试一样的节奏。考完告诉你哪个主题最弱，错题自动进错题本。', shot: 'result', top: 520 },
+    { k: '法国公民考试 · 中文题库', t: [['多年卡、十年卡、入籍\n都能练', 0]], s: '微信里直接打开，不用下载，不用注册。先免费做一组，觉得有用再买：12.99 欧一次买断，不是订阅。', last: true }
+  ];
+  function sixOne(i, opt, im) {
+    var d = SIX[i], cv = canvas(), x = cv.getContext('2d');
+    x.fillStyle = '#F6F3EC'; x.fillRect(0, 0, W, H);
+    label(x, (i + 1) + '/6', 30, '800', '#b9b2a5', W - 76, 84, 'right');
+    x.font = '700 32px ' + BF; x.fillStyle = '#6f6a5f'; x.textBaseline = 'top'; x.fillText(d.k, 76, 92);
+    // the title: '\n' in a part starts a new line
+    var parts = [];
+    d.t.forEach(function (p) { p[0].split('\n').forEach(function (seg, j) { if (j) parts.push(['\n', 0]); if (seg) parts.push([seg, p[1]]); }); });
+    var size = 92, top = 92 + 32 + 20, lines = [[]];
+    x.font = '900 ' + size + 'px ' + TF;
+    parts.forEach(function (p) { if (p[0] === '\n') lines.push([]); else lines[lines.length - 1].push([p[0], p[1], x.measureText(p[0]).width]); });
+    lines.forEach(function (line, li) {
+      var cx = 76, y = top + size * 0.86 + li * size * 1.2;
+      line.forEach(function (t) { if (t[1]) { x.fillStyle = '#FFD84D'; x.fillRect(cx, y - size * 0.3, t[2], size * 0.34); } x.fillStyle = INK; x.textBaseline = 'alphabetic'; x.fillText(t[0], cx, y); cx += t[2]; });
+    });
+    var y = top + lines.length * size * 1.2 + 24;
+    y = write(x, fit(x, d.s, '500', 36, 30, W - 152, 3), 76, y, '#4e4a43', 1.5);
+    if (d.last) {
+      var cols = [['多年卡', 'pluriannuelle'], ['十年卡', 'résident'], ['入籍', 'naturalisation']], cw = (W - 152 - 32) / 3;
+      cols.forEach(function (c, j) {
+        var left = 76 + j * (cw + 16), t2 = y + 40;
+        x.fillStyle = '#FFFFFF'; rounded(x, left, t2, cw, 130, 24); x.fill(); x.strokeStyle = '#e6e1d6'; x.lineWidth = 3; rounded(x, left, t2, cw, 130, 24); x.stroke();
+        x.font = '900 40px ' + TF; x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText(c[0], left + cw / 2, t2 + 22);
+        x.font = '400 24px ' + BF; x.fillStyle = '#8a8378'; x.fillText(c[1], left + cw / 2, t2 + 80); x.textAlign = 'left';
+      });
+      x.fillStyle = '#FFFFFF'; rounded(x, 76, H - 450, 300, 300, 24); x.fill(); x.strokeStyle = '#e6e1d6'; x.lineWidth = 3; rounded(x, 76, H - 450, 300, 300, 24); x.stroke();
+      drawQr(x, opt.link, 90, H - 436, 272);
+      x.font = '900 56px ' + TF; x.fillStyle = INK; x.textBaseline = 'top'; x.fillText('长按识别', 420, H - 440); x.fillText('免费试用', 420, H - 370);
+      x.font = '400 32px ' + BF; x.fillStyle = '#4e4a43'; x.fillText('kaocivique.com', 420, H - 282);
+      write(x, fit(x, '非官方网站，与法国政府和考试机构无关。官方备考资料免费。', '400', 32, 26, W - 420 - 76, 2), 420, H - 236, '#4e4a43', 1.5);
+    } else phone(x, im, d.top, 0);
+    x.fillStyle = '#F6F3EC'; x.fillRect(0, H - 70, W, 70); x.fillStyle = '#e6e1d6'; x.fillRect(0, H - 70, W, 2);
+    x.font = '400 24px ' + BF; x.fillStyle = '#8a8378'; x.textBaseline = 'top'; x.fillText('kaocivique.com · ' + (d.foot || '非官方网站，与法国政府和考试机构无关'), 76, H - 48);
+    return cv;
+  }
+  // Poster.six({ link }) → Promise<[canvas × 6]>
+  function six(opt) {
+    opt = opt || {};
+    return fonts().then(function () { return Promise.all(SIX.map(function (d) { return d.shot ? shot(d.shot) : null; })); })
+      .then(function (ims) { return SIX.map(function (d, i) { return sixOne(i, opt, ims[i]); }); });
+  }
   var KINDS = {
     recall: { name: '机经', draw: recallPoster },
     quiz: { name: '这题你会吗', draw: quizPoster },
@@ -360,6 +455,6 @@
     var k = KINDS[kind] || KINDS.main;
     return Promise.all([data(), mascotImg()]).then(function (r) { return k.draw(opt, facts(r[0]), r[1]); });
   }
-  window.Poster = { poster: poster, guide: guide, qrOnly: qrOnly, matrix: matrix, make: make,
+  window.Poster = { poster: poster, guide: guide, qrOnly: qrOnly, matrix: matrix, make: make, six: six,
     kinds: Object.keys(KINDS).map(function (k) { return { key: k, name: KINDS[k].name }; }) };
 })();

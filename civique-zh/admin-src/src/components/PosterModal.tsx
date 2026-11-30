@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Copy, Download, X } from 'lucide-react';
 import { isDemoMode } from '../api/client';
 import { copyText, getRefLink } from '../utils/format';
-import { downloadCanvasPng, generatePosterCanvas, getPosterFilename, PosterKind } from '../utils/poster';
+import { downloadCanvasPng, generatePosterCanvas, generateSix, getPosterFilename, PosterKind } from '../utils/poster';
 
 interface PosterModalProps {
   open: boolean;
@@ -14,6 +14,7 @@ interface PosterModalProps {
 }
 
 const TABS: Array<{ key: PosterKind; label: string; hint: string; needsRef?: boolean }> = [
+  { key: 'six', label: '六张一组', hint: '小红书一篇笔记放这 6 张，朋友圈挑 1、2、6。真实截图，二维码在第 6 张' },
   { key: 'recall', label: '机经', hint: '主打机经：65 场考生回忆、反复出现的题，最吸引人' },
   { key: 'quiz', label: '这题你会吗', hint: '放一道官方题，答案扫码看。适合引人互动，可以换题' },
   { key: 'friend', label: '朋友推荐', hint: '以推荐人的名字开头，像朋友在说话，适合发朋友圈', needsRef: true },
@@ -33,8 +34,10 @@ export const PosterModal: React.FC<PosterModalProps> = ({
   onClose,
   onToast,
 }) => {
-  const [kind, setKind] = useState<PosterKind>('recall');
+  const [kind, setKind] = useState<PosterKind>('six');
   const [pick, setPick] = useState(0);
+  const [sixUrls, setSixUrls] = useState<string[]>([]);
+  const sixRef = useRef<HTMLCanvasElement[]>([]);
   const [loading, setLoading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string>('');
   const [isFallback, setIsFallback] = useState(false);
@@ -56,6 +59,20 @@ export const PosterModal: React.FC<PosterModalProps> = ({
     let cancelled = false;
     setLoading(true);
     setPreviewUrl('');
+    setSixUrls([]);
+
+    if (kind === 'six') {
+      generateSix(link)
+        .then((cs) => {
+          if (cancelled) return;
+          if (!cs) { onToast('这套海报需要在网站上打开后台才能生成'); return; }
+          sixRef.current = cs;
+          setSixUrls(cs.map((c) => c.toDataURL('image/png')));
+        })
+        .catch(() => { if (!cancelled) onToast('海报生成失败，请稍后再试'); })
+        .finally(() => { if (!cancelled) setLoading(false); });
+      return () => { cancelled = true; };
+    }
 
     generatePosterCanvas(kind, { link, total: totalQuestions || 617, name: refName, pick }, isDemoMode())
       .then(({ canvas, isFallback: fb }) => {
@@ -85,7 +102,15 @@ export const PosterModal: React.FC<PosterModalProps> = ({
     onToast(ok ? '推广链接已复制' : '复制失败，请手动复制');
   };
 
+  const handleDownloadSix = async () => {
+    for (let i = 0; i < sixRef.current.length; i++) {
+      downloadCanvasPng(sixRef.current[i], `kaocivique-${refCode || 'home'}-${i + 1}.png`);
+      await new Promise((r) => setTimeout(r, 600));          // browsers drop downloads fired at once
+    }
+    onToast('6 张图开始下载');
+  };
   const handleDownload = () => {
+    if (kind === 'six') { void handleDownloadSix(); return; }
     if (!canvasRef.current) return;
     downloadCanvasPng(canvasRef.current, filename);
     onToast('已开始下载 PNG');
@@ -149,6 +174,18 @@ export const PosterModal: React.FC<PosterModalProps> = ({
             <div className="w-full max-w-[280px] aspect-3/4 rounded-xl bg-[#F1F5F3] dark:bg-[#1A2620] animate-pulse flex items-center justify-center text-sm text-[#5C6B64] dark:text-[#93A69D]">
               正在生成图片…
             </div>
+          ) : kind === 'six' && sixUrls.length ? (
+            <>
+              <div className="grid grid-cols-3 gap-2 w-full">
+                {sixUrls.map((u, i) => (
+                  <figure key={i} className="m-0">
+                    <img src={u} alt={`第 ${i + 1} 张`} style={{ WebkitTouchCallout: 'default' }} className="w-full h-auto rounded-lg border border-[#E4EAE7] dark:border-[#223029]" />
+                    <figcaption className="mt-1 text-center text-[11px] text-[#5C6B64] dark:text-[#93A69D]">{i + 1}/6</figcaption>
+                  </figure>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-center text-[#5C6B64] dark:text-[#93A69D]">手机上长按每张图保存；电脑上点“下载”一次拿到 6 张</p>
+            </>
           ) : previewUrl ? (
             <>
               <img

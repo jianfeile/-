@@ -16,6 +16,7 @@ export interface UserSum {
 export interface User {
   id: string;
   login: string;
+  optin?: number; // 1 = agreed to exam reminders and updates
   email: string | null;
   ref: string;
   created: number;

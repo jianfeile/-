@@ -358,7 +358,7 @@
     Object.keys(S.stats).forEach(function (id) { var r = S.stats[id]; seen++; ans += r[0] || 0; if (r[2] === 1) ok++; if (r[3] > 0) miss++; });
     S.exams.forEach(function (e) { if (!e.mini && e.score >= best) { best = e.score; bestN = e.n; } });
     var body = JSON.stringify({
-      device: deviceId(), login: (S.user && S.user.id) || '', code: (S.unlock && S.unlock.code) || '', unlocked: unlocked(), ref: lsGet(REF_KEY) || '', level: S.target, examDate: S.examDate || '',
+      device: deviceId(), login: (S.user && S.user.id) || '', optin: S.user && S.user.optin ? 1 : 0, code: (S.unlock && S.unlock.code) || '', unlocked: unlocked(), ref: lsGet(REF_KEY) || '', level: S.target, examDate: S.examDate || '',
       sum: { demo: S.marks.demo ? 1 : 0, nodate: S.marks.nodate && !S.examDate ? 1 : 0, seen: seen, ok: ok, miss: miss, ans: ans, pool: S.target ? pool().length : 0, exams: S.exams.length, best: best, bestN: bestN },
       state: { stats: S.stats, days: S.days || {}, exams: S.exams.map(function (e) { return { ts: e.ts, target: e.target, mini: e.mini, score: e.score, n: e.n, passAt: e.passAt, secs: e.secs }; }) }
     });
@@ -740,6 +740,7 @@
     words: '<path d="M4 6h9M8.500 3.500V6M11.500 6c-.7 3.300-3 6-6.500 7.500M6.500 9.500c1 2 2.800 3.500 5 4.300"/><path d="m13 20.500 3.500-9 3.500 9M14.200 17.500h4.600"/>',
     about: '<circle cx="12" cy="12" r="8.700"/><path d="M12 11v5.500M12 7.500v.2"/>',
     phone: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18h3"/>',
+    share: '<path d="M12 3v12M7.500 7.500 12 3l4.500 4.500M5 13v6a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-6"/>',
     check: '<circle cx="12" cy="12" r="8.700"/><path d="M9.600 9.700a2.500 2.500 0 1 1 3.700 2.200c-.9.500-1.300 1-1.300 1.900M12 16.800v.2"/>',
     recall: '<path d="M4.500 5h15v11h-7.500L7.500 20v-4h-3z"/><path d="M8.500 9h7M8.500 12.200h4.500"/>',
     register: '<path d="M12 21s6.500-5.800 6.500-11a6.500 6.500 0 0 0-13 0c0 5.200 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2.300"/>',
@@ -905,7 +906,8 @@
   }
   function disclaimer() {
     return '<footer class="foot"><p><b class="hex-b">非官方</b>本站不是法国政府网站，与内政部和考试机构无关。官方备考资料免费：<a href="https://formation-civique.interieur.gouv.fr/examen-civique/" target="_blank" rel="noopener">formation-civique.interieur.gouv.fr</a>。本站收费的是中文翻译、讲解和工具。</p>' +
-      '<p>知识题题干来自内政部官方清单（Ministère de l’Intérieur – DIAN，Licence Ouverte 2.0，查阅于 ' + esc(DB.free.consulted || DB.free.built) + '）；选项、翻译和讲解由本站编写，正式考试的选项措辞会不同。</p></footer>';
+      '<p>知识题题干来自内政部官方清单（Ministère de l’Intérieur – DIAN，Licence Ouverte 2.0，查阅于 ' + esc(DB.free.consulted || DB.free.built) + '）；选项、翻译和讲解由本站编写，正式考试的选项措辞会不同。</p>' +
+      '<p><a href="/guide/">中文指南</a>：考试是什么、谁要考、怎么报名、考什么、机经、备考方法。</p></footer>';
   }
 
   // ---------------------------------------------------------------- tap a French word, see what it means
@@ -1117,6 +1119,7 @@
       '<section class="card stack login-card"><h2>' + (answeredCount() >= SET ? '做得不错！登录后继续' : '登录') + '</h2>' +
       '<form id="loginform" class="stack"><div class="field"><input id="login" class="plain" name="login" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="手机号或邮箱" aria-label="手机号或邮箱" maxlength="120"' + (ui.loginVal ? ' value="' + esc(ui.loginVal) + '"' : '') + '></div>' +
       '<button class="btn wide lg" type="submit"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? '请稍候' : '进入') + '</button>' +
+      '<label class="optin"><input type="checkbox" id="optin" name="optin"' + (ui.optin !== false ? ' checked' : '') + '> 同意收到考试提醒和题库更新（可随时退订）</label>' +
       '<p class="msg ' + (ui.loginMsg ? 'bad' : '') + '" role="status">' + esc(ui.loginMsg || '') + '</p></form>' +
       '<p class="small">不用密码，也不用验证码。用来记住你是谁，方便售后和找回购买。买过的话，填付款时的邮箱会自动解锁。</p></section>' +
       '<p class="center"><button class="linkbtn" type="button" data-a="guest">先不登录，继续做题</button></p>' +
@@ -1265,6 +1268,14 @@
     return out + '</main>' + tabs('practice');
   }
   // 我的: unlock, exam type, exam date, the pages about the real exam, settings
+  // the single-image poster with this person's QR code, drawn by poster.js (loaded only now)
+  function sharePoster(link) {
+    var load = function (src) { return new Promise(function (ok, no) { if (document.querySelector('script[data-src="' + src + '"]')) return ok(); var s = document.createElement('script'); s.src = src; s.setAttribute('data-src', src); s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
+    load('vendor/qrcode.js').then(function () { return load('poster.js'); }).then(function () { return window.Poster.make('solo', { link: link }); }).then(function (cv) {
+      var box = document.getElementById('shareposter'); if (!box) return;
+      box.innerHTML = '<img alt="你的推广海报" src="' + cv.toDataURL('image/png') + '"><p class="small">长按图片保存，发朋友圈或发给朋友。二维码就是你的链接。</p>';
+    }).catch(function () { var box = document.getElementById('shareposter'); if (box) box.innerHTML = '<p class="small">海报没能生成，复制链接发给朋友也一样。</p>'; });
+  }
   function standalone() { try { return !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; } }
   function vMe() {
     var out = '<main class="wrap">' + pagehead('我的'), t = S.target ? totals() : null, left = S.target ? daysLeft() : null, d = S.examDate ? dayAt(S.examDate) : null;
@@ -1285,6 +1296,7 @@
       (S.target ? row('data-a="plan-edit"', 'date', '考试日期', d ? (d.getMonth() + 1) + '月' + d.getDate() + '日' + (left > 0 ? ' · 还有 ' + left + ' 天' : (left === 0 ? ' · 就是今天' : ' · 已经过了')) : '还没设') : '') +
       row('href="#check"', 'check', '我要不要考？', '30 秒自测') +
       row('href="#register"', 'register', '报名考试', '步骤和考场查询') +
+      row('data-a="share"', 'share', '推荐给朋友', '你的专属链接和海报') +
       (standalone() ? '' : row('data-a="a2hs"', 'phone', '放到手机桌面', '像 App 一样，一点就开')) +
       row('href="#about"', 'about', '说明', '关于考试和这个题库') +
       row('data-a="reset"', 'reset', '清空练习记录', '') + '</div>';
@@ -2265,6 +2277,22 @@
     goto: function (v) { ui.modal = null; go(v); },
     close: function () { ui.modal = null; render(); },
     // how to put the site on the phone's home screen; the steps depend on the phone and on being inside WeChat or not
+    // everyone can pass the site on: a code of their own (m + device number), the same tracking as the referrers
+    share: function () {
+      var code = 'm' + deviceId().slice(0, 7), link = location.origin + '/?r=' + code;
+      ui.modal = { title: '推荐给朋友', body: '<p class="small">这是你的专属链接，朋友从这里进来会记在你名下。</p>' +
+        '<p class="share-link"><input id="sharelink" class="plain" readonly value="' + esc(link) + '" aria-label="你的专属链接"></p>' +
+        '<div class="share-poster" id="shareposter"><p class="small">海报生成中…</p></div>',
+        actions: [{ a: 'share-copy', label: '复制链接' }, { a: 'close', label: '关闭', cls: 'quiet' }] };
+      render();
+      sharePoster(link);
+    },
+    'share-copy': function () {
+      var el = document.getElementById('sharelink'); if (!el) return;
+      var done = function () { el.value = '已复制，去发给朋友吧'; setTimeout(function () { el.value = el.getAttribute('data-link') || el.value; }, 1500); };
+      el.setAttribute('data-link', el.value);
+      try { navigator.clipboard.writeText(el.value).then(done, function () { el.select(); }); } catch (e) { el.select(); }
+    },
     a2hs: function () {
       var ua = navigator.userAgent || '', wx = /MicroMessenger/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
       var first = '<li>' + (wx ? '<b>你现在在微信里，要先换到浏览器：</b>' : '如果是在微信里打开的：') + '点右上角 <b>···</b>，选<b>“在默认浏览器中打开”</b>。</li>';
@@ -2420,7 +2448,7 @@
     'chk-back': function (v) { ui.chk = (ui.chk || []).slice(0, Number(v)); render(true); },
     'chk-go': function (v) { if (!LEVELS[v]) return; var first = !S.target; if (S.target !== v) { S.target = v; S.sess = null; } save(); if (first) ui.askDateNext = true; go('home'); },
     guest: function () { S.guest = 1; ui.loginAsk = false; save(); render(true); },
-    logout: function () { S.user = null; S.guest = 0; ui.loginVal = ''; ui.loginMsg = ''; save(); render(true); },
+    logout: function () { S.user = null; S.guest = 0; ui.loginVal = ''; ui.loginMsg = ''; ui.optin = undefined; save(); render(true); },
     'login-open': function () { S.guest = 0; ui.loginAsk = true; save(); render(true); },
     'reset-yes': function () { S.stats = {}; S.exams = []; S.days = {}; S.sess = null; S.exam = null; ui.modal = null; save(); render(true); }
   };
@@ -2446,7 +2474,8 @@
       ui.loginVal = lv;
       if (!who) { ui.loginMsg = '请填手机号（只要数字）或邮箱。'; render(); return; }
       ui.loginMsg = ''; ui.loginVal = '';
-      S.user = { id: who.id, kind: who.kind, t: Date.now() }; S.guest = 0; ui.loginAsk = false; save();
+      var opt = document.getElementById('optin'); ui.optin = !!(opt && opt.checked);
+      S.user = { id: who.id, kind: who.kind, t: Date.now(), optin: ui.optin ? 1 : 0 }; S.guest = 0; ui.loginAsk = false; save();
       if (who.kind !== 'email' || unlocked()) { render(true); syncNow(true); return; }
       ui.busy = true; render();                      // an email: someone who already paid with it is unlocked on the spot
       unlockViaServer({ email: who.id }).then(function (r) {

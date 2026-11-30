@@ -56,7 +56,7 @@ export async function sync(request, env, cf) {
   const buyer = !!(code && env.CONTENT_KEY && await codeIsValid(env, code));
   let login = typeof body.login === 'string' ? body.login.trim().toLowerCase() : '';
   if (!(login.length <= 120 && (/^[^\s@]{1,64}@[^\s@.]+(\.[^\s@.]+)+$/.test(login) || /^\+?\d{6,15}$/.test(login)))) login = '';
-  const id = buyer ? 'b:' + code : (login ? 'u:' + login : 'v:' + body.device), now = Date.now();
+  const id = buyer ? 'b:' + code : (login ? 'u:' + login : 'v:' + body.device), now = Date.now(), optin = body.optin ? 1 : 0;
   const ref = refOk(body.ref), geo = cf || {};
   const level = /^[a-z]{2,4}$/.test(body.level || '') ? body.level : '';
   const examDate = /^\d{4}-\d\d-\d\d$/.test(body.examDate || '') ? body.examDate : '';
@@ -75,14 +75,14 @@ export async function sync(request, env, cf) {
       stmts.push(d.prepare('DELETE FROM users WHERE id = ?1').bind(old));
     }
   }
-  stmts.push(d.prepare(`INSERT INTO users (id, ref, device, created, last_seen, country, city, ua, level, exam_date, unlocked, sum, state, login)
-    VALUES (?1, ?2, ?3, ?4, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+  stmts.push(d.prepare(`INSERT INTO users (id, ref, device, created, last_seen, country, city, ua, level, exam_date, unlocked, sum, state, login, optin)
+    VALUES (?1, ?2, ?3, ?4, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
     ON CONFLICT(id) DO UPDATE SET ref = CASE WHEN users.ref IS NULL OR users.ref = '' THEN excluded.ref ELSE users.ref END,
       device = excluded.device, last_seen = excluded.last_seen, country = excluded.country, city = excluded.city, ua = excluded.ua,
       level = excluded.level, exam_date = excluded.exam_date, unlocked = excluded.unlocked, sum = excluded.sum, state = excluded.state,
-      login = CASE WHEN excluded.login != '' THEN excluded.login ELSE users.login END`)
+      login = CASE WHEN excluded.login != '' THEN excluded.login ELSE users.login END, optin = excluded.optin`)
     .bind(id, ref, body.device, now, clip(geo.country, 8), clip(geo.city, 80), clip(request.headers.get('user-agent') || '', 200), level, examDate,
-      buyer || body.unlocked ? 1 : 0, JSON.stringify(tidySum(body.sum)), JSON.stringify(tidyState(body.state)), login));
+      buyer || body.unlocked ? 1 : 0, JSON.stringify(tidySum(body.sum)), JSON.stringify(tidyState(body.state)), login, optin));
   stmts.push(d.prepare('INSERT INTO days (user, day, n) VALUES (?1, ?2, 1) ON CONFLICT(user, day) DO UPDATE SET n = n + 1').bind(id, parisDay(now)));
   await d.batch(stmts);
   return json({ ok: true });
@@ -118,7 +118,7 @@ export async function patches(request, env) {
 
 // ---------------------------------------------------------------- /api/admin
 const viewKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
-const LIST = 'id, login, email, ref, created, paid_at, last_seen, country, city, ua, level, exam_date, unlocked, sum, (SELECT COUNT(*) FROM days WHERE days.user = users.id) AS days';
+const LIST = 'id, login, optin, email, ref, created, paid_at, last_seen, country, city, ua, level, exam_date, unlocked, sum, (SELECT COUNT(*) FROM days WHERE days.user = users.id) AS days';
 export async function admin(request, env) {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   const body = await readBody(request);

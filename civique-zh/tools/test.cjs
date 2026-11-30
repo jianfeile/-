@@ -1645,6 +1645,71 @@ if (CODE) {
     await ctx.close();
   }
 
+  // ---- pages a search engine can read, and the links between them and the app
+  console.log('guide pages');
+  {
+    const guides = ['examen-civique', 'qui-doit-passer', 'inscription', 'programme', 'jijing', 'preparation'];
+    const sitemap = fs.readFileSync(path.join(SITE, 'sitemap.xml'), 'utf8'), robots = fs.readFileSync(path.join(SITE, 'robots.txt'), 'utf8');
+    check('seo: the sitemap lists the home page, the guide index and every guide; robots hides the admin pages and names the sitemap',
+      guides.every((g) => sitemap.includes('https://kaocivique.com/guide/' + g + '.html')) && sitemap.includes('https://kaocivique.com/guide/</loc>') && sitemap.includes('https://kaocivique.com/</loc>')
+      && /Disallow: \/admin\//.test(robots) && /Disallow: \/partner\.html/.test(robots) && /Disallow: \/api\//.test(robots) && /Sitemap: https:\/\/kaocivique\.com\/sitemap\.xml/.test(robots));
+    const shell = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+    check('seo: the home page carries a canonical address, an absolute preview image, structured data and a link to the guides', /rel="canonical" href="https:\/\/kaocivique\.com\/"/.test(shell) && /og:image" content="https:\/\/kaocivique\.com\/icon-512\.png"/.test(shell) && /application\/ld\+json/.test(shell) && /href="\/guide\/"/.test(shell));
+    ({ ctx, page } = await fresh());
+    const bad = [];
+    for (const g of guides.concat([''])) {
+      await page.goto(base + 'guide/' + (g ? g + '.html' : ''));
+      const t = await page.title(), canon = await page.locator('link[rel=canonical]').getAttribute('href'), desc = await page.locator('meta[name=description]').getAttribute('content');
+      const words = (await page.locator('main').innerText()).replace(/\s/g, '').length;
+      if (!/公民考试|examen civique/.test(t) || !canon || !canon.startsWith('https://kaocivique.com/guide/') || !desc || desc.length < 60 || words < 500 || !(await noOverflow(page)) || !(await page.locator('a[href^="/?utm_source=guide"]').count())) bad.push(g || 'index');
+    }
+    check('seo: every guide page has a title, a canonical address, a description, at least 500 characters and a way into the app, and fits a phone', bad.length === 0, bad.join());
+    await page.goto(base + 'guide/qui-doit-passer.html');
+    await page.locator('a[href="/#check"]').click();
+    await page.waitForSelector('.chk-opt');
+    check('seo: a deep link from a guide opens the right screen of the app', await page.locator('.chk-opt').count() > 0);
+    await ctx.close();
+  }
+
+  // ---- everyone can pass the site on; consent for reminders at sign-in
+  console.log('share and consent');
+  {
+    const adm = async (op, more) => (await adminCore.admin(new Request('http://x/api/admin', { method: 'POST', body: JSON.stringify(Object.assign({ key: ENV.ADMIN_KEY, op }, more || {})) }), ENV, CF)).json();
+    ({ ctx, page } = await fresh());
+    await page.goto(base);
+    await page.locator('[data-a="target"][data-v="csp"]').click();
+    await page.waitForSelector('.themes');
+    await page.goto(base + '#me');
+    await page.locator('[data-a="share"]').click();
+    await page.waitForSelector('#sharelink');
+    const dev = await page.evaluate(() => localStorage.getItem('civique.dev'));
+    const link = await page.inputValue('#sharelink');
+    check('share: everyone gets a link of their own, built from their device number', link === base.replace(/\/$/, '') + '/?r=m' + dev.slice(0, 7), link);
+    await page.waitForFunction(() => /^data:image\/png/.test((document.querySelector('#shareposter img') || {}).src || ''), null, { timeout: 20000 });
+    check('share: the single-image poster with their QR code is drawn in the app', await page.evaluate(() => { const i = document.querySelector('#shareposter img'); return i.naturalWidth === 1080 && i.naturalHeight === 1440; }));
+    await ctx.close();
+    ({ ctx, page } = await fresh({ cfg: { login: true } }));
+    await page.goto(base);
+    await page.evaluate((ids) => { const s = JSON.parse(localStorage.getItem('civique.v1') || '{}'); s.stats = {}; ids.forEach((id) => { s.stats[id] = [1, 1, 1, 0, Date.now()]; }); localStorage.setItem('civique.v1', JSON.stringify(s)); }, free.qs.slice(0, 10).map((q) => q.id));
+    await page.reload();
+    await page.waitForSelector('#loginform');
+    check('consent: the sign-in form has a box for exam reminders, ticked by default, with "unsubscribe any time"', await page.locator('#optin').isChecked() && /随时退订/.test(await page.locator('.optin').innerText()));
+    await page.locator('#optin').uncheck();
+    await page.fill('#login', '+33699990001');
+    await page.locator('#loginform button').click();
+    await page.waitForSelector('[data-a="target"], .hero.home');
+    let u = null; for (let i = 0; i < 40 && !u; i++) { await page.waitForTimeout(100); u = (await adm('users')).users.find((x) => x.id === 'u:+33699990001'); }
+    check('consent: an unticked box is recorded as no', !!u && u.optin === 0, JSON.stringify(u && u.optin));
+    await page.goto(base + '#me'); await page.locator('[data-a="logout"]').click(); await page.waitForSelector('#loginform');
+    await page.fill('#login', '+33699990002');
+    await page.locator('#loginform button').click();
+    await page.waitForSelector('[data-a="target"], .hero.home');
+    u = null; for (let i = 0; i < 40 && !u; i++) { await page.waitForTimeout(100); u = (await adm('users')).users.find((x) => x.id === 'u:+33699990002'); }
+    check('consent: a ticked box is recorded as yes', !!u && u.optin === 1, JSON.stringify(u && u.optin));
+    await adm('user-del', { id: 'u:+33699990001' }); await adm('user-del', { id: 'u:+33699990002' });
+    await ctx.close();
+  }
+
   // ---- signing in with a phone number or an email
   console.log('sign-in');
   {

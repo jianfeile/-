@@ -40,7 +40,8 @@ export const UsersPage: React.FC<UsersPageProps> = ({ users, refs, loading, onSe
     const paid = users.filter(isUserPaid).length;
     const visitor = users.filter((u) => u.id.startsWith('v:')).length;
     const loggedIn = users.length - paid - visitor;
-    return { total: users.length, paid, loggedIn, visitor };
+    const optin = users.filter((u) => u.optin === 1).length;
+    return { total: users.length, paid, loggedIn, visitor, optin };
   }, [users]);
 
   const refOptions = useMemo(() => {
@@ -109,7 +110,8 @@ export const UsersPage: React.FC<UsersPageProps> = ({ users, refs, loading, onSe
           总计 <strong className="text-[#101815] dark:text-[#EDF3F0]">{counts.total}</strong> · 付费{' '}
           <strong className="text-[#00704A] dark:text-[#4AD29E]">{counts.paid}</strong> · 已登录{' '}
           <strong className="text-[#101815] dark:text-[#EDF3F0]">{counts.loggedIn}</strong> · 访客{' '}
-          <strong className="text-[#101815] dark:text-[#EDF3F0]">{counts.visitor}</strong>
+          <strong className="text-[#101815] dark:text-[#EDF3F0]">{counts.visitor}</strong> · 同意收提醒{' '}
+          <strong className="text-[#101815] dark:text-[#EDF3F0]">{counts.optin}</strong>
         </div>
         <span>点击任意用户查看学习轨迹</span>
       </div>

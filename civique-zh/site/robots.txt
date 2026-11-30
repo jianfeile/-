@@ -1,2 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /admin-old.html
+Disallow: /sales.html
+Disallow: /partner.html
+Disallow: /api/
+Sitemap: https://kaocivique.com/sitemap.xml

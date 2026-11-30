@@ -55,6 +55,10 @@ cd site && python3 -m http.server 8080      # 打开 http://localhost:8080
    - `CONTENT_KEY`：题库密钥，`node tools/bank.mjs key --code XXXX-XXXX-XXXX` 的输出。
    可选：`PAYMENT_LINK`（`plink_...`，只认这一个收款链接的付款）、`REVOKED`（作废的解锁码，逗号分隔）。
 
+### 搜索引擎能读的页面
+
+`site/guide/` 是六篇中文指南加目录页，纯静态 HTML（`guide.css` 独立样式），每页有 canonical、描述、结构化数据，底部链接进题库并带 `utm_source=guide`。事实来自题库里已核对官方来源的说明（`vAbout`、`vRegister`、`CHK_RES`），改规则时两边都要改。`site/sitemap.xml` 和 `site/robots.txt` 列出可收录的页面、屏蔽后台。新增指南页要加进 sitemap。
+
 ### 发布前
 
 改了 `site/` 里的脚本或样式后，先运行 `node tools/stamp.mjs`：它把每个文件的指纹写进页面（`app.js?v=…`），手机就不会继续用缓存里的旧文件。测试会检查指纹是否最新。

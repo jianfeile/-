@@ -902,6 +902,25 @@
         : '<div class="buy"><a class="btn wide" href="#unlock">去解锁</a><p class="buy-terms">一次性付款，不是订阅</p></div>') +
       (direct ? '<p class="pay-more"><a href="#unlock">已有解锁码</a><a href="#unlock">买过了，找回</a><a href="conditions.html" target="_blank" rel="noopener">购买条款</a></p>' : '') + '</section>';
   }
+  // The way out of WeChat to pay, drawn: an arrow to the ··· in the corner, then three steps as small pictures.
+  function wxGuide() {
+    if (!ui.wxGuide) return '';
+    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || ''), ref = lsGet(REF_KEY);
+    var link = location.origin + '/' + (refOk(ref) ? '?r=' + ref : '') + '#unlock', open = ios ? '在 Safari 中打开' : '在浏览器中打开';
+    var arrow = '<svg class="wxg-arrow" viewBox="0 0 120 120" aria-hidden="true"><path d="M18 108 C 30 60, 60 34, 98 22" fill="none" stroke="#FFD84D" stroke-width="7" stroke-linecap="round"/><path d="M78 16 L104 20 L94 44" fill="none" stroke="#FFD84D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var bar = '<svg class="wxg-pic" viewBox="0 0 300 64" aria-hidden="true"><rect x="2" y="2" width="296" height="60" rx="14" fill="#F3F4F6" stroke="#D9DDE2" stroke-width="2"/><path d="M28 22l-10 10 10 10" fill="none" stroke="#333" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text x="150" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#333" font-family="-apple-system, PingFang SC, sans-serif">法国公民考试中文题库</text><circle cx="262" cy="32" r="22" fill="#FFD84D"/><circle cx="252" cy="32" r="3.4" fill="#111"/><circle cx="262" cy="32" r="3.4" fill="#111"/><circle cx="272" cy="32" r="3.4" fill="#111"/></svg>';
+    var menu = '<svg class="wxg-pic" viewBox="0 0 300 96" aria-hidden="true"><rect x="2" y="2" width="296" height="92" rx="14" fill="#FFFFFF" stroke="#D9DDE2" stroke-width="2"/><rect x="14" y="12" width="26" height="26" rx="7" fill="#E5E7EB"/><text x="52" y="31" font-size="14" fill="#8A8F98" font-family="-apple-system, PingFang SC, sans-serif">发送给朋友</text><rect x="8" y="50" width="284" height="38" rx="10" fill="#FFD84D"/><circle cx="27" cy="69" r="12" fill="#fff"/><path d="M27 59l4 7-4 13-4-13z" fill="#1E88E5"/><text x="52" y="74" font-size="15" font-weight="800" fill="#111" font-family="-apple-system, PingFang SC, sans-serif">' + esc(open) + '</text></svg>';
+    var pay = '<svg class="wxg-pic" viewBox="0 0 300 96" aria-hidden="true"><rect x="2" y="2" width="296" height="48" rx="14" fill="#FFC933"/><rect x="2" y="46" width="296" height="6" rx="3" fill="#DE9A00"/><text x="150" y="33" text-anchor="middle" font-size="17" font-weight="900" fill="#10302A" font-family="-apple-system, PingFang SC, sans-serif">解锁全部 · ' + esc(CFG.price || '') + '</text><rect x="2" y="64" width="92" height="30" rx="9" fill="#E8F4FF" stroke="#1E88E5" stroke-width="2"/><text x="48" y="84" text-anchor="middle" font-size="13" font-weight="800" fill="#1565C0" font-family="-apple-system, PingFang SC, sans-serif">支付宝 推荐</text><rect x="104" y="64" width="80" height="30" rx="9" fill="#F3F4F6"/><text x="144" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#444" font-family="-apple-system, PingFang SC, sans-serif">银行卡</text><rect x="194" y="64" width="104" height="30" rx="9" fill="#F3F4F6"/><text x="246" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#444" font-family="-apple-system, PingFang SC, sans-serif">微信支付</text></svg>';
+    function step(n, title, pic, note) { return '<li class="wxg-step"><span class="wxg-n">' + n + '</span><div class="wxg-body"><b>' + title + '</b>' + pic + (note ? '<p class="small">' + note + '</p>' : '') + '</div></li>'; }
+    return '<div class="wxg" role="dialog" aria-modal="true" aria-label="先换到浏览器，再付款">' + arrow +
+      '<p class="wxg-hint">第一步<br>点右上角的 <b>···</b></p>' +
+      '<div class="wxg-card"><h2>先换到浏览器，再付款</h2><p class="small">微信自带的浏览器打不开付款页，换到手机浏览器只要三步：</p><ol class="wxg-steps">' +
+      step('1', '点右上角的 <b>···</b>', bar) +
+      step('2', '选 <b>“' + esc(open) + '”</b>', menu) +
+      step('3', '打开后点 <b>“解锁全部”</b>', pay, '支付宝最顺：直接跳到支付宝 App 付款，付完自动回来。微信支付会显示二维码，截屏后在微信“扫一扫”里选“从相册选取”。') + '</ol>' +
+      '<details class="disc flat"><summary>找不到 ··· 菜单？</summary><div class="in"><p class="small">复制这个网址，粘到 ' + (ios ? 'Safari' : '浏览器') + ' 里打开也一样。</p><p class="share-link"><input id="sharelink" class="plain" readonly value="' + esc(link) + '" aria-label="网址"></p><button class="btn wide" data-a="share-copy">复制网址</button></div></details>' +
+      '<button class="btn wide quiet" data-a="wx-close">知道了</button></div></div>';
+  }
   function modal() {
     var m = ui.modal; if (!m) return '';
     return '<div class="veil" data-a="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(m.title) + '">' +
@@ -2297,7 +2316,7 @@
     syncNow(false);
     if (needLogin()) { app.innerHTML = vLogin(); syncDock(); if (top) window.scrollTo(0, 0); return; }
     if (ui.askDateNext && r === 'home') { ui.askDateNext = false; askDate(); }      // after the self-check led to the home screen
-    app.innerHTML = VIEWS[r]() + modal();
+    app.innerHTML = VIEWS[r]() + modal() + wxGuide();
     syncDock();
     if (top) window.scrollTo(0, 0);
   }
@@ -2348,19 +2367,8 @@
       render();
       sharePoster(link);
     },
-    'wx-pay': function () {
-      S.marks.wx_guide = 1; save(); syncNow(true);
-      var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || ''), ref = lsGet(REF_KEY);
-      var link = location.origin + '/' + (refOk(ref) ? '?r=' + ref : '') + '#unlock';
-      ui.modal = { title: '先换到浏览器，再付款',
-        body: '<p class="small">微信自带的浏览器打不开付款页。换到手机浏览器只要两步：</p>' +
-          '<ol class="wx-steps"><li>点右上角的 <b>···</b></li><li>选 <b>' + (ios ? '“在 Safari 中打开”' : '“在浏览器中打开”') + '</b></li><li>打开后点 <b>“解锁全部”</b>，选支付宝、银行卡或微信支付</li></ol>' +
-          '<p class="small"><b>支付宝</b>最顺：会直接跳到支付宝 App 付款，付完自动回来。<b>微信支付</b>会显示一个二维码：截屏，再在微信“扫一扫”里选“从相册选取”。</p>' +
-          '<p class="small">找不到那个菜单的话，复制下面的网址，粘到浏览器里打开也一样。</p>' +
-          '<p class="share-link"><input id="sharelink" class="plain" readonly value="' + esc(link) + '" aria-label="网址"></p>',
-        actions: [{ a: 'share-copy', label: '复制网址' }, { a: 'close', label: '知道了', cls: 'quiet' }] };
-      render();
-    },
+    'wx-pay': function () { S.marks.wx_guide = 1; save(); syncNow(true); ui.modal = null; ui.wxGuide = true; render(); },
+    'wx-close': function () { ui.wxGuide = false; render(); },
     'share-copy': function () {
       var el = document.getElementById('sharelink'); if (!el) return;
       var done = function () { el.value = '已复制，去发给朋友吧'; setTimeout(function () { el.value = el.getAttribute('data-link') || el.value; }, 1500); };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LogOut, Shield, Smartphone, Trash2 } from 'lucide-react';
+import { Download, LogOut, Shield, Smartphone, Trash2 } from 'lucide-react';
 import {
   adminRequest,
   ApiError,
@@ -130,6 +130,32 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
       }
     } finally {
       setDeleteLoading(false);
+    }
+  };
+
+  const [exporting, setExporting] = useState(false);
+  const [exportMsg, setExportMsg] = useState('');
+  const handleExport = async () => {
+    setExporting(true);
+    setExportMsg('');
+    try {
+      const data = await adminRequest<Record<string, unknown>>('export');
+      const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-');
+      a.href = url;
+      a.download = `kaocivique-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      const users = Array.isArray(data.users) ? data.users.length : 0;
+      setExportMsg(`已导出：${users} 个用户记录，连同付费、解锁码、推荐人、题库更正。文件请存到自己的网盘或电脑。`);
+    } catch (err) {
+      setExportMsg(formatErrorMessage(err));
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -280,6 +306,33 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             })}
           </div>
         )}
+      </section>
+
+      {/* Backup */}
+      <section className="bg-white dark:bg-[#121B17] border border-[#E2E8E5] dark:border-[#1F2D26] rounded-2xl p-4 sm:p-5 surface-card">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-base font-semibold text-[#101815] dark:text-[#EDF3F0]">数据备份</h3>
+            <p className="mt-1 text-xs text-[#5C6B64] dark:text-[#93A69D]">
+              把数据库里的全部内容下载成一个文件：用户和学习记录、付费和解锁码、推荐人、题库更正。建议每周一次，存在自己的电脑或网盘。
+            </p>
+          </div>
+          <div className="w-9 h-9 rounded-xl bg-[#00A66C]/12 text-[#00A66C] flex items-center justify-center shrink-0">
+            <Download className="w-5 h-5" />
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={exporting}
+            data-testid="export-all"
+            className="min-h-[44px] px-4 rounded-xl bg-[#00A66C] text-white text-sm font-semibold hover:bg-[#00935F] disabled:opacity-60"
+          >
+            {exporting ? '正在导出…' : '导出全部数据'}
+          </button>
+          {exportMsg ? <p className="text-xs text-[#5C6B64] dark:text-[#93A69D]">{exportMsg}</p> : null}
+        </div>
       </section>
 
       {/* Logout */}

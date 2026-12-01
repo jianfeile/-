@@ -433,6 +433,9 @@ export async function mockAdminRequest(op: string, body: Record<string, unknown>
     case 'key': {
       return { ok: true, k: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' };
     }
+    case 'export': {
+      return { ok: true, at: Date.now(), users: [...store.users], days: [], patches: [...store.patches], codes: [...store.codes], code_devices: [], refs: [...store.refs], devices: [] };
+    }
     case 'patches': {
       return { ok: true, patches: [...store.patches] };
     }

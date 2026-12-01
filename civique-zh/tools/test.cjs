@@ -1646,6 +1646,60 @@ if (CODE) {
     await ctx.close();
   }
 
+  // ---- progress follows the person: two devices of one sign-in, merged on the server, pulled by the app
+  console.log('progress across devices');
+  {
+    const post = async (body) => (await adminCore.sync(new Request('http://x/api/sync', { method: 'POST', headers: { 'user-agent': 'test' }, body: JSON.stringify(body) }), ENV, CF)).json();
+    const adm = async (op, more) => (await adminCore.admin(new Request('http://x/api/admin', { method: 'POST', body: JSON.stringify(Object.assign({ key: ENV.ADMIN_KEY, op }, more || {})) }), ENV, CF)).json();
+    const t0 = 1700000000000, base2 = { login: 'two@example.com', sum: {} };
+    const A = Object.assign({}, base2, { device: 'a'.repeat(16), state: { stats: { q1: [2, 1, 1, 0, t0 + 1000], q2: [1, 0, 0, 2, t0 + 2000] }, days: { '2026-11-30': [5, 3] }, exams: [{ ts: t0 + 5000, target: 'csp', mini: false, score: 30, n: 40, passAt: 32, secs: 900, th: { valeurs: [8, 10] }, items: [['q1', 1, '0123']] }] } });
+    const B = Object.assign({}, base2, { device: 'b'.repeat(16), state: { stats: { q2: [3, 2, 1, 0, t0 + 9000], q3: [1, 1, 1, 0, t0 + 3000] }, days: { '2026-11-30': [2, 2], '2026-12-01': [4, 4] }, exams: [{ ts: t0 + 8000, target: 'csp', mini: true, score: 9, n: 10, passAt: 8, secs: 300 }] } });
+    await post(A);
+    const pulled = await post(Object.assign({ pull: 1 }, B));
+    const st = pulled.state || {};
+    check('progress: the second device gets the first one\'s records too; per question the newer record wins, per day the larger count, exams by time',
+      pulled.ok && st.stats.q1 && st.stats.q1[0] === 2 && st.stats.q2 && st.stats.q2[0] === 3 && st.stats.q3 && st.days['2026-11-30'][0] === 5 && st.days['2026-12-01'][0] === 4
+      && st.exams.length === 2 && st.exams[0].ts === t0 + 8000 && st.exams[1].th && st.exams[1].th.valeurs[0] === 8 && st.exams[1].items[0][0] === 'q1', JSON.stringify(st).slice(0, 300));
+    const again = await post(Object.assign({ pull: 1 }, A));
+    check('progress: the first device, asking again, gets the same picture', JSON.stringify(again.state) === JSON.stringify(st));
+    // a reset on one device: records from before it do not come back from the other
+    const reset = await post(Object.assign({ pull: 1 }, B, { resetAt: t0 + 9500, state: { stats: {}, days: {}, exams: [] } }));
+    const afterA = await post(Object.assign({ pull: 1 }, A));
+    check('progress: a reset on one device is a reset everywhere; what the other device still sends from before it is dropped', reset.ok && Object.keys(reset.state.stats).length === 0 && reset.resetAt === t0 + 9500
+      && Object.keys(afterA.state.stats).length === 0 && afterA.state.exams.length === 0 && afterA.resetAt === t0 + 9500, JSON.stringify(afterA).slice(0, 200));
+    const fresh2 = await post(Object.assign({ pull: 1 }, A, { state: { stats: { q9: [1, 1, 1, 0, t0 + 20000] }, days: {}, exams: [] } }));
+    check('progress: what is done after the reset is kept', fresh2.state.stats.q9 && fresh2.state.stats.q9[0] === 1);
+    const anon = await post({ device: 'c'.repeat(16), sum: {}, state: { stats: { q1: [1, 1, 1, 0, t0] }, days: {}, exams: [] } });
+    check('progress: a visitor without a sign-in is recorded as before', anon.ok === true && anon.state === undefined);
+    // in the browser: answer on one phone, sign in on another, the progress is there
+    ({ ctx, page } = await fresh({ cfg: { login: true } }));
+    await page.goto(base);
+    await page.waitForSelector('[data-a="target"]');
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('civique.v1') || '{}'); s.user = { id: 'three@example.com', kind: 'email', t: Date.now() }; s.target = 'csp'; localStorage.setItem('civique.v1', JSON.stringify(s)); });
+    await page.reload();
+    await page.waitForSelector('.themes');
+    await page.locator('[data-a="continue"]').click();
+    await page.waitForSelector('.stem');
+    for (let i = 0; i < 3; i++) { await answer(page, true); await page.locator('[data-a="next"]').click(); await page.waitForSelector('.stem'); }
+    await page.evaluate(() => new Promise((r) => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); setTimeout(r, 400); }));
+    const one = await state(page);
+    await ctx.close();
+    ({ ctx, page } = await fresh({ cfg: { login: true } }));
+    await page.goto(base);
+    await page.waitForSelector('[data-a="target"]');
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('civique.v1') || '{}'); s.stats = { zz: [1, 1, 1, 0, Date.now()] }; for (let i = 0; i < 10; i++) s.stats['z' + i] = [1, 1, 1, 0, Date.now()]; localStorage.setItem('civique.v1', JSON.stringify(s)); });
+    await page.reload();
+    await page.waitForSelector('#loginform');
+    await page.fill('#login', 'three@example.com');
+    await page.locator('#loginform button').click();
+    await page.waitForFunction((ids) => { try { const s = JSON.parse(localStorage.getItem('civique.v1')); return ids.every((id) => s.stats[id]); } catch (e) { return false; } }, Object.keys(one.stats), { timeout: 8000 }).catch(() => {});
+    const two = await state(page);
+    check('progress in the browser: three answers on one phone show up on another after signing in with the same email, and that phone\'s own records stay', Object.keys(one.stats).length === 3 && Object.keys(one.stats).every((id) => two.stats[id]) && two.stats.zz, JSON.stringify({ one: Object.keys(one.stats), two: Object.keys(two.stats).length }));
+    const dump = await adm('export');
+    check('backup: the export carries every table, users with their progress, and no admin device secret', dump.ok && Array.isArray(dump.users) && dump.users.some((u) => u.id === 'u:two@example.com' && /q9/.test(u.state)) && Array.isArray(dump.codes) && Array.isArray(dump.refs) && Array.isArray(dump.patches) && Array.isArray(dump.days) && Array.isArray(dump.devices) && !JSON.stringify(dump.devices).includes('secret'), JSON.stringify(Object.keys(dump)));
+    await ctx.close();
+  }
+
   // ---- pages a search engine can read, and the links between them and the app
   console.log('guide pages');
   {

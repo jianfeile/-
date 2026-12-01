@@ -41,9 +41,30 @@ function tidyState(x) {
   for (const [k, d] of Object.entries(x.days && typeof x.days === 'object' ? x.days : {})) {
     if (/^\d{4}-\d\d-\d\d$/.test(k) && Array.isArray(d)) days[k] = [num(d[0], 9999), num(d[1], 9999)];
   }
-  const exams = (Array.isArray(x.exams) ? x.exams : []).slice(0, 10).map((e) => ({
-    ts: num(e && e.ts, 1e13), target: clip(e && e.target, 8), mini: !!(e && e.mini), score: num(e && e.score, 99), n: num(e && e.n, 99), passAt: num(e && e.passAt, 99), secs: num(e && e.secs, 99999),
-  }));
+  const exams = (Array.isArray(x.exams) ? x.exams : []).slice(0, 10).map((e) => {
+    const out = { ts: num(e && e.ts, 1e13), target: clip(e && e.target, 8), mini: !!(e && e.mini), score: num(e && e.score, 99), n: num(e && e.n, 99), passAt: num(e && e.passAt, 99), secs: num(e && e.secs, 99999) };
+    // the detail the result page shows: per theme [right, asked], per question [id, answer given, option order]
+    if (e && e.th && typeof e.th === 'object') { out.th = {}; for (const [t, v] of Object.entries(e.th).slice(0, 12)) if (/^[a-z]{1,16}$/.test(t) && Array.isArray(v)) out.th[t] = [num(v[0], 99), num(v[1], 99)]; }
+    if (e && Array.isArray(e.items)) out.items = e.items.slice(0, 60).filter((it) => Array.isArray(it) && /^[A-Za-z0-9_-]{1,16}$/.test(String(it[0]))).map((it) => [String(it[0]), Math.max(-1, num(it[1], 3)), clip(String(it[2] || ''), 4)]);
+    return out;
+  });
+  return { stats, days, exams };
+}
+// what two devices of the same person know, put together: per question the newer record, per day the larger count,
+// exams by their time; anything from before a reset is dropped
+function since(x, resetAt) {
+  if (!resetAt) return x;
+  const day = parisDay(resetAt), stats = {}, days = {};
+  for (const [id, s] of Object.entries(x.stats)) if ((s[4] || 0) >= resetAt) stats[id] = s;
+  for (const [k, d] of Object.entries(x.days)) if (k >= day) days[k] = d;
+  return { stats, days, exams: x.exams.filter((e) => e.ts >= resetAt) };
+}
+export function mergeState(a, b, resetAt) {
+  a = since(tidyState(a), resetAt); b = since(tidyState(b), resetAt);
+  const stats = Object.assign({}, a.stats), days = Object.assign({}, a.days), seen = {};
+  for (const [id, s] of Object.entries(b.stats)) { const o = stats[id]; if (!o || (s[4] || 0) > (o[4] || 0) || ((s[4] || 0) === (o[4] || 0) && s[0] > o[0])) stats[id] = s; }
+  for (const [k, d] of Object.entries(b.days)) { const o = days[k]; days[k] = o ? [Math.max(o[0], d[0]), Math.max(o[1], d[1])] : d; }
+  const exams = a.exams.concat(b.exams).filter((e) => (seen[e.ts] ? false : (seen[e.ts] = 1))).sort((x, y) => y.ts - x.ts).slice(0, 10);
   return { stats, days, exams };
 }
 export async function sync(request, env, cf) {
@@ -75,17 +96,22 @@ export async function sync(request, env, cf) {
       stmts.push(d.prepare('DELETE FROM users WHERE id = ?1').bind(old));
     }
   }
-  stmts.push(d.prepare(`INSERT INTO users (id, ref, device, created, last_seen, country, city, ua, level, exam_date, unlocked, sum, state, login, optin)
-    VALUES (?1, ?2, ?3, ?4, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+  // progress: what this device knows, put together with what the same person did on other devices
+  const had = await d.prepare('SELECT state, reset_at FROM users WHERE id = ?1').bind(id).first();
+  const resetAt = Math.max(num(body.resetAt, 1e13), num(had && had.reset_at, 1e13));
+  let stored = null; try { stored = had && had.state ? JSON.parse(had.state) : null; } catch { /* start from this device */ }
+  const state = mergeState(stored, body.state, resetAt);
+  stmts.push(d.prepare(`INSERT INTO users (id, ref, device, created, last_seen, country, city, ua, level, exam_date, unlocked, sum, state, login, optin, reset_at)
+    VALUES (?1, ?2, ?3, ?4, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
     ON CONFLICT(id) DO UPDATE SET ref = CASE WHEN users.ref IS NULL OR users.ref = '' THEN excluded.ref ELSE users.ref END,
       device = excluded.device, last_seen = excluded.last_seen, country = excluded.country, city = excluded.city, ua = excluded.ua,
       level = excluded.level, exam_date = excluded.exam_date, unlocked = excluded.unlocked, sum = excluded.sum, state = excluded.state,
-      login = CASE WHEN excluded.login != '' THEN excluded.login ELSE users.login END, optin = excluded.optin`)
+      login = CASE WHEN excluded.login != '' THEN excluded.login ELSE users.login END, optin = excluded.optin, reset_at = excluded.reset_at`)
     .bind(id, ref, body.device, now, clip(geo.country, 8), clip(geo.city, 80), clip(request.headers.get('user-agent') || '', 200), level, examDate,
-      buyer || body.unlocked ? 1 : 0, JSON.stringify(tidySum(body.sum)), JSON.stringify(tidyState(body.state)), login, optin));
+      buyer || body.unlocked ? 1 : 0, JSON.stringify(tidySum(body.sum)), JSON.stringify(state), login, optin, resetAt));
   stmts.push(d.prepare('INSERT INTO days (user, day, n) VALUES (?1, ?2, 1) ON CONFLICT(user, day) DO UPDATE SET n = n + 1').bind(id, parisDay(now)));
   await d.batch(stmts);
-  return json({ ok: true });
+  return json(body.pull ? { ok: true, state, resetAt } : { ok: true });
 }
 
 // ---------------------------------------------------------------- /api/patches
@@ -208,6 +234,12 @@ export async function admin(request, env) {
     // cancelling also works for a code issued after a payment, which is not in the list until now
     else await d.prepare('INSERT INTO codes (code, note, created, revoked) VALUES (?1, ?2, ?3, 1) ON CONFLICT(code) DO UPDATE SET revoked = 1').bind(code, '付款后发的码', Date.now()).run();
     return json({ ok: true });
+  }
+  if (op === 'export') {           // a backup: every table as it is (admin device secrets left out)
+    const all = async (q) => (await d.prepare(q).all()).results || [];
+    return json({ ok: true, at: Date.now(), users: await all('SELECT * FROM users'), days: await all('SELECT * FROM days'), patches: await all('SELECT * FROM patches'),
+      codes: await all('SELECT * FROM codes'), code_devices: await all('SELECT * FROM code_devices'), refs: await all('SELECT * FROM refs'),
+      devices: await all('SELECT id, pattern IS NOT NULL AS has_pattern, label, created, last, fails FROM devices') });
   }
   if (op === 'key') return json({ ok: true, k: env.CONTENT_KEY || '' });         // the admin page opens the bank file with it, to show the questions
   if (op === 'patches') {

@@ -349,22 +349,66 @@
     }
     return id;
   }
-  function syncNow(force) {
+  function syncNow(force, pull) {
     var url = apiUrl('sync');
     if (!url || !DB.free) return;
     var now = Date.now();
-    if (!force && now - syncAt < 60000) return;
+    if (!pull && !force && now - syncAt < 60000) return;
     var ok = 0, miss = 0, ans = 0, seen = 0, best = 0, bestN = 0;
     Object.keys(S.stats).forEach(function (id) { var r = S.stats[id]; seen++; ans += r[0] || 0; if (r[2] === 1) ok++; if (r[3] > 0) miss++; });
     S.exams.forEach(function (e) { if (!e.mini && e.score >= best) { best = e.score; bestN = e.n; } });
     var body = JSON.stringify({
       device: deviceId(), login: (S.user && S.user.id) || '', optin: S.user && S.user.optin ? 1 : 0, code: (S.unlock && S.unlock.code) || '', unlocked: unlocked(), ref: lsGet(REF_KEY) || '', level: S.target, examDate: S.examDate || '',
       sum: { demo: S.marks.demo ? 1 : 0, nodate: S.marks.nodate && !S.examDate ? 1 : 0, seen: seen, ok: ok, miss: miss, ans: ans, pool: S.target ? pool().length : 0, exams: S.exams.length, best: best, bestN: bestN },
-      state: { stats: S.stats, days: S.days || {}, exams: S.exams.map(function (e) { return { ts: e.ts, target: e.target, mini: e.mini, score: e.score, n: e.n, passAt: e.passAt, secs: e.secs }; }) }
+      state: { stats: S.stats, days: S.days || {}, exams: S.exams }, resetAt: S.resetAt || 0
     });
+    if (pull) return body;
     if (body === syncSent) return;
     syncAt = now; syncSent = body;
     try { fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: body.length < 60000 }).catch(function () { syncSent = ''; }); } catch (e) { /* optional */ }
+  }
+  // Progress follows the person, not the phone. Once signed in (or unlocked), what the other devices did is fetched
+  // and put together with what this one knows: per question the newer record, per day the larger count, exams by time.
+  // A reset is remembered as a time, so records from before it do not come back from another device.
+  function since(x, at) {
+    if (!at) return x;
+    var day = isoDay(new Date(at)), stats = {}, days = {};
+    Object.keys(x.stats).forEach(function (id) { if ((x.stats[id][4] || 0) >= at) stats[id] = x.stats[id]; });
+    Object.keys(x.days).forEach(function (k) { if (k >= day) days[k] = x.days[k]; });
+    return { stats: stats, days: days, exams: x.exams.filter(function (e) { return e.ts >= at; }) };
+  }
+  function mergeRemote(r, at) {
+    if (!r || typeof r !== 'object') return false;
+    var mine = since({ stats: S.stats, days: S.days || {}, exams: S.exams }, at);
+    var theirs = since({ stats: r.stats || {}, days: r.days || {}, exams: Array.isArray(r.exams) ? r.exams : [] }, at);
+    var changed = JSON.stringify(mine) !== JSON.stringify({ stats: S.stats, days: S.days || {}, exams: S.exams });
+    var stats = mine.stats, days = mine.days, seen = {};
+    Object.keys(theirs.stats).forEach(function (id) {
+      var t = theirs.stats[id], o = stats[id];
+      if (!Array.isArray(t) || t.length < 4) return;
+      if (!o || (t[4] || 0) > (o[4] || 0) || ((t[4] || 0) === (o[4] || 0) && t[0] > o[0])) { stats[id] = t; changed = true; }
+    });
+    Object.keys(theirs.days).forEach(function (k) {
+      var t = theirs.days[k], o = days[k];
+      if (!Array.isArray(t)) return;
+      var v = o ? [Math.max(o[0], t[0] || 0), Math.max(o[1], t[1] || 0)] : [t[0] || 0, t[1] || 0];
+      if (!o || v[0] !== o[0] || v[1] !== o[1]) { days[k] = v; changed = true; }
+    });
+    var exams = mine.exams.concat(theirs.exams.filter(function (e) { return e && e.ts && e.items && e.th; })).filter(function (e) { return seen[e.ts] ? false : (seen[e.ts] = 1); });
+    exams.sort(function (a, b) { return b.ts - a.ts; });
+    exams = exams.slice(0, 10);
+    if (exams.length !== S.exams.length || exams.some(function (e, i) { return e.ts !== S.exams[i].ts; })) changed = true;
+    S.stats = stats; S.days = days; S.exams = exams;
+    if (at && (!S.resetAt || at > S.resetAt)) S.resetAt = at;
+    return changed;
+  }
+  function pullState() {
+    var url = apiUrl('sync'), body = syncNow(true, true);
+    if (!url || !body || !(S.user || unlocked())) return Promise.resolve();
+    return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body.slice(0, -1) + ',"pull":1}' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) { if (res && res.ok && mergeRemote(res.state, res.resetAt || 0)) { sanitize(); save(); render(); } })
+      .catch(function () { /* this device's own record is enough for now */ });
   }
   function loadFree() {
     var p = window.CIVIQUE_FREE ? Promise.resolve(window.CIVIQUE_FREE) : getJson('data/free.json');
@@ -423,7 +467,7 @@
       return loadBankFile().then(function (bank) {
         return openBank(bank, b64d(res.k)).then(function () {
           S.unlock = { code: res.code || '', k: res.k, built: bank.built || '' };
-          S.sess = null; S.pending = null; save(); ping('unlocked');
+          S.sess = null; S.pending = null; save(); ping('unlocked'); pullState();
           return 'ok';
         }, function () { return 'server'; });
       }, function () { return 'network'; });
@@ -445,7 +489,7 @@
         if (!K) return online();
         return openBank(bank, K).then(function () {
           S.unlock = { code: fmtCode(code), k: b64e(K), built: bank.built || '' };
-          S.sess = null; S.pending = null; save(); ping('unlocked');
+          S.sess = null; S.pending = null; save(); ping('unlocked'); pullState();
           return 'ok';
         });
       }, function () { return online(); });
@@ -2463,7 +2507,7 @@
     guest: function () { S.guest = 1; ui.loginAsk = false; save(); render(true); },
     logout: function () { S.user = null; S.guest = 0; ui.loginVal = ''; ui.loginMsg = ''; ui.optin = undefined; save(); render(true); },
     'login-open': function () { S.guest = 0; ui.loginAsk = true; save(); render(true); },
-    'reset-yes': function () { S.stats = {}; S.exams = []; S.days = {}; S.sess = null; S.exam = null; ui.modal = null; save(); render(true); }
+    'reset-yes': function () { S.stats = {}; S.exams = []; S.days = {}; S.sess = null; S.exam = null; S.resetAt = Date.now(); ui.modal = null; save(); render(true); syncNow(true); }
   };
   document.addEventListener('click', function (ev) {
     var el = ev.target.closest ? ev.target.closest('[data-a]') : null;
@@ -2489,12 +2533,12 @@
       ui.loginMsg = ''; ui.loginVal = '';
       var opt = document.getElementById('optin'); ui.optin = !!(opt && opt.checked);
       S.user = { id: who.id, kind: who.kind, t: Date.now(), optin: ui.optin ? 1 : 0 }; S.guest = 0; ui.loginAsk = false; save();
-      if (who.kind !== 'email' || unlocked()) { render(true); syncNow(true); return; }
+      if (who.kind !== 'email' || unlocked()) { render(true); pullState(); return; }
       ui.busy = true; render();                      // an email: someone who already paid with it is unlocked on the spot
       unlockViaServer({ email: who.id }).then(function (r) {
         ui.busy = false;
         if (r === 'ok') { ui.msg = { ok: true, text: '欢迎回来，全部题目已开放。' }; }
-        render(true); syncNow(true);
+        render(true); pullState();
       });
       return;
     }
@@ -2572,7 +2616,7 @@
   loadFree().then(function () {
     if (S.target && !DB.free.meta.counts[S.target]) { S.target = ''; S.sess = null; S.exam = null; }
   }).then(restoreUnlock).then(codeFromUrl).then(paidFromUrl).then(function () {
-    sanitize(); save(); render(true); sideQr();
+    sanitize(); save(); render(true); sideQr(); pullState();
     loadPatches().then(function () { if (PATCH.sealed || Object.keys(PATCH.free).length) render(); });
   }).catch(function () {
     app.innerHTML = '<main class="wrap"><h1>公民考试中文题库</h1><p class="note warn">题目没有加载出来。请检查网络后刷新页面。</p></main>';

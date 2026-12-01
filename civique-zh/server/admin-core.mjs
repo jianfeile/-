@@ -142,6 +142,28 @@ export async function patches(request, env) {
   return json({ ok: true, v, free, paid: sealed }, 200, { 'cache-control': 'public, max-age=60' });
 }
 
+// ---------------------------------------------------------------- backups
+async function dump(d) {
+  const all = async (q) => (await d.prepare(q).all()).results || [];
+  return { ok: true, at: Date.now(), users: await all('SELECT * FROM users'), days: await all('SELECT * FROM days'), patches: await all('SELECT * FROM patches'),
+    codes: await all('SELECT * FROM codes'), code_devices: await all('SELECT * FROM code_devices'), refs: await all('SELECT * FROM refs'),
+    devices: await all('SELECT id, pattern IS NOT NULL AS has_pattern, label, created, last, fails FROM devices') };
+}
+// /api/backup: the same export for a machine that fetches it on a schedule (a private repository's workflow), with its own
+// key in the Authorization header: "Bearer <BACKUP_KEY>". The key opens nothing else. Without BACKUP_KEY the address does not exist.
+export async function backup(request, env) {
+  const key = (env && env.BACKUP_KEY) || '';
+  if (!key || key.length < 24) return json({ error: 'not_found' }, 404);
+  const given = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  const a = enc.encode(given), b = enc.encode(key);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a[i] || 0) ^ (b[i] || 0);
+  if (diff) { await new Promise((r) => setTimeout(r, 800)); return json({ error: 'forbidden' }, 403); }
+  const d = await ensure(env);
+  if (!d) return json({ error: 'no_database' }, 503);
+  return json(await dump(d), 200, { 'cache-control': 'no-store' });
+}
+
 // ---------------------------------------------------------------- /api/admin
 const viewKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 const LIST = 'id, login, optin, email, ref, created, paid_at, last_seen, country, city, ua, level, exam_date, unlocked, sum, (SELECT COUNT(*) FROM days WHERE days.user = users.id) AS days';
@@ -235,12 +257,7 @@ export async function admin(request, env) {
     else await d.prepare('INSERT INTO codes (code, note, created, revoked) VALUES (?1, ?2, ?3, 1) ON CONFLICT(code) DO UPDATE SET revoked = 1').bind(code, '付款后发的码', Date.now()).run();
     return json({ ok: true });
   }
-  if (op === 'export') {           // a backup: every table as it is (admin device secrets left out)
-    const all = async (q) => (await d.prepare(q).all()).results || [];
-    return json({ ok: true, at: Date.now(), users: await all('SELECT * FROM users'), days: await all('SELECT * FROM days'), patches: await all('SELECT * FROM patches'),
-      codes: await all('SELECT * FROM codes'), code_devices: await all('SELECT * FROM code_devices'), refs: await all('SELECT * FROM refs'),
-      devices: await all('SELECT id, pattern IS NOT NULL AS has_pattern, label, created, last, fails FROM devices') });
-  }
+  if (op === 'export') return json(await dump(d));           // a backup: every table as it is (admin device secrets left out)
   if (op === 'key') return json({ ok: true, k: env.CONTENT_KEY || '' });         // the admin page opens the bank file with it, to show the questions
   if (op === 'patches') {
     const rows = (await d.prepare('SELECT qid, free, data, t FROM patches ORDER BY t DESC').all()).results || [];

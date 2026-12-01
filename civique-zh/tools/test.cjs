@@ -1696,6 +1696,11 @@ if (CODE) {
     const two = await state(page);
     check('progress in the browser: three answers on one phone show up on another after signing in with the same email, and that phone\'s own records stay', Object.keys(one.stats).length === 3 && Object.keys(one.stats).every((id) => two.stats[id]) && two.stats.zz, JSON.stringify({ one: Object.keys(one.stats), two: Object.keys(two.stats).length }));
     const dump = await adm('export');
+    const bk = async (key, envX) => adminCore.backup(new Request('http://x/api/backup', { headers: key ? { authorization: 'Bearer ' + key } : {} }), envX || Object.assign({}, ENV, { BACKUP_KEY: 'backup-key-for-the-workflow-0123' }));
+    const okBk = await bk('backup-key-for-the-workflow-0123');
+    check('backup: /api/backup hands the same export to the scheduled job with its own key; a wrong or missing key gets nothing; without a key set the address does not exist',
+      okBk.status === 200 && (await okBk.json()).users.length === dump.users.length && (await bk('backup-key-for-the-workflow-012x')).status === 403 && (await bk('')).status === 403
+      && (await bk('backup-key-for-the-workflow-0123', ENV)).status === 404 && (await bk('short', Object.assign({}, ENV, { BACKUP_KEY: 'short' }))).status === 404);
     check('backup: the export carries every table, users with their progress, and no admin device secret', dump.ok && Array.isArray(dump.users) && dump.users.some((u) => u.id === 'u:two@example.com' && /q9/.test(u.state)) && Array.isArray(dump.codes) && Array.isArray(dump.refs) && Array.isArray(dump.patches) && Array.isArray(dump.days) && Array.isArray(dump.devices) && !JSON.stringify(dump.devices).includes('secret'), JSON.stringify(Object.keys(dump)));
     await ctx.close();
   }

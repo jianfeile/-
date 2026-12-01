@@ -2324,6 +2324,10 @@ if (CODE) {
   await page.locator('[data-a="target"][data-v="csp"]').click();
   await page.waitForSelector('.themes');
   check('no sideways scroll on desktop', await noOverflow(page));
+  {
+    const side = await page.evaluate(() => { const s = document.getElementById('side'), q = document.getElementById('sideqr'); return { shown: getComputedStyle(s).display !== 'none', qr: !!(q && q.querySelector('svg')), app: document.getElementById('app').getBoundingClientRect().left, tabs: document.querySelector('.tabs').getBoundingClientRect().left, text: s.innerText.replace(/\s+/g, ' ') }; });
+    check('wide screen: a side column explains the site and shows the QR code of this page; the app and its bottom bar sit to its right', side.shown && side.qr && side.app >= 300 && side.tabs === side.app && /用手机扫码打开/.test(side.text) && /不是法国政府网站/.test(side.text), JSON.stringify(side).slice(0, 160));
+  }
   await shot(page, '17-home-desktop-dark');
   await page.locator('[data-a="continue"]').click();
   await page.waitForSelector('.stem');
@@ -2335,6 +2339,7 @@ if (CODE) {
   await page.locator('[data-a="target"][data-v="cr"]').click();
   await page.waitForSelector('.themes');
   check('no sideways scroll at 320px', await noOverflow(page));
+  check('phone: the side column is not there', await page.evaluate(() => getComputedStyle(document.getElementById('side')).display === 'none' && document.getElementById('app').getBoundingClientRect().left === 0));
   await page.locator('[data-a="continue"]').click();
   await page.waitForSelector('.stem');
   await answer(page, true);

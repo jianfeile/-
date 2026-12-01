@@ -59,6 +59,10 @@ cd site && python3 -m http.server 8080      # 打开 http://localhost:8080
 
 `site/guide/` 是六篇中文指南加目录页，纯静态 HTML（`guide.css` 独立样式），每页有 canonical、描述、结构化数据，底部链接进题库并带 `utm_source=guide`。事实来自题库里已核对官方来源的说明（`vAbout`、`vRegister`、`CHK_RES`），改规则时两边都要改。`site/sitemap.xml` 和 `site/robots.txt` 列出可收录的页面、屏蔽后台。新增指南页要加进 sitemap。
 
+### 电脑上打开
+
+手机和电脑是同一个页面。宽度 980px 起，`index.html` 里的 `<aside id="side">` 显示为左侧固定栏：一段介绍、本页的二维码（`sideQr()` 按需加载 `vendor/qrcode.js`，访客带着的推荐码会一起编进二维码）和几条说明；应用本体和底部标签栏整体右移 `--side`（400px）。手机上这一栏不显示，样式全在 `app.css` 末尾一个媒体查询里。
+
 ### 发布前
 
 改了 `site/` 里的脚本或样式后，先运行 `node tools/stamp.mjs`：它把每个文件的指纹写进页面（`app.js?v=…`），手机就不会继续用缓存里的旧文件。测试会检查指纹是否最新。

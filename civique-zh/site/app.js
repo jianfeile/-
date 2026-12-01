@@ -535,6 +535,18 @@
     if (new RegExp('[?&]r=' + ref + '(&|$)').test(q)) return;
     try { history.replaceState(history.state, '', location.pathname + '?r=' + ref + (location.hash || '')); } catch (e) { /* keep the url */ }
   }
+  // on a wide screen the side column shows this page as a QR code, with the visitor's referral code kept, so the
+  // site can be carried from a computer to the phone; the QR library is loaded only then
+  function sideQr() {
+    var box = document.getElementById('sideqr');
+    if (!box || !(window.matchMedia && window.matchMedia('(min-width: 980px)').matches)) return;
+    var ref = lsGet(REF_KEY), link = location.origin + '/' + (refOk(ref) ? '?r=' + ref : '');
+    var s = document.createElement('script'); s.src = 'vendor/qrcode.js';
+    s.onload = function () {
+      try { var q = window.qrcode(0, 'M'); q.addData(link); q.make(); box.innerHTML = q.createSvgTag(4, 2, '本页二维码', ''); } catch (e) { box.innerHTML = '<span class="small">' + esc(link) + '</span>'; }
+    };
+    document.head.appendChild(s);
+  }
   function payHref() {
     var u = String(CFG.payUrl || ''), ref = lsGet(REF_KEY);
     u += (u.indexOf('?') < 0 ? '?' : '&') + 'locale=zh';
@@ -2560,7 +2572,7 @@
   loadFree().then(function () {
     if (S.target && !DB.free.meta.counts[S.target]) { S.target = ''; S.sess = null; S.exam = null; }
   }).then(restoreUnlock).then(codeFromUrl).then(paidFromUrl).then(function () {
-    sanitize(); save(); render(true);
+    sanitize(); save(); render(true); sideQr();
     loadPatches().then(function () { if (PATCH.sealed || Object.keys(PATCH.free).length) render(); });
   }).catch(function () {
     app.innerHTML = '<main class="wrap"><h1>公民考试中文题库</h1><p class="note warn">题目没有加载出来。请检查网络后刷新页面。</p></main>';

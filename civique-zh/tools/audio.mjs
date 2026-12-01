@@ -15,12 +15,20 @@ const dir = process.argv[at + 1];
 import { akey, clipName, forVoice } from './audio_names.mjs';
 const WORD_RE = /([A-Za-zÀ-ÿœæŒÆ]+['’])|([A-Za-zÀ-ÿœæŒÆ]+(?:-[A-Za-zÀ-ÿœæŒÆ]+)*)/g;
 
+// The recording voice (Piper, phonemised by espeak-ng) says every French "-ose" with an open o: "impose" comes out
+// as "im-poss". Respelled as "-ause" it says it right (pose → pause, chose → chause). Only the text handed to the
+// recorder changes; the file name still comes from the real text, and the phone's own voice gets the real text.
+export function forPiper(t) {
+  return String(t)
+    .replace(/([bcdfghjklmnpqrstvwxzç])os(e|es|ent)\b/gi, (m, c, end) => c + (c === c.toUpperCase() && c !== c.toLowerCase() ? 'AUS' : 'aus') + end)
+    .replace(/\bBerlioz\b/g, 'Berliôz');
+}
 const clips = new Map();     // file name -> { t: text for the voice, kind }
 function add(text, kind) {
   const t = String(text || '').trim(); if (!t) return;
   const name = clipName(t), old = clips.get(name);
   if (old && akey(old.src) !== akey(t)) throw new Error('two texts share a file name: ' + old.src + ' / ' + t);
-  if (!old) clips.set(name, { k: name, t: forVoice(t), src: t, kind });
+  if (!old) clips.set(name, { k: name, t: forPiper(forVoice(t)), src: t, kind });
 }
 function words(text) {
   let m, prev = null; WORD_RE.lastIndex = 0;

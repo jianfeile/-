@@ -161,6 +161,8 @@ CIVIQUE_CODE=XXXX-XXXX-XXXX node tools/test.cjs        # 跑一遍测试
 点“听”时播放的是提前录好的音频（`site/audio/`，每道题干、每个选项、每个词一段小 mp3），所有手机听到的都一样；
 某段录音不存在或播放不了时，才退回到手机自带的语音。文件名由文字算出（`site/app.js` 和 `tools/audio_names.mjs` 里的同一组函数）。
 
+录音用的语音把法语 “-ose” 结尾（impose、chose、propose）读成开口的 o，`tools/audio.mjs` 里的 `forPiper` 把这些词改拼成 “-ause” 再交给录音（只改给录音的文字，文件名和手机自带语音用的还是原文）。发现别的词读错，加在同一个函数里，删掉对应的 mp3 重录即可。
+
 改了题目或生词后重新录：
 
 ```

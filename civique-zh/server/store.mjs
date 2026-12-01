@@ -24,7 +24,7 @@ export async function ensure(env) {
   if (!d) return null;
   if (ready !== d) {
     await d.batch(SCHEMA.map((s) => d.prepare(s)));
-    for (const [table, col] of [['users', 'login TEXT'], ['refs', 'view TEXT'], ['users', 'optin INTEGER DEFAULT 0'], ['users', 'reset_at INTEGER DEFAULT 0']]) { try { await d.prepare('ALTER TABLE ' + table + ' ADD COLUMN ' + col).run(); } catch { /* already there */ } }
+    for (const [table, col] of [['users', 'login TEXT'], ['refs', 'view TEXT'], ['users', 'optin INTEGER DEFAULT 0'], ['users', 'reset_at INTEGER DEFAULT 0'], ['code_devices', 'ua TEXT'], ['code_devices', 'city TEXT'], ['code_devices', 'country TEXT']]) { try { await d.prepare('ALTER TABLE ' + table + ' ADD COLUMN ' + col).run(); } catch { /* already there */ } }
     ready = d;
   }
   return d;
@@ -50,8 +50,11 @@ export async function rememberBuyer(env, code, info) {
 export function deviceLimit(env) { const n = Math.floor(Number(env && env.DEVICE_LIMIT)); return n >= 1 && n <= 20 ? n : 5; }
 // A code in the seller's list works on one device: the first that uses it. A code issued after a payment works on a few
 // (DEVICE_LIMIT, 5 unless set: on one phone, WeChat, the browser and the home-screen icon each count). 'ok' | 'used' | 'limit' | 'revoked'. A request that names no device is not counted.
-export async function codeGate(env, code, device) {
+// info: { ua, city, country } of the device unlocking now, kept so the seller can tell one person's three browsers from three people
+export async function codeGate(env, code, device, info) {
   try {
+    info = info || {};
+    const seen = (dev) => d.prepare('INSERT OR IGNORE INTO code_devices (code, device, t, ua, city, country) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(code, dev, Date.now(), clip(info.ua, 200), clip(info.city, 80), clip(info.country, 8)).run();
     const d = await ensure(env);
     if (!d) return 'ok';
     const read = () => d.prepare('SELECT used_by, revoked FROM codes WHERE code = ?1').bind(code).first();
@@ -62,7 +65,7 @@ export async function codeGate(env, code, device) {
       const have = (await d.prepare('SELECT device FROM code_devices WHERE code = ?1').bind(code).all()).results || [];
       if (have.some((x) => x.device === dev)) return 'ok';
       if (have.length >= deviceLimit(env)) return 'limit';
-      await d.prepare('INSERT OR IGNORE INTO code_devices (code, device, t) VALUES (?1, ?2, ?3)').bind(code, dev, Date.now()).run();
+      await seen(dev);
       return 'ok';
     }
     if (row.revoked) return 'revoked';
@@ -70,6 +73,7 @@ export async function codeGate(env, code, device) {
       if (!dev) return 'used';
       await d.prepare('UPDATE codes SET used_by = ?2, used_at = ?3 WHERE code = ?1 AND used_by IS NULL').bind(code, dev, Date.now()).run();
       row = await read();
+      if (row.used_by === dev) await seen(dev);
     }
     return row.used_by === dev ? 'ok' : 'used';
   } catch { return 'ok'; }

@@ -7,6 +7,7 @@ import {
   RefItem,
   SaleItem,
   User,
+  UnlockedDevice,
   UserDetailResponse,
   UserState,
 } from '../types';
@@ -24,7 +25,7 @@ export class ApiError extends Error {
 
 interface MockStore {
   users: User[];
-  userDetails: Record<string, { devices: number; limit: number; days: Array<{ day: string; n: number }>; state: UserState }>;
+  userDetails: Record<string, { devices: number; deviceList?: UnlockedDevice[]; limit: number; days: Array<{ day: string; n: number }>; state: UserState }>;
   refs: RefItem[];
   sales: SaleItem[];
   codes: CodeItem[];
@@ -94,6 +95,10 @@ function createInitialMockStore(): MockStore {
     userDetails: {
       'b:K5VREWD6PY9Z': {
         devices: 2,
+        deviceList: [
+          { device: '3f9a1c', t: Date.now() - 86400000 * 5, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.60', city: 'Paris', country: 'FR' },
+          { device: 'b27e40', t: Date.now() - 86400000 * 5 + 180000, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1', city: 'Paris', country: 'FR' },
+        ],
         limit: 5,
         days: [
           { day: '2026-11-26', n: 14 },

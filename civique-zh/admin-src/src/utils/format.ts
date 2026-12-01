@@ -124,6 +124,19 @@ export function parseUserAgent(ua: string | undefined | null): string {
   return extras.length > 0 ? `${os} · ${extras.join(' ')}` : os;
 }
 
+// how a buyer opened the site when a device was unlocked: 微信 / Safari / Chrome / 桌面图标 (an iPhone home-screen app carries no "Safari")
+export function describeUnlockDevice(ua: string | undefined | null): string {
+  if (!ua) return '未知设备';
+  const os = parseUserAgent(ua).split(' · ')[0];
+  if (/MicroMessenger/i.test(ua)) return `${os} · 微信`;
+  if (/iPhone|iPad/i.test(ua) && !/Safari|CriOS|FxiOS|EdgiOS/i.test(ua)) return `${os} · 桌面图标`;
+  if (/Android/i.test(ua) && /\bwv\b|; wv\)/i.test(ua)) return `${os} · 应用内浏览器`;
+  if (/CriOS|Chrome/i.test(ua)) return `${os} · Chrome`;
+  if (/FxiOS|Firefox/i.test(ua)) return `${os} · Firefox`;
+  if (/Safari/i.test(ua)) return `${os} · Safari`;
+  return os;
+}
+
 export function formatEur(cents: number): string {
   const eur = cents / 100;
   return `€${eur.toFixed(2)}`;

@@ -184,8 +184,8 @@ export async function admin(request, env) {
     const r = await d.prepare('SELECT ' + LIST + ', state FROM users WHERE id = ?1').bind(String(body.id || '')).first();
     if (!r) return json({ error: 'not_found' }, 404);
     const days = (await d.prepare('SELECT day, n FROM days WHERE user = ?1 ORDER BY day DESC LIMIT 400').bind(r.id).all()).results || [];
-    const devs = r.id.startsWith('b:') ? ((await d.prepare('SELECT COUNT(*) AS n FROM code_devices WHERE code = ?1').bind(r.id.slice(2)).first()) || {}).n || 0 : 0;
-    return json({ ok: true, devices: devs, limit: deviceLimit(env), user: Object.assign(r, { sum: r.sum ? JSON.parse(r.sum) : null, state: r.state ? JSON.parse(r.state) : null }), days });
+    const devList = r.id.startsWith('b:') ? (await d.prepare('SELECT device, t, ua, city, country FROM code_devices WHERE code = ?1 ORDER BY t').bind(r.id.slice(2)).all()).results || [] : [];
+    return json({ ok: true, devices: devList.length, deviceList: devList.map((x) => ({ device: String(x.device).slice(0, 6), t: x.t, ua: x.ua || '', city: x.city || '', country: x.country || '' })), limit: deviceLimit(env), user: Object.assign(r, { sum: r.sum ? JSON.parse(r.sum) : null, state: r.state ? JSON.parse(r.state) : null }), days });
   }
   if (op === 'user-del') {          // someone asked for their record to be erased
     const id = String(body.id || '');

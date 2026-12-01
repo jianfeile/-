@@ -55,7 +55,16 @@ export interface UserDetailResponse {
   user: User & { state?: UserState };
   days: Array<{ day: string; n: number }>;
   devices: number;
+  deviceList?: UnlockedDevice[];
   limit: number;
+}
+
+export interface UnlockedDevice {
+  device: string;
+  t: number;
+  ua: string;
+  city: string;
+  country: string;
 }
 
 export interface RefItem {

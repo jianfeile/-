@@ -6,6 +6,7 @@ import { formatErrorMessage, THEMES } from '../constants';
 import { ExamLevel, Question, QuestionPatch, RefItem, User, UserDetailResponse } from '../types';
 import {
   copyText,
+  describeUnlockDevice,
   formatDuration,
   formatParisDateTime,
   formatRelativeTime,
@@ -418,6 +419,19 @@ export const UserDetailSheet: React.FC<UserDetailSheetProps> = ({
                     清空设备
                   </button>
                 </div>
+                {detail.deviceList && detail.deviceList.length > 0 && (
+                  <ul className="w-full mt-1 space-y-1.5" data-testid="unlock-devices">
+                    {detail.deviceList.map((dv, i) => (
+                      <li key={dv.device + dv.t} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-[#5C6B64] dark:text-[#93A69D]">
+                        <span className="tabular-nums text-[#101815] dark:text-[#EDF3F0]">{i + 1}.</span>
+                        <span className="text-[#101815] dark:text-[#EDF3F0]">{describeUnlockDevice(dv.ua)}</span>
+                        <span>{formatParisDateTime(dv.t)}</span>
+                        {(dv.city || dv.country) && <span>{[dv.city, dv.country].filter(Boolean).join(', ')}</span>}
+                      </li>
+                    ))}
+                    <li className="text-[11px] text-[#8A9A92]">同一部手机上，微信、Safari、桌面图标各算一台。几分钟内连着出现、同一个城市，多半是同一个人。</li>
+                  </ul>
+                )}
               </div>
             )}
           </section>

@@ -153,7 +153,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
       const users = Array.isArray(data.users) ? data.users.length : 0;
       setExportMsg(`已导出：${users} 个用户记录，连同付费、解锁码、推荐人、题库更正。文件请存到自己的网盘或电脑。`);
     } catch (err) {
-      setExportMsg(formatErrorMessage(err));
+      setExportMsg(formatErrorMessage(err instanceof ApiError ? err.code : undefined, { hasToken: true }));
     } finally {
       setExporting(false);
     }

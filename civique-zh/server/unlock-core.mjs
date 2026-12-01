@@ -82,9 +82,9 @@ function state(s, env) {
   if (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') return 'paid';
   return 'pending';
 }
-async function grant(env, session, device) {
+async function grant(env, session, device, info) {
   const code = await codeForSession(env, session.id);
-  const gate = revoked(env, code) ? 'revoked' : await codeGate(env, code, device);
+  const gate = revoked(env, code) ? 'revoked' : await codeGate(env, code, device, info);
   if (gate === 'revoked') return json({ error: 'revoked' }, 403);
   if (gate === 'limit') return json({ error: 'limit' }, 409);
   await rememberBuyer(env, code, { email: (session.customer_details || {}).email || '', ref: session.client_reference_id || '', paidAt: session.created ? session.created * 1000 : null });
@@ -100,6 +100,7 @@ export async function handle(request, env, fetchImpl = fetch) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'bad_request' }, 400); }
   if (!body || typeof body !== 'object') return json({ error: 'bad_request' }, 400);
+  const cf = request.cf || {}, info = { ua: request.headers.get('user-agent') || '', city: cf.city || '', country: cf.country || '' };
   try {
     if (typeof body.session === 'string') {
       if (!/^cs_(test|live)_[A-Za-z0-9]{8,200}$/.test(body.session)) return json({ error: 'not_found' }, 404);
@@ -109,13 +110,13 @@ export async function handle(request, env, fetchImpl = fetch) {
       const st = state(r.body, env);
       if (st === 'pending') return json({ error: 'pending' }, 409);
       if (st !== 'paid') return json({ error: 'not_paid' }, 402);
-      return grant(env, r.body, body.device);
+      return grant(env, r.body, body.device, info);
     }
     if (typeof body.code === 'string') {
       const code = normCode(body.code);
       if (!code || !(await codeIsValid(env, code))) return json({ error: 'bad_code' }, 404);
       if (revoked(env, code)) return json({ error: 'revoked' }, 403);
-      const gate = await codeGate(env, code, body.device);
+      const gate = await codeGate(env, code, body.device, info);
       if (gate === 'revoked') return json({ error: 'revoked' }, 403);
       if (gate === 'used' || gate === 'limit') return json({ error: gate }, 409);
       return json({ ok: true, code: fmtCode(code), k: env.CONTENT_KEY });
@@ -129,7 +130,7 @@ export async function handle(request, env, fetchImpl = fetch) {
         const r = await stripe(env, q, fetchImpl);
         if (r.status !== 200) return json({ error: 'payment_service' }, 502);
         const hit = (r.body.data || []).find((s) => state(s, env) === 'paid');
-        if (hit) return grant(env, hit, body.device);
+        if (hit) return grant(env, hit, body.device, info);
       }
       return json({ error: 'not_found' }, 404);
     }

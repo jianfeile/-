@@ -1362,7 +1362,7 @@ if (CODE) {
       check('door: someone already inside keeps working, and it opens again after a quarter of an hour', (await (await auth.authorize({ token: (await auth.newToken(E4)).token }, E4)).ok) === true
         && (await auth.authorize({ key: 'short-pw-1', otp: await auth.totp(SECRET, Date.now() + 16 * 60000) }, E4, Date.now() + 16 * 60000)).ok === true);
     }
-    const unlock = async (body) => core.handle(new Request('http://x/api/unlock', { method: 'POST', body: JSON.stringify(body) }), E3, stripeStandIn);
+    const unlock = async (body, ua) => { const rq = new Request('http://x/api/unlock', { method: 'POST', headers: { 'user-agent': ua || 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.60' }, body: JSON.stringify(body) }); try { Object.defineProperty(rq, 'cf', { value: { city: 'Antony', country: 'FR' } }); } catch (e) { /* plain Request */ } return core.handle(rq, E3, stripeStandIn); };
     const adm = async (op, more) => (await call(Object.assign({ key: ENV.ADMIN_KEY, op }, more || {}), E3)).json();
     await adm('code-reset', { code: await core.codeForSession(ENV, 'cs_live_PAID00000001') });
     const devs = ['1', '2', '3', '4'].map((x) => x.repeat(16));
@@ -1374,6 +1374,7 @@ if (CODE) {
     check('device limit: the same three keep working, by code as well', (await unlock({ code: paid, device: devs[1] })).status === 200 && (await unlock({ code: paid, device: devs[3] })).status === 409 && (await (await unlock({ code: paid, device: devs[3] })).json()).error === 'limit');
     const who = await adm('user', { id: 'b:' + paid.replace(/-/g, '') });
     check('device limit: the seller sees how many devices a buyer uses', who.devices === 3 && who.limit === 3, JSON.stringify({ d: who.devices, l: who.limit }));
+    check('device limit: and for each one when, with which browser and from where, the device id shortened', who.deviceList.length === 3 && who.deviceList.every((x) => x.device.length === 6 && x.t > 0 && /MicroMessenger/.test(x.ua) && x.city === 'Antony' && x.country === 'FR'), JSON.stringify(who.deviceList).slice(0, 200));
     await adm('code-reset', { code: paid });
     check('device limit: after the seller clears them, a new phone gets in', (await unlock({ code: paid, device: devs[3] })).status === 200);
     await adm('code-reset', { code: paid });

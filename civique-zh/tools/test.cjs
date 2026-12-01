@@ -1647,6 +1647,30 @@ if (CODE) {
     await ctx.close();
   }
 
+  // ---- inside WeChat the way to pay is the browser: the button opens the guide instead of a page WeChat cannot run
+  console.log('paying from WeChat');
+  {
+    const WX = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.60(0x18003c2a) NetType/WIFI Language/zh_CN';
+    ({ ctx, page } = await fresh({ cfg: { payUrl: 'https://buy.stripe.com/test_link' }, userAgent: WX }));
+    await page.goto(base + '?r=wang#unlock');
+    await page.waitForSelector('.offer');
+    const wxBtn = page.locator('a.wxpay').first();
+    check('WeChat: the unlock page says the payment page will not open here, and the pay button is marked', await page.locator('.wx-note').count() === 1 && await wxBtn.count() === 1 && (await wxBtn.getAttribute('href')).startsWith('https://buy.stripe.com/'));
+    await wxBtn.click();
+    await page.waitForSelector('.sheet');
+    const sheet = (await page.locator('.sheet').innerText()).replace(/\s+/g, ' ');
+    check('WeChat: the tap opens the guide (···, open in Safari, then pay; Alipay smoothest, WeChat Pay by screenshot) with the address to copy, and the page did not leave', /在 Safari 中打开/.test(sheet) && /支付宝/.test(sheet) && /从相册选取/.test(sheet) && (await page.inputValue('#sharelink')) === base.replace(/\/$/, '') + '/?r=wang#unlock' && page.url().startsWith(base), sheet.slice(0, 160));
+    await page.locator('[data-a="close"]').click();
+    const st = await state(page);
+    check('WeChat: meeting the guide is remembered for the usage report', st.marks.wx_guide === 1);
+    await ctx.close();
+    ({ ctx, page } = await fresh({ cfg: { payUrl: 'https://buy.stripe.com/test_link' } }));
+    await page.goto(base + '#unlock');
+    await page.waitForSelector('.offer');
+    check('a normal browser: no note, the button is a plain link to the payment page', await page.locator('.wx-note').count() === 0 && await page.locator('a.wxpay').count() === 0 && (await page.locator('.offer .buy a').first().getAttribute('href')).startsWith('https://buy.stripe.com/'));
+    await ctx.close();
+  }
+
   // ---- progress follows the person: two devices of one sign-in, merged on the server, pulled by the app
   console.log('progress across devices');
   {

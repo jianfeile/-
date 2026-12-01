@@ -55,6 +55,10 @@ cd site && python3 -m http.server 8080      # 打开 http://localhost:8080
    - `CONTENT_KEY`：题库密钥，`node tools/bank.mjs key --code XXXX-XXXX-XXXX` 的输出。
    可选：`PAYMENT_LINK`（`plink_...`，只认这一个收款链接的付款）、`REVOKED`（作废的解锁码，逗号分隔）。
 
+### 在微信里付款
+
+微信自带的浏览器打不开 Stripe 的付款页（微信支付在那里只会显示一个让这部手机自己扫的二维码），所以在微信里，付款按钮（`buyButton`，带 `wxpay`）不跳转，而是打开一个说明（`ACT['wx-pay']`）：点右上角 ···，在 Safari / 浏览器中打开，再付款；支付宝会跳 App，微信支付截屏后在扫一扫里从相册选取。见过这个说明的人在使用记录里记为 `sum.wx`。上线第一周的数据：微信里打开的 90 人没有一个付费，浏览器里打开的 56 人付了 4 个。
+
 ### 搜索引擎能读的页面
 
 `site/guide/` 是六篇中文指南加目录页，纯静态 HTML（`guide.css` 独立样式），每页有 canonical、描述、结构化数据，底部链接进题库并带 `utm_source=guide`。事实来自题库里已核对官方来源的说明（`vAbout`、`vRegister`、`CHK_RES`），改规则时两边都要改。`site/sitemap.xml` 和 `site/robots.txt` 列出可收录的页面、屏蔽后台。新增指南页要加进 sitemap。

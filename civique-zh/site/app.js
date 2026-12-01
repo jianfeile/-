@@ -359,7 +359,7 @@
     S.exams.forEach(function (e) { if (!e.mini && e.score >= best) { best = e.score; bestN = e.n; } });
     var body = JSON.stringify({
       device: deviceId(), login: (S.user && S.user.id) || '', optin: S.user && S.user.optin ? 1 : 0, code: (S.unlock && S.unlock.code) || '', unlocked: unlocked(), ref: lsGet(REF_KEY) || '', level: S.target, examDate: S.examDate || '',
-      sum: { demo: S.marks.demo ? 1 : 0, nodate: S.marks.nodate && !S.examDate ? 1 : 0, seen: seen, ok: ok, miss: miss, ans: ans, pool: S.target ? pool().length : 0, exams: S.exams.length, best: best, bestN: bestN },
+      sum: { demo: S.marks.demo ? 1 : 0, wx: S.marks.wx_guide ? 1 : 0, nodate: S.marks.nodate && !S.examDate ? 1 : 0, seen: seen, ok: ok, miss: miss, ans: ans, pool: S.target ? pool().length : 0, exams: S.exams.length, best: best, bestN: bestN },
       state: { stats: S.stats, days: S.days || {}, exams: S.exams }, resetAt: S.resetAt || 0
     });
     if (pull) return body;
@@ -1074,8 +1074,12 @@
 
   // ---------------------------------------------------------------- first question, price buttons, report
   // a button that leads to paying: the price is written on it and the terms right under it
+  // WeChat's built-in browser cannot run the payment page (WeChat Pay there would show a QR code for the very phone that is
+  // looking at it), so inside WeChat the button opens the way out: the "···" menu, open in the browser, pay there.
+  function inWx() { return /MicroMessenger/i.test(navigator.userAgent || ''); }
   function buyButton(href, label, bare) {
-    return '<div class="buy"><a class="btn wide lg" href="' + esc(href) + '"><span>' + esc(label) + '</span>' +
+    var wx = inWx() && /^https?:/.test(href);
+    return '<div class="buy"><a class="btn wide lg' + (wx ? ' wxpay' : '') + '" href="' + esc(href) + '"' + (wx ? ' data-a="wx-pay"' : '') + '><span>' + esc(label) + '</span>' +
       (CFG.price ? '<span class="buy-dot" aria-hidden="true"> · </span><b class="buy-p">' + esc(CFG.price) + '</b>' : '') + '</a>' +
       (bare ? '' : '<p class="buy-terms">' + (CFG.price ? '一次付款，不是订阅，长期使用' : '一次性付款，不是订阅') + '</p>') + '</div>';
   }
@@ -2240,7 +2244,7 @@
       get('t-principes', EXAM.n, '题', '完整模考') +
       (d.recall ? get('t-histoire', d.recall, '道', '机经题逐题讲解') : get('t-histoire', levelIds().length, '种', '考试都包含')) + '</ul>' +
       '<section class="offer stack"><div class="offer-price"><b>' + esc(CFG.price || '') + '</b><span class="offer-terms">' + icon('tick') + '一次付款，不是订阅</span></div>' +
-      (CFG.payUrl ? buyButton(payHref(), '解锁全部', true) +
+      (CFG.payUrl ? (inWx() ? '<p class="wx-note">你在微信里打开的。付款页在微信里打不开，点下面的按钮看怎么换到浏览器，两步就好。</p>' : '') + buyButton(payHref(), '解锁全部', true) +
         '<details class="disc flat"><summary>付款之后会怎样？</summary><div class="in offer-after"><ol>' +
         '<li>自动回到本站，全部题目马上解锁。</li>' +
         '<li>同时给你一个解锁码，换手机或换浏览器时输入。</li>' +
@@ -2343,6 +2347,19 @@
         actions: [{ a: 'share-copy', label: '复制链接' }, { a: 'close', label: '关闭', cls: 'quiet' }] };
       render();
       sharePoster(link);
+    },
+    'wx-pay': function () {
+      S.marks.wx_guide = 1; save(); syncNow(true);
+      var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || ''), ref = lsGet(REF_KEY);
+      var link = location.origin + '/' + (refOk(ref) ? '?r=' + ref : '') + '#unlock';
+      ui.modal = { title: '先换到浏览器，再付款',
+        body: '<p class="small">微信自带的浏览器打不开付款页。换到手机浏览器只要两步：</p>' +
+          '<ol class="wx-steps"><li>点右上角的 <b>···</b></li><li>选 <b>' + (ios ? '“在 Safari 中打开”' : '“在浏览器中打开”') + '</b></li><li>打开后点 <b>“解锁全部”</b>，选支付宝、银行卡或微信支付</li></ol>' +
+          '<p class="small"><b>支付宝</b>最顺：会直接跳到支付宝 App 付款，付完自动回来。<b>微信支付</b>会显示一个二维码：截屏，再在微信“扫一扫”里选“从相册选取”。</p>' +
+          '<p class="small">找不到那个菜单的话，复制下面的网址，粘到浏览器里打开也一样。</p>' +
+          '<p class="share-link"><input id="sharelink" class="plain" readonly value="' + esc(link) + '" aria-label="网址"></p>',
+        actions: [{ a: 'share-copy', label: '复制网址' }, { a: 'close', label: '知道了', cls: 'quiet' }] };
+      render();
     },
     'share-copy': function () {
       var el = document.getElementById('sharelink'); if (!el) return;

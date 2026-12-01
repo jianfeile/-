@@ -1519,6 +1519,12 @@ button.voc:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--c); }
 .optin { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; color: var(--ink2); line-height: 1.45; }
 .optin input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
 
+/* ================================================================ paying from inside WeChat */
+.wx-note { padding: 10px 14px; border-radius: var(--r-s, 12px); background: #FFF4D6; color: #5A4300; font-size: 14px; font-weight: 600; line-height: 1.55; }
+:root:not([data-theme="light"]) .wx-note { background: #3A2E0E; color: #FFE9A8; }
+.wx-steps { padding-left: 24px; list-style: decimal; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; }
+.wx-steps b { font-weight: 800; }
+
 /* ================================================================ wide screens: a side column with the QR code
    Phones never see this. From 980px up the app keeps its phone width on the right and a fixed column on the left
    explains the site and shows the QR code of this page, so a visitor at a computer can carry it to the phone. */

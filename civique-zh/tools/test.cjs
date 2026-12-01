@@ -1660,8 +1660,8 @@ if (CODE) {
     await page.waitForSelector('.wxg');
     const sheet = (await page.locator('.wxg-card').innerText()).replace(/\s+/g, ' ');
     const drawn = await page.evaluate(() => { const a = document.querySelector('.wxg-arrow').getBoundingClientRect(); return { arrowRight: innerWidth - a.right, arrowTop: a.top, pics: document.querySelectorAll('.wxg-pic').length, steps: document.querySelectorAll('.wxg-n').length, menuText: document.querySelectorAll('.wxg-pic')[1].textContent }; });
-    check('WeChat: the tap opens the drawn guide: an arrow in the top-right corner at the ···, three numbered steps each with a picture (the ··· bar, the menu row "在 Safari 中打开", the unlock button with Alipay first), the address to copy, and the page did not leave',
-      drawn.arrowRight < 20 && drawn.arrowTop < 20 && drawn.pics === 3 && drawn.steps === 3 && /在 Safari 中打开/.test(drawn.menuText) && /支付宝/.test(sheet) && /从相册选取/.test(sheet) && (await page.inputValue('#sharelink')) === base.replace(/\/$/, '') + '/?r=wang#unlock' && page.url().startsWith(base), JSON.stringify(drawn) + ' ' + sheet.slice(0, 120));
+    check('WeChat: the tap opens the drawn guide: an arrow in the top-right corner at the ···, three numbered steps each with a picture (the ··· bar, the menu row "在默认浏览器中打开", the unlock button with Alipay first), the address to copy, and the page did not leave',
+      drawn.arrowRight < 20 && drawn.arrowTop < 20 && drawn.pics === 3 && drawn.steps === 3 && /在默认浏览器中打开/.test(drawn.menuText) && /支付宝/.test(sheet) && /从相册选取/.test(sheet) && (await page.inputValue('#sharelink')) === base.replace(/\/$/, '') + '/?r=wang#unlock' && page.url().startsWith(base), JSON.stringify(drawn) + ' ' + sheet.slice(0, 120));
     await shot(page, '20-wechat-guide');
     await page.locator('[data-a="wx-close"]').click();
     await page.waitForSelector('.wxg', { state: 'detached' });

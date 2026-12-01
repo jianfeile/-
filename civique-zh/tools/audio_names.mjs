@@ -10,7 +10,7 @@ const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100 };
 function fromRoman(r) { let n = 0; for (let i = 0; i < r.length; i++) { const a = ROMAN[r[i]], b = ROMAN[r[i + 1]] || 0; n += a < b ? -a : a; } return n; }
 export function forVoice(text) {
   return String(text)
-    .replace(/\b([IVXLC]+)(er|re|e|ème|eme)\b/g, (m, r, suf) => { const n = fromRoman(r); return n > 0 && n < 400 ? n + (suf === 'ème' || suf === 'eme' ? 'e' : suf) : m; })
+    .replace(/\b([IVXLC]+)(er|re|e|ème|eme)\b/g, (m, r, suf) => { if (r === 'L' || r === 'C') return m; const n = fromRoman(r); return n > 0 && n < 400 ? n + (suf === 'ème' || suf === 'eme' ? 'e' : suf) : m; })
     .replace(/\b(Louis|Napoléon|Charles|François|Henri|Philippe|Clovis|Jean|Léon|Pie|Benoît)(-[A-Z][a-zé]+)?\s+([IVXLC]{1,6})\b/g, (m, name, extra, r) => { const n = fromRoman(r); return n > 0 && n < 100 ? name + (extra || '') + ' ' + n : m; })
     .replace(/[«»]/g, ' ').replace(/\s+/g, ' ').trim();
 }

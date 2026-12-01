@@ -636,7 +636,7 @@
   // what is written for the eye is not always what a voice can read: "Ve République", "XIXe siècle", "Louis XVI"
   function forVoice(text) {
     return String(text)
-      .replace(/\b([IVXLC]+)(er|re|e|ème|eme)\b/g, function (m, r, suf) { var n = fromRoman(r); return n > 0 && n < 400 ? n + (suf === 'ème' || suf === 'eme' ? 'e' : suf) : m; })
+      .replace(/\b([IVXLC]+)(er|re|e|ème|eme)\b/g, function (m, r, suf) { if (r === 'L' || r === 'C') return m; var n = fromRoman(r); return n > 0 && n < 400 ? n + (suf === 'ème' || suf === 'eme' ? 'e' : suf) : m; })
       .replace(/\b(Louis|Napoléon|Charles|François|Henri|Philippe|Clovis|Jean|Léon|Pie|Benoît)(-[A-Z][a-zé]+)?\s+([IVXLC]{1,6})\b/g, function (m, name, extra, r) { var n = fromRoman(r); return n > 0 && n < 100 ? name + (extra || '') + ' ' + n : m; })
       .replace(/[«»]/g, ' ').replace(/\s+/g, ' ').trim();
   }

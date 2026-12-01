@@ -2260,9 +2260,9 @@ if (CODE) {
     let said = await page.evaluate(() => window.__said);
     check('listening uses a French voice from France, not the phone\'s default voice', said.length === 1 && said[0].voice === 'Thomas' && said[0].lang === 'fr-FR', JSON.stringify(said));
     const spoken = await page.evaluate(() => { const out = []; const synth = window.speechSynthesis; const keep = synth.speak; synth.speak = (u) => out.push(u.text);
-      for (const t of ['La Ve République', 'au XIXe siècle', 'Louis XVI', 'Napoléon Ier', 'François Ier', 'le 1er janvier', 'madame X', 'C\'est Victor Hugo']) { const b = document.createElement('button'); b.setAttribute('data-a', 'word'); b.setAttribute('data-v', t); document.body.appendChild(b); b.click(); b.remove(); }
+      for (const t of ['La Ve République', 'au XIXe siècle', 'Louis XVI', 'Napoléon Ier', 'François Ier', 'le 1er janvier', 'madame X', 'C\'est Victor Hugo', 'Le délit', 'Ce vélo n\'est pas à lui']) { const b = document.createElement('button'); b.setAttribute('data-a', 'word'); b.setAttribute('data-v', t); document.body.appendChild(b); b.click(); b.remove(); }
       synth.speak = keep; return out; });
-    check('roman numerals are read as numbers, ordinary capitals are left alone', spoken.join(' | ') === 'La 5e République | au 19e siècle | Louis 16 | Napoléon 1er | François 1er | le 1er janvier | madame X | C\'est Victor Hugo', spoken.join(' | '));
+    check('roman numerals are read as numbers; ordinary capitals, Le and Ce are left alone', spoken.join(' | ') === 'La 5e République | au 19e siècle | Louis 16 | Napoléon 1er | François 1er | le 1er janvier | madame X | C\'est Victor Hugo | Le délit | Ce vélo n\'est pas à lui', spoken.join(' | '));
     await ctx.close();
     ({ ctx, page } = await fresh());
     await ctx.addInitScript(fakeSpeech([{ name: '婷婷', lang: 'zh-CN', localService: true }, { name: 'Samantha', lang: 'en-US', localService: true }]));

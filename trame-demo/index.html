@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trame · démonstration</title>
+<meta name="description" content="Trame : plateforme unifiée pour un organisme de formation continue et une école de management. Démonstration interactive, données fictives.">
+<meta name="claude:search" content="Démonstration Trame : plateforme unifiée CRM, scolarité, planning, émargement, qualité Qualiopi, facturation et portails pour une école de formation continue. Données fictives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/trame.css">
+<!-- build:css -->
+<link rel="stylesheet" href="css/modules/catalogue.css">
+<link rel="stylesheet" href="css/modules/planning.css">
+<link rel="stylesheet" href="css/modules/inscriptions.css">
+<link rel="stylesheet" href="css/modules/documents.css">
+<link rel="stylesheet" href="css/modules/presences.css">
+<link rel="stylesheet" href="css/modules/qualite.css">
+<link rel="stylesheet" href="css/modules/facturation.css">
+<link rel="stylesheet" href="css/modules/formateurs.css">
+<link rel="stylesheet" href="css/modules/plateforme.css">
+<link rel="stylesheet" href="css/modules/portails.css">
+<!-- endbuild -->
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail" aria-label="Navigation principale"></aside>
+  <div class="main">
+    <div class="demo-banner" role="note"><strong>Démonstration</strong><span>Personnes, entreprises et montants fictifs. Aucun e-mail n’est réellement envoyé ; les saisies restent dans ce navigateur.</span></div>
+    <div class="topbar" id="topbar"></div>
+    <main class="view" id="view" tabindex="-1"><noscript>Cette démonstration nécessite JavaScript.</noscript></main>
+  </div>
+</div>
+<div id="modal-host"></div>
+<div class="toasts" id="toast-host" aria-live="polite"></div>
+
+<!-- build:js -->
+<script src="js/core/util.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/rules.js"></script>
+<script src="js/core/seed.js"></script>
+<script src="js/core/sel.js"></script>
+<script src="js/core/ops.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/core/app.js"></script>
+<script src="js/core/docs.js"></script>
+<script src="js/modules/cockpit.js"></script>
+<script src="js/modules/crm.js"></script>
+<script src="js/modules/catalogue.js"></script>
+<script src="js/modules/planning.js"></script>
+<script src="js/modules/inscriptions.js"></script>
+<script src="js/modules/documents.js"></script>
+<script src="js/modules/presences.js"></script>
+<script src="js/modules/qualite.js"></script>
+<script src="js/modules/facturation.js"></script>
+<script src="js/modules/formateurs.js"></script>
+<script src="js/modules/plateforme.js"></script>
+<script src="js/modules/portails.js"></script>
+<!-- endbuild -->
+<script>TR.app.start();</script>
+</body>
+</html>

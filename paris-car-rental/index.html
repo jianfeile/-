@@ -240,7 +240,7 @@ div.row{cursor:pointer}
       <label class="f"><span>微信号</span><input type="text" id="r-wechat" autocomplete="off" autocapitalize="off"></label>
       <label class="f"><span>电话</span><input type="tel" id="r-phone" placeholder="+33 6 …" autocomplete="off"></label>
     </div>
-    <div class="f"><span>哪辆车</span><div class="chips" id="r-vehicle"></div></div>
+    <div class="f"><span>哪辆车</span><div class="chips" id="r-vehicle"></div><span class="small" id="r-nocar" hidden>没选车的话，这一单不会出现在日历里，罚单也对不到它。</span></div>
     <div class="f"><span>取车</span><div class="dt"><input type="date" id="r-sd" required aria-label="取车日期"><select id="r-st" aria-label="取车时间"></select></div></div>
     <div class="f"><span>租几天（点一下自动算还车日期）</span><div class="chips" id="r-dur"></div></div>
     <div class="f"><span>还车</span><div class="dt"><input type="date" id="r-ed" required aria-label="还车日期"><select id="r-et" aria-label="还车时间"></select></div></div>
@@ -366,7 +366,7 @@ const plateEl = p => h("span", { class: "plate" }, h("span", null, p || "?"));
 
 /* ---------- 数据 ---------- */
 const S = { vehicles: [], rentals: [], fines: [], loaded: {}, view: "overview", month: today().slice(0, 7), q: "", filter: "all", fq: "open" };
-let db = null, sample = null, assets = null, canImages = false, maxImages = 1, aiDone; const aiReady = new Promise(r => aiDone = r);
+let downloads = null; let db = null, sample = null, assets = null, canImages = false, maxImages = 1, aiDone; const aiReady = new Promise(r => aiDone = r);
 const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
 const vehicleById = id => S.vehicles.find(v => v.id === id);
 const rentalById = id => S.rentals.find(r => r.id === id);
@@ -436,6 +436,7 @@ function renderToolbar() {
     const sel = h("select", { id: "flt", style: "width:auto", onchange: e => { S.filter = e.target.value; render(); } },
       [["all", "全部"], ["live", "用车中"], ["soon", "未开始"], ["due", "还没付清"], ["done", "已还车"]].map(([v, l]) => h("option", { value: v, selected: S.filter === v }, l)));
     t.append(q, sel);
+    if (downloads) t.append(h("button", { class: "btn", type: "button", onclick: exportCsv }, "导出表格"));
   } else if (S.view === "calendar") {
     t.append(h("button", { class: "btn", type: "button", onclick: () => shiftMonth(-1) }, "‹ 上月"), h("h2", { id: "mlabel", style: "font-size:17px;min-width:110px;text-align:center" }),
       h("button", { class: "btn", type: "button", onclick: () => shiftMonth(1) }, "下月 ›"), h("button", { class: "btn ghost", type: "button", onclick: () => { S.month = today().slice(0, 7); render(); } }, "回到本月"));
@@ -580,13 +581,26 @@ function vCars() {
   })));
 }
 
+/* ---------- 导出 ---------- */
+async function exportCsv() {
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';
+  const rows = [["客户", "来源", "来源备注", "微信", "电话", "车牌", "取车", "还车", "天数", "日租金", "其他费用", "合计", "已收", "还欠", "押金", "押金状态", "罚单数", "备注"]];
+  for (const r of S.rentals.slice().sort((a, b) => a.start.localeCompare(b.start))) { const b = billOf(r), v = vehicleById(r.vehicleId);
+    rows.push([r.name, r.source, r.sourceNote, r.wechat, r.phone, v ? v.plate : "", r.start.replace("T", " "), r.end.replace("T", " "), r.days || "", r.dailyRate || "", (r.extras || []).map(x => x.label + " " + x.amount).join("；"), b.total, b.paid, b.due, r.deposit || "", ({ held: "已收未退", returned: "已退" })[r.depositStatus] || "", S.fines.filter(f => { const x = fineRental(f); return x && x.id === r.id; }).length, r.note]); }
+  rows.push([], ["罚单：车牌", "违章日期", "时间", "内容", "地点", "金额", "扣分", "编号", "开具日期", "客户", "进度", "备注"]);
+  for (const f of S.fines) { const r = fineRental(f); rows.push([f.plate, f.date, f.time, f.offence, f.place, f.amount || "", f.points || "", f.noticeNo, f.noticeDate, r ? r.name : "", FSTAT[f.status || "todo"][0], f.note]); }
+  const csv = "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n");
+  try { await downloads.save({ filename: "租车记录-" + today() + ".csv", data: new Blob([csv], { type: "text/csv" }) }); toast("已导出，可以用 Excel 打开"); }
+  catch (e) { try { await downloads.save({ filename: "租车记录-" + today() + ".csv", data: csv }); toast("已导出，可以用 Excel 打开"); } catch (e2) { toast("没有导出成功，请再试一次。"); } }
+}
+
 /* ---------- 租单弹窗 ---------- */
 let curRental = null, extras = [], rSource = "微信", rVehicle = "";
 const TIMES = Array.from({ length: 48 }, (_, i) => pad(i >> 1) + ":" + (i % 2 ? "30" : "00"));
 function chips(box, opts, val, on) { box.replaceChildren(...opts.map(([v, l]) => h("button", { type: "button", class: v === val ? "on" : "", "aria-pressed": String(v === val), onclick: () => on(v) }, l))); }
 function fillTime(sel, val) { const o = TIMES.includes(val) ? TIMES : [...TIMES, val].sort(); sel.replaceChildren(...o.map(t => h("option", { selected: t === val }, t))); }
 function drawSource() { chips($("#r-source"), ["微信", "电话", "朋友介绍", "老客户", "上门", "其他"].map(x => [x, x]), rSource, v => { rSource = v; drawSource(); }); }
-function drawVehicles() { chips($("#r-vehicle"), [...S.vehicles.map(v => [v.id, v.plate + (v.model ? " " + v.model : "")]), ["", "先不定"]], rVehicle, v => { rVehicle = v; drawVehicles(); checkConflict(); }); }
+function drawVehicles() { $("#r-nocar").hidden = !!rVehicle; chips($("#r-vehicle"), [...S.vehicles.map(v => [v.id, v.plate + (v.model ? " " + v.model : "")]), ["", "先不定"]], rVehicle, v => { rVehicle = v; drawVehicles(); checkConflict(); }); }
 const rStart = () => $("#r-sd").value + "T" + $("#r-st").value, rEnd = () => $("#r-ed").value + "T" + $("#r-et").value;
 function drawDur() { chips($("#r-dur"), [1, 2, 3, 4, 5, 7, 10, 14].map(n => [n, n + " 天"]), num($("#r-days").value), setDays); }
 function setDays(n) { // 按天数推出还车时间
@@ -690,6 +704,8 @@ function drawMatch() {
   else if (m.kind === "novehicle") { box.classList.add("bad"); box.append(h("h3", null, "车牌 " + f.plate + " 不在车行名单里"), h("div", null, "请对照照片检查车牌有没有识别错；如果是新车，先到“车辆”里添加。")); }
   else if (m.kind === "none") box.append(h("div", null, "已标为不属于任何租单。"));
   else box.append(h("div", null, "填好车牌和违章日期后，这里会显示当时是谁在开车。"));
+  const dup = S.fines.find(x => (!curFine || x.id !== curFine.id) && ((f.noticeNo && x.noticeNo === f.noticeNo) || (normPlate(f.plate) && normPlate(x.plate) === normPlate(f.plate) && x.date === f.date && f.date && (x.time || "") === (f.time || ""))));
+  if (dup) box.append(h("div", { class: "small", style: "margin-top:6px;color:var(--bad);font-weight:500" }, "注意：这张罚单好像已经录过了（" + fmtD(dup.date) + " " + (dup.plate || "") + "）。重复的话请点取消。"));
   const pt = payTerms(f); if (pt.length) box.append(h("div", { class: "small", style: "margin-top:6px" }, pt.join("；") + "。日期按罚单开具日推算，以罚单上写的为准。"));
   if (f.points) box.append(h("div", { class: "small muted", style: "margin-top:2px" }, "这张要扣分：直接付款等于车主认罚，分会扣在车主头上。要让客户承担，需在 antai.gouv.fr 上指认驾驶人（要他的驾照信息）。"));
 }
@@ -805,18 +821,19 @@ function memDb(store) {
 function demoData() {
   const d = o => plusDays(today(), o);
   return {
-    vehicles: { v1: { plate: "GH-482-KL", model: "奔驰 V-Class 7座", note: "" }, v2: { plate: "FT-915-ZA", model: "丰田 Proace 9座", note: "" }, v3: { plate: "EY-399-HX", model: "奔驰 Vito", note: "" } },
+    vehicles: { v1: { plate: "GH-482-KL", model: "奔驰 V-Class 7座", note: "" }, v2: { plate: "FT-915-ZA", model: "丰田 Proace 9座", note: "" }, v3: { plate: "AB-123-CD", model: "奔驰 Vito", note: "" } },
     rentals: {
       r1: { name: "王导（示例）", source: "微信", sourceNote: "李姐介绍", wechat: "wang_guide", phone: "+33 6 12 34 56 78", vehicleId: "v1", start: d(-3) + "T09:00", end: d(2) + "T09:00", days: 5, dailyRate: 180, extras: [], paidAmount: 500, deposit: 500, depositStatus: "held", note: "" },
       r2: { name: "陈先生（示例）", source: "电话", sourceNote: "", wechat: "", phone: "+33 7 00 00 00 00", vehicleId: "v2", start: d(-9) + "T10:00", end: d(-5) + "T10:00", days: 4, dailyRate: 150, extras: [], paidAmount: 0, deposit: 300, depositStatus: "held", note: "" },
       r3: { name: "欧亚旅行社（示例）", source: "老客户", sourceNote: "", wechat: "ouya_travel", phone: "", vehicleId: "v2", start: d(1) + "T08:00", end: d(8) + "T08:00", days: 7, dailyRate: 140, extras: [], paidAmount: 980, deposit: 0, depositStatus: "none", note: "" },
       r4: { name: "张导（示例）", source: "朋友介绍", sourceNote: "", wechat: "zhang88", phone: "", vehicleId: "v3", start: d(-2) + "T09:00", end: d(4) + "T18:00", days: 7, dailyRate: 160, extras: [], paidAmount: 1120, deposit: 0, depositStatus: "none", note: "" }
     },
-    fines: { f1: { plate: "GH-482-KL", date: d(-1), time: "19:39", amount: 135, amountReduced: 90, amountMajor: 375, points: 1, offence: "超速，限速30实测41（excès de vitesse）", place: "167 avenue Daumesnil, Paris 75012", noticeNo: "3818033347", noticeDate: d(0), status: "todo", rentalId: "", note: "", assetId: "" } }
+    fines: { f1: { plate: "GH-482-KL", date: d(-1), time: "19:39", amount: 135, amountReduced: 90, amountMajor: 375, points: 1, offence: "超速，限速30实测41（excès de vitesse）", place: "12 avenue de l'Exemple, Paris", noticeNo: "0000000000", noticeDate: d(0), status: "todo", rentalId: "", note: "", assetId: "" } }
   };
 }
 
 /* ---------- 启动 ---------- */
+for (const f of document.querySelectorAll("dialog form")) f.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); e.target.blur(); } });
 for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
 $("#btn-new-rental").onclick = () => openRental();
 $("#btn-new-fine").onclick = () => $("#file").click();
@@ -835,6 +852,7 @@ setView(location.hash.slice(1));
     }, () => { S.loaded[name] = true; clearTimeout(slow); const b = $("#banner"); b.hidden = false; b.textContent = "和数据存储的连接断了，现在看到的可能不是最新的。"; render(); });
   }
   use("assets").then(a => assets = a);
+  if (!demo) use("downloads").then(d => { downloads = d; if (d && S.view === "rentals") renderToolbar(); });
   sample = await use("sample");
   if (sample) { const lim = await sample.limits().catch(() => null); canImages = !!(lim && lim.images); if (canImages) maxImages = lim.images.maxCount || 1; }
   aiDone();

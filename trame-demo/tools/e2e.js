@@ -142,16 +142,22 @@ function watch(page, errs) {
     // 2. Pipeline : glisser la carte jusqu'à « Gagné » (par étapes)
     await ev(() => TR.ops.ctx.set({ space: 'bo' })); await go('pipeline');
     const drag = async (fromSel, toSel) => {
-      await page.locator(fromSel).first().scrollIntoViewIfNeeded(); await wait(60);
+      await ev(([f, t]) => { // carte et cible dans la fenêtre : défilement horizontal du tableau, vertical de la page
+        const k = document.querySelector('.kanban'), A = document.querySelector(f), B = document.querySelector(t);
+        if (k && B) { const kr = k.getBoundingClientRect(), br = B.getBoundingClientRect(); if (br.right > kr.right) k.scrollLeft += br.right - kr.right + 8; if (br.left < kr.left) k.scrollLeft -= kr.left - br.left + 8; }
+        const r = A.getBoundingClientRect(); window.scrollTo(0, Math.max(0, window.scrollY + r.top - 200));
+      }, [fromSel, toSel]);
+      await wait(80);
       const a = await page.locator(fromSel).first().boundingBox(), b = await page.locator(toSel).first().boundingBox();
+      const ty = Math.max(b.y + 20, Math.min(b.y + b.height - 6, a.y + 40, 800));
       await page.mouse.move(a.x + a.width / 2, a.y + 10); await page.mouse.down();
       await page.mouse.move(a.x + a.width / 2 + 6, a.y + 16, { steps: 4 });
-      await page.mouse.move(b.x + b.width / 2, b.y + Math.min(b.height - 6, 40), { steps: 14 });
+      await page.mouse.move(b.x + b.width / 2, ty, { steps: 14 });
       await wait(60); await page.mouse.up(); await wait(350);
     };
     ok(await page.locator('.kanban [data-drag="opp"][data-id="' + leadId + '"]').count() === 1, 'pipeline : la carte est dans la colonne Nouveau');
-    await drag('.kanban [data-drag="opp"][data-id="' + leadId + '"]', '.kanban__col[data-stage="qualification"]');
-    ok(await ev((id) => TR.get('opportunities', id).stage, leadId) === 'qualification', 'pipeline : glisser vers Qualification');
+    await drag('.kanban [data-drag="opp"][data-id="' + leadId + '"]', '.kanban__col[data-stage="qualifie"]');
+    ok(await ev((id) => TR.get('opportunities', id).stage, leadId) === 'qualifie', 'pipeline : glisser vers Qualifié');
     await drag('.kanban [data-drag="opp"][data-id="' + leadId + '"]', '.kanban__col[data-stage="proposition"]');
     ok(await ev((id) => TR.get('opportunities', id).stage, leadId) === 'proposition', 'pipeline : glisser vers Proposition');
     ok(await ev((id) => TR.count('quotes', (q) => q.opportunityId === id), leadId) === 1, 'pipeline : un devis est généré');
@@ -194,7 +200,7 @@ function watch(page, errs) {
     await go('automatisations');
     const live = await ev(() => TR.count('automationRuns', (r) => r.live));
     ok(live > 0, 'automatisations : exécutions en direct (' + live + ')');
-    ok(await ev((id) => TR.count('automationRuns', (r) => r.live && JSON.stringify(r).indexOf(id) !== -1), enrId) > 0, 'automatisations : une exécution porte sur le nouveau dossier');
+    ok(await ev((id) => { const n = TR.sel.name('people', TR.get('enrolments', id).personId); return TR.count('automationRuns', (r) => r.live && (r.subject || '').indexOf(n) !== -1); }, enrId) > 0, 'automatisations : une exécution porte sur le nouveau dossier');
     ok(await page.locator('.view table tbody tr, .view .list__item').count() > 3, 'automatisations : journal affiché');
     noErr('automatisations');
 

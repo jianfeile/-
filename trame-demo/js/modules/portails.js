@@ -305,7 +305,7 @@
         firstName: who ? who.firstName : 'Responsable', lastName: who ? who.lastName : 'formation', email: who ? who.email : 'formation@' + TR.norm(comp.name).replace(/[^a-z0-9]+/g, '-') + '.example', phone: who ? who.phone : '', jobTitle: who ? who.jobTitle : 'Responsable formation',
         companyName: comp.name, programmeId: prog.id, sessionId: session ? session.id : null, seats: f.seats, message: f.message, siteId: comp.siteId, source: 'Portail entreprise'
       });
-      if (intra) O.opp.update(opp.id, { type: 'Intra', amount: opp.amount / opp.seats }); // un parcours sur mesure se chiffre au forfait, pas à la place
+      if (intra) O.opp.update(opp.id, { type: 'Intra' }); // un parcours sur mesure se chiffre déjà au forfait (voir O.lead.create), pas à la place
       return opp;
     }
   };

@@ -127,8 +127,8 @@ textarea{resize:vertical;min-height:60px}
 .g .days div.we{background:var(--bg)}
 .g .days div.td{background:var(--accent);color:var(--accent-ink)} .g .days div.td b{color:var(--accent-ink)}
 .g .track{position:relative;border-top:1px solid var(--line);background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(100%/var(--n)) 100%}
-.g .now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:1}
-.bar{position:absolute;top:7px;bottom:7px;border-radius:6px;background:var(--accent);color:var(--accent-ink);border:0;padding:0 7px;font-size:12.5px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-width:6px}
+.g .now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:0}
+.bar{z-index:1;position:absolute;top:7px;bottom:7px;border-radius:6px;background:var(--accent);color:var(--accent-ink);border:0;padding:0 7px;font-size:12.5px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-width:6px}
 .bar.unpaid{background:var(--warn-soft);color:var(--warn);box-shadow:inset 0 0 0 1.5px var(--warn)}
 .bar.past{opacity:.6}
 .fdot{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bad);border:2px solid var(--surface);z-index:2}
@@ -158,6 +158,9 @@ legend{font-weight:600;padding:0;margin-bottom:2px;font-size:14px}
 #banner{background:var(--warn-soft);color:var(--warn);padding:8px 16px;text-align:center;font-size:14px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.row,.btn{transition:background .12s,border-color .12s}}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.dt>*,.two>*,.calc>*{min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:38px;color:var(--ink)}
 .chips button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
@@ -184,12 +187,13 @@ div.row{cursor:pointer}
   main{padding:12px 12px 96px}
   dialog{width:100vw!important;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0}
   dialog form{height:100%;max-height:none}
+  #dlg-confirm form{height:auto}
   .db{flex:1;padding:14px}
   dialog:not(#dlg-confirm) .dh{padding-top:calc(12px + env(safe-area-inset-top))}
   .df{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
   .df{padding:10px 14px}
   .df .btn.primary{flex:1}
-  #dlg-confirm{height:auto;margin:auto;width:calc(100vw - 32px)!important;border-radius:14px;border:1px solid var(--line)}
+  #dlg-confirm{height:fit-content;margin:auto;width:calc(100vw - 32px)!important;border-radius:14px;border:1px solid var(--line)}
   .tiles{grid-template-columns:1fr 1fr;gap:8px}
   .tile{padding:10px 12px} .tile .v{font-size:21px}
   .row{padding:12px}
@@ -241,7 +245,7 @@ div.row{cursor:pointer}
     <div class="f"><span>租几天（点一下自动算还车日期）</span><div class="chips" id="r-dur"></div></div>
     <div class="f"><span>还车</span><div class="dt"><input type="date" id="r-ed" required aria-label="还车日期"><select id="r-et" aria-label="还车时间"></select></div></div>
     <div class="note warn" id="r-conflict" hidden></div>
-    <div class="f"><span>租金</span>
+    <div class="f"><span>租金（天数可以直接改，只影响价钱）</span>
       <div class="calc"><span>每天 €</span><input type="number" id="r-rate" min="0" step="0.01" inputmode="decimal" aria-label="每天多少欧元"><span>×</span><input type="number" id="r-days" min="1" step="1" inputmode="numeric" aria-label="天数" style="width:68px"><span>天 =</span><span class="total num" id="r-total"></span></div>
       <div class="muted small" id="r-totalsub"></div></div>
     <div class="f"><span>已经收了多少</span>
@@ -342,7 +346,7 @@ function lev(a, b) { // 编辑距离，用来容忍识别错一个字符
   return dp[a.length][b.length];
 }
 let toastT;
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3800); }
+function toast(msg) { const t = $("#toast"), ds = [...document.querySelectorAll("dialog[open]")]; (ds.find(d => d.id === "dlg-confirm") || ds[0] || document.body).append(t); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3800); }
 function ask(text, yes) { // 页面内确认框
   return new Promise(res => {
     const d = $("#dlg-confirm"); $("#cf-text").textContent = text; $("#cf-copy").hidden = true; $("#cf-no").hidden = false; $("#cf-yes").textContent = yes || "确定";
@@ -357,7 +361,7 @@ const plateEl = p => h("span", { class: "plate" }, h("span", null, p || "?"));
 
 /* ---------- 数据 ---------- */
 const S = { vehicles: [], rentals: [], fines: [], loaded: {}, view: "overview", month: today().slice(0, 7), q: "", filter: "all", fq: "open" };
-let db = null, sample = null, assets = null, canImages = false;
+let db = null, sample = null, assets = null, canImages = false, maxImages = 1, aiDone; const aiReady = new Promise(r => aiDone = r);
 const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
 const vehicleById = id => S.vehicles.find(v => v.id === id);
 const rentalById = id => S.rentals.find(r => r.id === id);
@@ -442,7 +446,7 @@ function render() {
     c.replaceChildren(h("div", { class: "card empty" }, S.loaded.slow ? "数据暂时读不到，网络恢复后会自动出现。" : "正在读取数据…")); return;
   }
   c.replaceChildren(({ overview: vOverview, calendar: vCalendar, rentals: vRentals, fines: vFines, cars: vCars })[S.view]());
-  for (const w of c.querySelectorAll(".gwrap")) { const t = w.querySelector(".days .td"); if (t) w.scrollLeft = Math.max(0, t.offsetLeft - 76); } // 窄屏时把今天滚到眼前
+  for (const w of c.querySelectorAll(".gwrap")) { const t = w.querySelector(".days .td"); if (t) w.scrollLeft += t.getBoundingClientRect().left - w.getBoundingClientRect().left - w.querySelector(".lab").offsetWidth - 40; } // 窄屏时把今天滚到眼前
 }
 
 function gantt(startYmd, days) {
@@ -627,19 +631,20 @@ $("#r-name").addEventListener("change", e => { // 老客户：自动带出联系
 for (const id of ["r-sd", "r-st"]) $("#" + id).addEventListener("change", () => setDays(num($("#r-days").value) || 1)); // 改取车时间：保持天数，顺延还车
 for (const id of ["r-ed", "r-et"]) $("#" + id).addEventListener("change", () => { autoDays(); afterDates(); });
 $("#r-days").addEventListener("input", () => { drawDur(); drawTotal(); });
-$("#r-days").addEventListener("change", () => { const n = Math.round(num($("#r-days").value)); if (n >= 1) setDays(n); });
 $("#r-rate").addEventListener("input", drawTotal); $("#r-paid").addEventListener("input", drawTotal);
 $("#r-addextra").onclick = () => { extras.push({ id: rid(), label: "", amount: "" }); drawExtras(); };
 $("#r-payall").onclick = () => { $("#r-paid").value = formBill().total || ""; drawTotal(); };
 $("#form-rental").addEventListener("submit", async e => {
   e.preventDefault(); if (!db) return toast("现在不能保存：没连上数据存储");
+  const sb = e.submitter || $("#form-rental button[type=submit]"); if (sb.disabled) return;
   const s = rStart(), en = rEnd(); if (en <= s) { checkConflict(); $("#r-conflict").scrollIntoView({ block: "center" }); return; }
   const data = { name: $("#r-name").value.trim(), source: rSource, sourceNote: $("#r-sourceNote").value.trim(), wechat: $("#r-wechat").value.trim(), phone: $("#r-phone").value.trim(),
     vehicleId: rVehicle, start: s, end: en, days: Math.max(1, Math.round(num($("#r-days").value)) || 1), dailyRate: num($("#r-rate").value),
     extras: extras.filter(x => x.label || num(x.amount)).map(x => ({ id: x.id, label: x.label || "其他费用", amount: num(x.amount), ...(x.fineId ? { fineId: x.fineId } : {}) })), paidAmount: num($("#r-paid").value),
     deposit: num($("#r-deposit").value), depositStatus: $("#r-depositStatus").value, note: $("#r-note").value.trim(), createdAt: (curRental && curRental.createdAt) || nowStr() };
+  sb.disabled = true;
   try { const ref = curRental ? db.doc("rentals/" + curRental.id) : db.collection("rentals").doc(); await ref.set(data); $("#dlg-rental").close(); toast("已保存"); }
-  catch (err) { toast(saveErr(err)); }
+  catch (err) { toast(saveErr(err)); } finally { sb.disabled = false; }
 });
 $("#r-delete").onclick = async () => { if (!curRental || !await ask("删除 " + curRental.name + " 的这一单？删除后找不回来。", "删除")) return; try { await db.doc("rentals/" + curRental.id).delete(); $("#dlg-rental").close(); toast("已删除"); } catch (e) { toast(saveErr(e)); } };
 const saveErr = e => e && e.code === "invalid_argument" ? "没有保存：你的账号对这个页面只有查看权限。" : e && e.code === "quota_exceeded" ? "没有保存：存储空间满了，请删掉一些旧记录。" : "没有保存，网络可能有问题，请再点一次。";
@@ -721,10 +726,12 @@ async function fineFromFile(file) {
   let blobs; try { blobs = await toJpegs(file); } catch (e) { toast("这个文件打不开。请换成 JPG、PNG 照片或截图再试。"); return; }
   openFine(null, blobs[0]);
   const ai = $("#f-ai"); ai.hidden = false; ai.className = "note";
+  ai.textContent = "正在准备识别…"; await Promise.race([aiReady, new Promise(r => setTimeout(r, 12000))]);
+  if (!$("#dlg-fine").open) return;
   if (!sample || !canImages) { ai.textContent = "这里暂时用不了自动识别，请对照照片手动填写。车牌和日期填好后一样会自动对出是谁。"; return; }
   ai.textContent = "正在读取罚单上的车牌、时间和金额，大约需要十几秒…"; aiCtl = new AbortController();
   try {
-    const r = await sample.json(PROMPT, { images: blobs, signal: aiCtl.signal, cache: false });
+    const r = await sample.json(PROMPT, { images: blobs.slice(0, maxImages), signal: aiCtl.signal, cache: false });
     if (!r || typeof r !== "object" || r.notFine) { ai.className = "note warn"; ai.textContent = "这张图看起来不像罚单。可以关闭后换一张，或者手动填写。"; return; }
     const str = v => (typeof v === "string" || typeof v === "number") ? String(v).trim() : "";
     const set = (id, v, re) => { v = str(v); if (v && (!re || re.test(v)) && !$("#" + id).value) $("#" + id).value = v; };
@@ -758,7 +765,8 @@ $("#form-car").addEventListener("submit", async e => {
   e.preventDefault(); if (!db) return toast("现在不能保存：没连上数据存储");
   const plate = $("#c-plate").value.trim().toUpperCase();
   if (S.vehicles.some(v => normPlate(v.plate) === normPlate(plate) && (!curCar || v.id !== curCar.id))) return toast("这个车牌已经在名单里了");
-  try { const ref = curCar ? db.doc("vehicles/" + curCar.id) : db.collection("vehicles").doc(); await ref.set({ plate, model: $("#c-model").value.trim(), note: $("#c-note").value.trim() }); $("#dlg-car").close(); toast("已保存"); } catch (err) { toast(saveErr(err)); }
+  const sb = $("#form-car button[type=submit]"); if (sb.disabled) return; sb.disabled = true;
+  try { const ref = curCar ? db.doc("vehicles/" + curCar.id) : db.collection("vehicles").doc(); await ref.set({ plate, model: $("#c-model").value.trim(), note: $("#c-note").value.trim() }); $("#dlg-car").close(); toast("已保存"); } catch (err) { toast(saveErr(err)); } finally { sb.disabled = false; }
 });
 $("#c-delete").onclick = async () => { if (!curCar) return; const n = S.rentals.filter(r => r.vehicleId === curCar.id).length; if (!await ask("删除车辆 " + curCar.plate + "？" + (n ? "它名下的 " + n + " 张租单会保留，但会显示成未指定车辆，罚单也对不上了。" : ""), "删除")) return; try { await db.doc("vehicles/" + curCar.id).delete(); $("#dlg-car").close(); toast("已删除"); } catch (e) { toast(saveErr(e)); } };
 
@@ -771,17 +779,18 @@ setView(location.hash.slice(1));
 (async () => {
   const slow = setTimeout(() => { S.loaded.slow = true; render(); }, 10000);
   db = await use("db");
-  if (!db) { clearTimeout(slow); S.loaded.nodb = true; render(); return; }
+  if (!db) { clearTimeout(slow); S.loaded.nodb = true; render(); aiDone(); return; }
   for (const name of ["vehicles", "rentals", "fines"]) {
     db.collection(name).onSnapshot(snap => {
-      S[name] = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+      S[name] = snap.docs.map(d => { const x = { ...d.data(), id: d.id }; if (name === "rentals") { x.name = String(x.name || "（没写名字）"); x.start = String(x.start || ""); x.end = String(x.end || ""); } return x; });
       if (!snap.metadata.fromCache) { S.loaded[name] = true; if (S.loaded.vehicles && S.loaded.rentals && S.loaded.fines) { clearTimeout(slow); $("#banner").hidden = true; } }
       render();
     }, () => { S.loaded[name] = true; clearTimeout(slow); const b = $("#banner"); b.hidden = false; b.textContent = "和数据存储的连接断了，现在看到的可能不是最新的。"; render(); });
   }
   use("assets").then(a => assets = a);
   sample = await use("sample");
-  if (sample) { const lim = await sample.limits().catch(() => null); canImages = !!(lim && lim.images); }
+  if (sample) { const lim = await sample.limits().catch(() => null); canImages = !!(lim && lim.images); if (canImages) maxImages = lim.images.maxCount || 1; }
+  aiDone();
 })();
 </script>
 </body>

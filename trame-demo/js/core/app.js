@@ -18,6 +18,7 @@
   TR.on = function (name, fn) { actions[name] = fn; };
   TR.onSubmit = function (name, fn) { submits[name] = fn; };
   TR.onInput = function (name, fn) { inputs[name] = fn; };
+  TR.handlers = { actions: actions, submits: submits, inputs: inputs }; // lecture seule : sert aux vérifications de bout en bout
   TR.go = function (page, id) {
     var target = ui.href(page, id);
     if (location.hash === target) TR.app.render(); else location.hash = target;

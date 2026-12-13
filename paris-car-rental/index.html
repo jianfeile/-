@@ -776,8 +776,8 @@ $("#form-fine").addEventListener("submit", async e => {
   const btn = $("#f-save"); btn.disabled = true; let warn = "";
   try {
     const data = { ...fineForm(), assetId: (curFine && curFine.assetId) || "", billed: !!(curFine && curFine.billed), createdAt: (curFine && curFine.createdAt) || nowStr() };
-    if (fineBlob) { if (assets) { try { data.assetId = (await assets.upload(fineBlob, { type: "image/jpeg" })).id; } catch (er) { warn = "，但照片没存上"; } } else warn = "，照片没有存（你的账号不能上传文件）"; }
-    const ref = curFine ? db.doc("fines/" + curFine.id) : db.collection("fines").doc(); await ref.set(data); fineBlob = null; $("#dlg-fine").close(); toast("罚单已保存" + warn); if (S.view !== "fines") location.hash = "#fines";
+    if (fineBlob) { if (assets) { try { data.assetId = (await assets.upload(fineBlob, { type: "image/jpeg" })).id; } catch (er) { warn = "，但照片没存上"; } } else warn = demo ? "" : "，照片没有存（你的账号不能上传文件）"; }
+    const ref = curFine ? db.doc("fines/" + curFine.id) : db.collection("fines").doc(); await ref.set(data); fineBlob = null; $("#dlg-fine").close(); toast(demo ? "已保存（演示模式，关掉页面就没了）" : "罚单已保存" + warn); if (S.view !== "fines") location.hash = "#fines";
   } catch (err) { toast(saveErr(err)); } finally { btn.disabled = false; }
 });
 $("#f-delete").onclick = async () => { if (!curFine || !await ask("删除这张罚单和它的照片？", "删除")) return; try { await db.doc("fines/" + curFine.id).delete(); if (curFine.assetId && assets) assets.delete(curFine.assetId).catch(() => { }); $("#dlg-fine").close(); toast("已删除"); } catch (e) { toast(saveErr(e)); } };
@@ -794,6 +794,28 @@ $("#form-car").addEventListener("submit", async e => {
 });
 $("#c-delete").onclick = async () => { if (!curCar) return; const n = S.rentals.filter(r => r.vehicleId === curCar.id).length; if (!await ask("删除车辆 " + curCar.plate + "？" + (n ? "它名下的 " + n + " 张租单会保留，但会显示成未指定车辆，罚单也对不上了。" : ""), "删除")) return; try { await db.doc("vehicles/" + curCar.id).delete(); $("#dlg-car").close(); toast("已删除"); } catch (e) { toast(saveErr(e)); } };
 
+/* ---------- 演示模式：没有权限看真实数据的访客，用示例数据试用，改动只留在本次打开 ---------- */
+let demo = false;
+function memDb(store) {
+  const subs = {}, snap = n => ({ docs: Object.entries(store[n] || {}).map(([id, v]) => ({ id, data: () => v })), metadata: { fromCache: false } });
+  const fire = n => (subs[n] || []).forEach(f => f(snap(n)));
+  const ref = (n, id) => ({ id, set: async v => { (store[n] = store[n] || {})[id] = v; fire(n); }, update: async v => { Object.assign(store[n][id], v); fire(n); }, delete: async () => { delete store[n][id]; fire(n); } });
+  return { doc: q => { const [n, id] = q.split("/"); return ref(n, id); }, collection: n => ({ doc: id => ref(n, id || "d" + rid()), onSnapshot: f => { (subs[n] = subs[n] || []).push(f); setTimeout(() => f(snap(n)), 0); return () => { }; } }) };
+}
+function demoData() {
+  const d = o => plusDays(today(), o);
+  return {
+    vehicles: { v1: { plate: "GH-482-KL", model: "奔驰 V-Class 7座", note: "" }, v2: { plate: "FT-915-ZA", model: "丰田 Proace 9座", note: "" }, v3: { plate: "EY-399-HX", model: "奔驰 Vito", note: "" } },
+    rentals: {
+      r1: { name: "王导（示例）", source: "微信", sourceNote: "李姐介绍", wechat: "wang_guide", phone: "+33 6 12 34 56 78", vehicleId: "v1", start: d(-3) + "T09:00", end: d(2) + "T09:00", days: 5, dailyRate: 180, extras: [], paidAmount: 500, deposit: 500, depositStatus: "held", note: "" },
+      r2: { name: "陈先生（示例）", source: "电话", sourceNote: "", wechat: "", phone: "+33 7 00 00 00 00", vehicleId: "v2", start: d(-9) + "T10:00", end: d(-5) + "T10:00", days: 4, dailyRate: 150, extras: [], paidAmount: 0, deposit: 300, depositStatus: "held", note: "" },
+      r3: { name: "欧亚旅行社（示例）", source: "老客户", sourceNote: "", wechat: "ouya_travel", phone: "", vehicleId: "v2", start: d(1) + "T08:00", end: d(8) + "T08:00", days: 7, dailyRate: 140, extras: [], paidAmount: 980, deposit: 0, depositStatus: "none", note: "" },
+      r4: { name: "张导（示例）", source: "朋友介绍", sourceNote: "", wechat: "zhang88", phone: "", vehicleId: "v3", start: d(-2) + "T09:00", end: d(4) + "T18:00", days: 7, dailyRate: 160, extras: [], paidAmount: 1120, deposit: 0, depositStatus: "none", note: "" }
+    },
+    fines: { f1: { plate: "GH-482-KL", date: d(-1), time: "19:39", amount: 135, amountReduced: 90, amountMajor: 375, points: 1, offence: "超速，限速30实测41（excès de vitesse）", place: "167 avenue Daumesnil, Paris 75012", noticeNo: "3818033347", noticeDate: d(0), status: "todo", rentalId: "", note: "", assetId: "" } }
+  };
+}
+
 /* ---------- 启动 ---------- */
 for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
 $("#btn-new-rental").onclick = () => openRental();
@@ -803,11 +825,12 @@ setView(location.hash.slice(1));
 (async () => {
   const slow = setTimeout(() => { S.loaded.slow = true; render(); }, 10000);
   db = await use("db");
-  if (!db) { clearTimeout(slow); S.loaded.nodb = true; render(); aiDone(); return; }
+  if (db) { try { const u = await use("user"); if (u && await u.can("data.write") === false) demo = true; } catch (e) { } } else demo = true;
+  if (demo) { db = memDb(demoData()); const b = $("#banner"); b.hidden = false; b.textContent = "演示模式：这里是示例数据，可以随便点、随便改，不会保存，也看不到车行的真实资料。"; }
   for (const name of ["vehicles", "rentals", "fines"]) {
     db.collection(name).onSnapshot(snap => {
       S[name] = snap.docs.map(d => { const x = { ...d.data(), id: d.id }; if (name === "rentals") { x.name = String(x.name || "（没写名字）"); x.start = String(x.start || ""); x.end = String(x.end || ""); } return x; });
-      if (!snap.metadata.fromCache) { S.loaded[name] = true; if (S.loaded.vehicles && S.loaded.rentals && S.loaded.fines) { clearTimeout(slow); $("#banner").hidden = true; } }
+      if (!snap.metadata.fromCache) { S.loaded[name] = true; if (S.loaded.vehicles && S.loaded.rentals && S.loaded.fines) { clearTimeout(slow); if (!demo) $("#banner").hidden = true; } }
       render();
     }, () => { S.loaded[name] = true; clearTimeout(slow); const b = $("#banner"); b.hidden = false; b.textContent = "和数据存储的连接断了，现在看到的可能不是最新的。"; render(); });
   }

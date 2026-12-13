@@ -733,8 +733,8 @@ const PROMPT = `图片是同一张交通罚单的照片（如果有多张图，�
 {"plate": 车牌号（法国罚单在“Identification du véhicule · Immatriculation”一行，例如 "AB-123-CD"；不要和罚单编号、条形码数字混淆）,
  "date": 违章发生的日期 "YYYY-MM-DD"（法国罚单在“Date / heure de constatation”一行；注意欧洲单据的日期写法是 日/月/年）,
  "time": 违章发生的时间 "HH:MM"（24 小时制）,
- "place": 违章地点，照抄原文,
- "offence": 用中文一句话说明违章内容（例如“超速，限速30实测41”、“违规停车”、“闯红灯”），后面括号里附原文关键词,
+ "place": 违章地点，照抄原文的街道门牌和城市（不要行驶方向）,
+ "offence": 用中文一句话说明违章内容（例如“超速，限速30实测41”、“违规停车”、“闯红灯”），后面括号里附原文关键词（只要两三个词，例如 excès de vitesse，不要整句照抄）,
  "amount": 正常应付金额的数字，单位欧元（法国罚单取 amende forfaitaire，不取 minorée 或 majorée）,
  "amountReduced": 早付减免后的金额数字（minorée，例如“15 jours … ramené à”那一行），没有填 null,
  "amountMajor": 逾期加罚后的金额数字（majorée），没有填 null,
@@ -760,6 +760,7 @@ async function fineFromFile(file) {
     const set = (id, v, re) => { v = str(v); if (v && (!re || re.test(v)) && !$("#" + id).value) $("#" + id).value = v; };
     set("f-plate", str(r.plate).toUpperCase()); set("f-date", r.date, /^\d{4}-\d{2}-\d{2}$/); set("f-time", str(r.time).slice(0, 5), /^\d{2}:\d{2}$/); set("f-place", r.place); set("f-offence", r.offence);
     for (const [id, k] of [["f-amount", "amount"], ["f-reduced", "amountReduced"], ["f-major", "amountMajor"], ["f-points", "points"]]) if (typeof r[k] === "number" && r[k] > 0 && !$("#" + id).value) $("#" + id).value = r[k]; set("f-no", r.noticeNo); set("f-noticeDate", r.noticeDate, /^\d{4}-\d{2}-\d{2}$/);
+    if (!$("#f-plate").value && !$("#f-date").value) { ai.className = "note warn"; ai.textContent = "没能读出车牌和日期。请对照照片手动填写，或关闭后换一张更清楚的照片。"; return; }
     const names = { plate: "车牌", date: "日期", time: "时间", place: "地点", offence: "内容", amount: "金额", noticeNo: "编号", noticeDate: "开具日期" };
     const un = Array.isArray(r.unclear) ? r.unclear.map(k => names[k]).filter(Boolean) : [];
     ai.className = "note" + (un.length ? " warn" : ""); ai.textContent = un.length ? "已读出，但这几项不太确定，请对照照片核对：" + un.join("、") + "。" : "已读出罚单内容。保存前请对照照片看一眼车牌和日期。";

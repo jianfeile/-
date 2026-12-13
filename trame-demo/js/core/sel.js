@@ -111,8 +111,8 @@
       var s = TR.get('sessions', r.sessionId);
       if (!s) return false;
       if (filter && filter.sessionId) return r.sessionId === filter.sessionId;
-      if (filter && filter.programmeId) return s.programmeId === filter.programmeId;
-      if (filter && filter.trainerId) return s.trainerIds.indexOf(filter.trainerId) !== -1;
+      if (filter && filter.programmeId) return s.programmeId === filter.programmeId && S.inScope(s);
+      if (filter && filter.trainerId) return s.trainerIds.indexOf(filter.trainerId) !== -1 && S.inScope(s);
       return S.inScope(s);
     });
     var prom = 0, det = 0;

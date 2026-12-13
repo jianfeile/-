@@ -22,7 +22,7 @@
   R.enrolStatuses = [
     { id: 'preinscrit', label: 'Pré-inscrit', tone: 'neutral', seat: false },
     { id: 'dossier_incomplet', label: 'Dossier incomplet', tone: 'warn', seat: false },
-    { id: 'admis', label: 'Admis, convention à signer', tone: 'accent', seat: true },
+    { id: 'admis', label: 'Admis, signature en attente', tone: 'accent', seat: true },
     { id: 'inscrit', label: 'Inscrit', tone: 'good', seat: true },
     { id: 'en_formation', label: 'En formation', tone: 'info', seat: true },
     { id: 'termine', label: 'Terminé', tone: 'neutral', seat: true },
@@ -73,7 +73,7 @@
     convocation: 'Convocation',
     programme: 'Programme de formation',
     reglement: 'Règlement intérieur',
-    feuille_emargement: "Feuille d'émargement",
+    feuille_emargement: "Feuille d’émargement",
     certificat_realisation: 'Certificat de réalisation',
     attestation_fin: 'Attestation de fin de formation',
     facture: 'Facture',
@@ -105,7 +105,7 @@
 
   /* ---------- Pièces du dossier d'inscription ---------- */
   R.pieces = [
-    { id: 'identite', label: "Pièce d'identité", who: 'Apprenant' },
+    { id: 'identite', label: "Pièce d’identité", who: 'Apprenant' },
     { id: 'cv', label: 'CV à jour', who: 'Apprenant' },
     { id: 'diplome', label: 'Copie du dernier diplôme', who: 'Apprenant', onlyLong: true },
     { id: 'positionnement', label: 'Test de positionnement', who: 'Apprenant' },
@@ -142,7 +142,7 @@
     if (isShort) return [{ pct: 1, date: session.start, label: 'Facture de formation' }];
     var first = baseDate || D.add(session.start, -30);
     return [
-      { pct: 0.3, date: first, label: "Acompte à l'inscription" },
+      { pct: 0.3, date: first, label: "Acompte à l’inscription" },
       { pct: 0.4, date: mid, label: 'Échéance de mi-parcours' },
       { pct: 0.3, date: D.add(session.end, -30), label: 'Solde' }
     ];
@@ -185,29 +185,29 @@
   /* ---------- Référentiel national qualité (Qualiopi) : 7 critères, 32 indicateurs ----------
      scope : 'tous' | 'certifiant' (formations certifiantes) | 'alternance' | 'cfa' (non applicable ici). */
   R.qualiopi = [
-    { n: 1, title: "Conditions d'information du public sur les prestations, les délais d'accès et les résultats obtenus", indicators: [
+    { n: 1, title: "Conditions d’information du public sur les prestations, les délais d’accès et les résultats obtenus", indicators: [
       { n: 1, label: 'Information accessible sur les prestations (prérequis, objectifs, durée, modalités, tarifs, contacts, accessibilité)', scope: 'tous' },
       { n: 2, label: 'Indicateurs de résultats diffusés', scope: 'tous' },
-      { n: 3, label: "Taux d'obtention des certifications, blocs de compétences, équivalences, passerelles et débouchés", scope: 'certifiant' }
+      { n: 3, label: "Taux d’obtention des certifications, blocs de compétences, équivalences, passerelles et débouchés", scope: 'certifiant' }
     ] },
     { n: 2, title: 'Identification précise des objectifs et adaptation des prestations aux publics lors de la conception', indicators: [
       { n: 4, label: 'Analyse du besoin du bénéficiaire avec l’entreprise ou le financeur', scope: 'tous' },
       { n: 5, label: 'Objectifs opérationnels et évaluables de la prestation', scope: 'tous' },
       { n: 6, label: 'Contenus et modalités de mise en œuvre adaptés aux objectifs et aux publics', scope: 'tous' },
       { n: 7, label: 'Adéquation des contenus aux exigences de la certification visée', scope: 'certifiant' },
-      { n: 8, label: "Procédures de positionnement et d'évaluation des acquis à l'entrée", scope: 'tous' }
+      { n: 8, label: "Procédures de positionnement et d’évaluation des acquis à l’entrée", scope: 'tous' }
     ] },
-    { n: 3, title: "Adaptation aux publics des prestations et des modalités d'accueil, d'accompagnement, de suivi et d'évaluation", indicators: [
+    { n: 3, title: "Adaptation aux publics des prestations et des modalités d’accueil, d’accompagnement, de suivi et d’évaluation", indicators: [
       { n: 9, label: 'Information des publics sur les conditions de déroulement', scope: 'tous' },
-      { n: 10, label: "Adaptation de la prestation, de l'accompagnement et du suivi", scope: 'tous' },
-      { n: 11, label: "Évaluation de l'atteinte des objectifs par les bénéficiaires", scope: 'tous' },
+      { n: 10, label: "Adaptation de la prestation, de l’accompagnement et du suivi", scope: 'tous' },
+      { n: 11, label: "Évaluation de l’atteinte des objectifs par les bénéficiaires", scope: 'tous' },
       { n: 12, label: "Engagement des bénéficiaires et prévention des ruptures de parcours", scope: 'tous' },
       { n: 13, label: 'Articulation des apprentissages entre le centre et l’entreprise', scope: 'alternance' },
       { n: 14, label: 'Accompagnement socio-professionnel, éducatif et citoyen', scope: 'cfa' },
       { n: 15, label: "Information des apprentis sur leurs droits, devoirs et règles de santé et sécurité", scope: 'cfa' },
       { n: 16, label: 'Conditions de présentation des bénéficiaires à la certification', scope: 'certifiant' }
     ] },
-    { n: 4, title: "Adéquation des moyens pédagogiques, techniques et d'encadrement", indicators: [
+    { n: 4, title: "Adéquation des moyens pédagogiques, techniques et d’encadrement", indicators: [
       { n: 17, label: 'Moyens humains et techniques adaptés, environnement approprié', scope: 'tous' },
       { n: 18, label: 'Coordination des intervenants internes et externes', scope: 'tous' },
       { n: 19, label: 'Ressources pédagogiques mises à disposition et appropriation par les bénéficiaires', scope: 'tous' },
@@ -224,19 +224,19 @@
       { n: 26, label: 'Accueil et accompagnement des personnes en situation de handicap', scope: 'tous' },
       { n: 27, label: 'Sous-traitance et portage salarial conformes au référentiel', scope: 'tous' },
       { n: 28, label: 'Réseau de partenaires socio-économiques (formations en situation de travail)', scope: 'alternance' },
-      { n: 29, label: "Insertion professionnelle ou poursuite d'études", scope: 'cfa' }
+      { n: 29, label: "Insertion professionnelle ou poursuite d’études", scope: 'cfa' }
     ] },
     { n: 7, title: 'Recueil et prise en compte des appréciations et des réclamations', indicators: [
       { n: 30, label: 'Recueil des appréciations des parties prenantes', scope: 'tous' },
       { n: 31, label: 'Traitement des difficultés, des réclamations et des aléas', scope: 'tous' },
-      { n: 32, label: "Mesures d'amélioration issues de l'analyse des appréciations et des réclamations", scope: 'tous' }
+      { n: 32, label: "Mesures d’amélioration issues de l’analyse des appréciations et des réclamations", scope: 'tous' }
     ] }
   ];
 
   /* Questions des évaluations de satisfaction (notes de 1 à 5). */
   R.evalQuestions = [
     { id: 'contenu', label: 'Qualité du contenu' },
-    { id: 'animation', label: "Qualité de l'animation" },
+    { id: 'animation', label: "Qualité de l’animation" },
     { id: 'organisation', label: 'Organisation et accueil' },
     { id: 'supports', label: 'Supports et ressources' },
     { id: 'objectifs', label: 'Atteinte des objectifs' }

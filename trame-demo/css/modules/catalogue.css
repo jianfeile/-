@@ -1,0 +1,105 @@
+/* Catalogue et sessions — compléments au système visuel (classes préfixées .cat-). */
+
+.cat-label { display: block; font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Colonnes d'une fiche : un tableau large défile dans sa carte au lieu d'élargir la page. */
+.cat-cols > * { min-width: 0; }
+/* Colonne de libellé : sur petit écran le tableau défile plutôt que de couper le texte mot à mot. */
+.cat-col { min-width: 200px; }
+.cat-col--sm { min-width: 160px; }
+
+/* La recherche porte sur plusieurs champs : assez large pour lire toute l'invite. */
+.cat-filters .input { min-width: min(100%, 290px); }
+
+/* ---------- Catalogue : familles et cartes programme ---------- */
+.cat-family { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.cat-family h2 { font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.cat-family h2::before { content: ''; width: 14px; height: 2px; background: var(--thread); border-radius: 2px; }
+.cat-family span { font-size: 12.5px; color: var(--text-2); }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.cat-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; transition: border-color 0.15s, transform 0.15s; overflow: hidden; }
+.cat-card:hover { border-color: var(--accent); transform: translateY(-1px); text-decoration: none; }
+.cat-card__top { padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.cat-card__tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 3px; }
+.cat-card__code { margin-left: auto; color: var(--text-3); font-size: 11.5px; }
+.cat-card h3 { font-size: 16.5px; line-height: 1.2; }
+.cat-card__meta { font-size: 12.5px; color: var(--text-2); }
+.cat-card__deal { display: grid; grid-template-columns: minmax(42%, auto) minmax(0, 1fr); gap: 12px; padding: 10px 16px 12px; border-top: 1px solid var(--line); }
+.cat-card__deal > div { min-width: 0; }
+.cat-card__price { font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.cat-card__stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); background: var(--surface-2); border-top: 1px solid var(--line); }
+.cat-stat { padding: 8px 16px 9px; min-width: 0; border-bottom: 1px solid var(--line); }
+.cat-stat:nth-child(even) { border-left: 1px solid var(--line); padding-left: 12px; }
+.cat-stat:nth-last-child(-n + 2) { border-bottom: 0; }
+.cat-stat__v { font-weight: 650; font-size: 14px; margin-top: 2px; min-height: 21px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.cat-stat__v .meter { flex: 1; min-width: 0; }
+.cat-stat__v .small { font-weight: 500; }
+
+/* Tableau du catalogue : une ligne de titre par famille. */
+.cat-table .cat-group td { background: var(--surface-2); font-family: var(--font-display); font-weight: 650; font-size: 13px; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.cat-table .cat-group td span { font-family: var(--font-body); font-weight: 500; font-size: 12px; color: var(--text-2); margin-left: 8px; }
+.cat-table .meter { min-width: 120px; }
+
+/* ---------- Jauge de remplissage avec repère du seuil d'ouverture ---------- */
+.cat-fill { min-width: 112px; }
+.cat-fill__bar { flex: 1; position: relative; display: block; min-width: 64px; }
+.cat-fill__bar .progress { width: 100%; }
+.cat-fill__min { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink-3); border-radius: 1px; opacity: 0.75; }
+
+/* ---------- Fiche programme ---------- */
+.cat-goals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+.cat-goals li { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; }
+.cat-goals .icon { color: var(--thread-ink); margin-top: 2px; width: 15px; height: 15px; }
+.cat-modules { list-style: none; margin: 0; padding: 0; }
+.cat-modules li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cat-modules li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cat-modules li:first-child { padding-top: 0; }
+.cat-modules__n { width: 24px; height: 24px; border-radius: 50%; background: var(--thread-soft); color: var(--thread-ink); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; font-variant-numeric: tabular-nums; }
+.cat-modules__t { flex: 1; min-width: 0; font-weight: 600; }
+.cat-modules__t small { display: block; font-weight: 400; font-size: 12px; color: var(--text-2); }
+.cat-modules__d { font-size: 12.5px; color: var(--text-2); white-space: nowrap; }
+.cat-price { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cat-price__v { font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0; white-space: nowrap; }
+
+/* Chiffres clés en grille (indicateurs de résultats, produits d'une session). */
+.cat-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.cat-figs--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cat-fig { background: var(--surface); padding: 10px 12px 11px; min-width: 0; }
+.cat-fig .cat-label { white-space: normal; }
+.cat-fig__v { font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cat-fig__v small { font-size: 12.5px; font-weight: 600; color: var(--text-2); margin-left: 3px; }
+.cat-fig__s { font-size: 12px; color: var(--text-2); margin-top: 3px; }
+.cat-fig--good .cat-fig__v { color: var(--good); }
+.cat-fig--warn .cat-fig__v { color: var(--warn); }
+.cat-fig--bad .cat-fig__v { color: var(--bad); }
+
+/* ---------- Fenêtres : programme verrouillé, effets d'une annulation ou d'une clôture ---------- */
+.cat-readonly { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.cat-impact { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 8px; }
+.cat-impact li { padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.cat-impact li:last-child { border-bottom: 0; }
+.cat-impact--auto { margin-top: 6px; border-left: 3px solid var(--thread); }
+
+/* ---------- Fiche session ---------- */
+.cat-cov { display: flex; flex-direction: column; gap: 5px; }
+.cat-matrix td, .cat-matrix th { white-space: nowrap; }
+.cat-matrix .pill { min-width: 22px; justify-content: center; }
+.cat-quote { font-size: 13px; line-height: 1.45; }
+.cat-stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--neutral-soft); margin: 14px 0 8px; gap: 2px; }
+.cat-stack__p { min-width: 3px; }
+.cat-stack__p--paid { background: var(--good); }
+.cat-stack__p--due { background: var(--accent); }
+.cat-stack__p--planned, .legend i.cat-hatch { background: repeating-linear-gradient(135deg, var(--accent-soft), var(--accent-soft) 3px, #cfd8ff 3px, #cfd8ff 6px); }
+.cat-margin__v { font-family: var(--font-display); font-size: 27px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--good); }
+.cat-margin--bad .cat-margin__v { color: var(--bad); }
+
+@media (max-width: 760px) {
+  .cat-cols .card__head { flex-wrap: wrap; row-gap: 6px; }
+  .cat-cols .card__head .seg { max-width: 100%; overflow-x: auto; }
+  .cat-goals { grid-template-columns: 1fr; }
+  .cat-figs--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cat-price { grid-template-columns: 1fr; }
+  .cat-fig__v, .cat-price__v { font-size: 18px; }
+  .cat-modules li { flex-wrap: wrap; }
+  .cat-modules__d { margin-left: 36px; }
+}

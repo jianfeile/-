@@ -81,7 +81,7 @@
       var name = (f.firstName || '').trim() + ' ' + (f.lastName || '').trim();
       p = TR.insert('people', {
         id: TR.nextId('P-', 4), firstName: (f.firstName || '').trim(), lastName: (f.lastName || '').trim(), name: name.trim() || f.email, email: f.email || '', phone: f.phone || '',
-        city: f.city || '', country: f.siteId === 'ABJ' ? "Côte d'Ivoire" : 'France', jobTitle: f.jobTitle || '', companyId: f.companyId || null, kinds: f.kinds || ['prospect'],
+        city: f.city || '', country: f.siteId === 'ABJ' ? "Côte d’Ivoire" : 'France', jobTitle: f.jobTitle || '', companyId: f.companyId || null, kinds: f.kinds || ['prospect'],
         createdAt: D.today(), source: f.source || 'Appel entrant', siteId: f.siteId || 'PAR', m365: null, moodle: false, consent: f.consent !== false
       });
       return { person: p, created: true };
@@ -91,7 +91,7 @@
     upsert: function (name, siteId) {
       var c = TR.find('companies', function (x) { return TR.norm(x.name) === TR.norm(name); });
       if (c) return c;
-      return TR.insert('companies', { id: TR.nextId('C-', 3), name: name.trim(), sector: 'À qualifier', size: 'À qualifier', city: '', country: siteId === 'ABJ' ? "Côte d'Ivoire" : 'France', siteId: siteId || 'PAR', opco: null, frameworkAgreement: false, ownerId: null, type: 'prospect', createdAt: D.today(), employees: null, contactIds: [] });
+      return TR.insert('companies', { id: TR.nextId('C-', 3), name: name.trim(), sector: 'À qualifier', size: 'À qualifier', city: '', country: siteId === 'ABJ' ? "Côte d’Ivoire" : 'France', siteId: siteId || 'PAR', opco: null, frameworkAgreement: false, ownerId: null, type: 'prospect', createdAt: D.today(), employees: null, contactIds: [] });
     }
   };
 
@@ -110,7 +110,7 @@
       var unit = session ? session.price : cur === 'XOF' ? prog.priceXOF || F.fromEur(prog.priceEUR * 0.7, 'XOF') : prog.priceEUR;
       var opp = TR.insert('opportunities', {
         id: TR.nextId('OPP-', 4), title: prog.title + (company ? ' — ' + company.name : ''), personId: person.id, companyId: company ? company.id : null, programmeId: prog.id, sessionId: session ? session.id : null, siteId: siteId,
-        ownerId: null, stage: 'nouveau', amount: unit * seats, currency: cur, seats: seats, source: f.source || 'Site web', createdAt: D.today(), closeDate: D.add(D.today(), 30),
+        ownerId: null, stage: 'nouveau', amount: prog.family === 'Sur mesure' ? unit : unit * seats, currency: cur, seats: seats, source: f.source || 'Site web', createdAt: D.today(), closeDate: D.add(D.today(), 30),
         type: company ? 'B2B' : 'B2C', nextStep: 'Premier appel de qualification', nextStepDate: D.addWorkdays(D.today(), 2), lostReason: null, message: f.message || ''
       });
       O.log('CRM', 'Demande reçue : ' + prog.title, { personId: person.id, companyId: opp.companyId, opportunityId: opp.id }, { detail: (f.source || 'Site web') + (f.message ? ' — « ' + f.message + ' »' : '') });
@@ -357,10 +357,11 @@
     reopen: function (seanceId) { return TR.update('seances', seanceId, { closed: false }); },
     /* Déplace une séance (planning). patch : { date, slot, roomId, trainerId } */
     move: function (seanceId, patch) {
-      var sc = TR.get('seances', seanceId), before = F.date(sc.date, 'court') + ' ' + R.slots[sc.slot].label.toLowerCase() + ', ' + TR.sel.roomLabel(sc.roomId);
+      var sc = TR.get('seances', seanceId), before = F.date(sc.date, 'court') + ' ' + R.slots[sc.slot].label.toLowerCase() + ', ' + TR.sel.roomLabel(sc.roomId), tBefore = sc.trainerId;
       if (patch.slot && patch.slot !== sc.slot) { patch.start = R.slots[patch.slot].start; patch.end = R.slots[patch.slot].end; }
       TR.update('seances', seanceId, patch);
-      O.log('Scolarité', 'Séance replanifiée : ' + sc.title, { sessionId: sc.sessionId }, { detail: before + ' → ' + F.date(sc.date, 'court') + ' ' + R.slots[sc.slot].label.toLowerCase() + ', ' + TR.sel.roomLabel(sc.roomId) + ' — agendas Outlook et convocations mis à jour' });
+      var tName = function (tid) { var t = TR.get('trainers', tid); return t ? t.name : tid; };
+      O.log('Scolarité', 'Séance replanifiée : ' + sc.title, { sessionId: sc.sessionId, seanceId: sc.id, trainerId: sc.trainerId }, { detail: before + ' → ' + F.date(sc.date, 'court') + ' ' + R.slots[sc.slot].label.toLowerCase() + ', ' + TR.sel.roomLabel(sc.roomId) + (sc.trainerId !== tBefore ? ' ; intervenant : ' + tName(tBefore) + ' → ' + tName(sc.trainerId) : '') + ' — agendas Outlook et convocations mis à jour' });
       return sc;
     }
   };
@@ -388,7 +389,11 @@
       var s = TR.update('sessions', id, { status: 'annulee' });
       TR.where('enrolments', function (e) { return e.sessionId === id && e.status !== 'annule'; }).forEach(function (e) { A.quiet++; try { O.enrol.cancel(e.id, 'Session annulée'); } finally { A.quiet--; } });
       TR.where('seances', function (x) { return x.sessionId === id && x.date >= D.today(); }).forEach(function (x) { TR.remove('seances', x.id); });
-      O.log('Scolarité', 'Session annulée', { sessionId: id }, { detail: reason });
+      var inv = 0, tk = 0, enr = {};
+      TR.where('enrolments', function (e) { return e.sessionId === id; }).forEach(function (e) { enr[e.id] = 1; });
+      TR.where('invoices', function (i) { return i.sessionId === id && i.status === 'prevue'; }).forEach(function (i) { TR.remove('invoices', i.id); inv++; });
+      TR.where('tasks', function (t) { return !t.done && ((t.refType === 'sessions' && t.refId === id) || (t.refType === 'enrolments' && enr[t.refId])); }).forEach(function (t) { TR.update('tasks', t.id, { done: true }); tk++; });
+      O.log('Scolarité', 'Session annulée', { sessionId: id }, { detail: [reason, inv ? F.plural(inv, 'échéance prévue retirée', 'échéances prévues retirées') : '', tk ? F.plural(tk, 'tâche close', 'tâches closes') : ''].filter(Boolean).join(' — ') });
       return s;
     },
     /* Planifie une session : calcule les journées (jours ouvrés, hors fériés) et crée les séances. */
@@ -397,12 +402,18 @@
       if (p.durationDays <= 5 || !p.rhythm) { for (var k = 0; k < p.durationDays; k++) { days.push(d); d = R.nextOpen(D.add(d, 1)); } }
       else for (var b = 0; days.length < p.durationDays && b < 80; b++) { var bs = D.add(D.monday(D.add(start, b * p.rhythm.gap)), D.dow(start) - 1); for (var i = 0; i < p.rhythm.len && days.length < p.durationDays; i++) { var dd = D.add(bs, i); if (dd >= start && !R.isOff(dd)) days.push(dd); } }
       var yy = String(D.year(start)).slice(2), cur = site.entityId === 'CI' ? 'XOF' : 'EUR', distance = p.modality === 'À distance' || f.distance;
-      var trainers = TR.where('trainers', function (t) { return t.expertise.some(function (e) { return p.domains.indexOf(e) !== -1; }) && (distance ? t.remote : t.siteIds.indexOf(site.id) !== -1); }).slice(0, p.durationDays > 5 ? 3 : 1);
+      var trainers = f.trainerIds && f.trainerIds.length ? f.trainerIds.map(function (id) { return TR.get('trainers', id); }).filter(Boolean) : TR.where('trainers', function (t) { return t.expertise.some(function (e) { return p.domains.indexOf(e) !== -1; }) && (distance ? t.remote : t.siteIds.indexOf(site.id) !== -1); }).slice(0, p.durationDays > 5 ? 3 : 1);
+      if (f.leadTrainerId && TR.get('trainers', f.leadTrainerId)) trainers = [TR.get('trainers', f.leadTrainerId)].concat(trainers.filter(function (t) { return t.id !== f.leadTrainerId; }));
       if (!trainers.length) trainers = TR.all('trainers').slice(0, 1);
+      // Numérotation : premier numéro libre de l'année (les sessions issues de la reprise de données occupent déjà une partie de la série).
+      var pre = 'SES-' + yy + '-', top = 0;
+      TR.all('sessions').forEach(function (x) { if (x.id.indexOf(pre) === 0) top = Math.max(top, +x.id.slice(pre.length) || 0); });
+      TR.db.meta.seq[pre] = Math.max(TR.db.meta.seq[pre] || 0, top);
+      var cap = +f.capacity || 14;
       var s = TR.insert('sessions', {
-        id: TR.nextId('SES-' + yy + '-', 3), programmeId: p.id, siteId: site.id, entityId: site.entityId, currency: cur, label: f.label || 'Session ' + TR.cal.MOIS_LONG[D.toDate(start).getMonth()],
-        start: days[0], end: days[days.length - 1], capacity: +f.capacity || 14, minSize: Math.max(4, Math.round((+f.capacity || 14) * 0.4)), price: +f.price || (cur === 'XOF' ? p.priceXOF || F.fromEur(p.priceEUR * 0.7, 'XOF') : p.priceEUR),
-        modality: distance ? 'À distance' : p.modality, distance: !!distance, intraCompanyId: f.intraCompanyId || null, managerId: (TR.find('staff', function (x) { return x.role === 'Gestionnaire de formation' && x.siteId === site.id; }) || {}).id || 'S-08',
+        id: TR.nextId(pre, 3), programmeId: p.id, siteId: site.id, entityId: site.entityId, currency: cur, label: f.label || 'Session ' + TR.cal.MOIS_LONG[D.toDate(start).getMonth()],
+        start: days[0], end: days[days.length - 1], capacity: cap, minSize: +f.minSize > 0 ? Math.min(+f.minSize, cap) : Math.max(4, Math.round(cap * 0.4)), price: +f.price || (cur === 'XOF' ? p.priceXOF || F.fromEur(p.priceEUR * 0.7, 'XOF') : p.priceEUR),
+        modality: distance ? 'À distance' : p.modality, distance: !!distance, intraCompanyId: f.intraCompanyId || null, managerId: f.managerId && TR.get('staff', f.managerId) ? f.managerId : (TR.find('staff', function (x) { return x.role === 'Gestionnaire de formation' && x.siteId === site.id; }) || {}).id || 'S-08',
         trainerIds: trainers.map(function (t) { return t.id; }), leadTrainerId: trainers[0].id, status: 'planifiee', daysTotal: days.length, daysDone: 0
       });
       var rooms = TR.sortBy(TR.where('rooms', function (r) { return r.siteId === site.id && r.capacity >= s.capacity; }), function (r) { return r.capacity; }), n = 0;

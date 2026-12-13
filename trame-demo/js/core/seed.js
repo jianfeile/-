@@ -10,7 +10,7 @@
   var FN_CI_F = ['Aïcha', 'Mariam', 'Awa', 'Fatou', 'Adjoua', 'Rokia', 'Salimata', 'Aminata', 'Affoué', 'Akissi', 'Bintou', 'Christelle', 'Grâce', 'Nafissatou'];
   var FN_CI_M = ['Koffi', 'Ibrahim', 'Yao', 'Moussa', 'Kouadio', 'Seydou', 'Bakary', 'Lassina', 'Franck', 'Serge', 'Souleymane', 'Arnaud', 'Désiré', 'Mamadou'];
   var LN_FR = ['Lemoine', 'Garnier', 'Roussel', 'Marchand', 'Perrin', 'Fontaine', 'Chevalier', 'Renaud', 'Besson', 'Lacroix', 'Vasseur', 'Hamel', 'Maillard', 'Poirier', 'Barbier', 'Delmas', 'Girard', 'Leblanc', 'Morel', 'Caron', 'Brunet', 'Collin', 'Aubert', 'Rey', 'Picard', 'Gaillard', 'Benoît', 'Mallet'];
-  var LN_CI = ['Kouassi', 'Traoré', 'Koné', 'Bamba', 'Ouattara', "N'Guessan", 'Diabaté', 'Yao', 'Coulibaly', 'Touré', 'Konan', 'Soro', 'Diallo', 'Aka', 'Cissé', 'Brou', 'Fofana', 'Assi', 'Sangaré', 'Kouamé', 'Gnagne', 'Dosso'];
+  var LN_CI = ['Kouassi', 'Traoré', 'Koné', 'Bamba', 'Ouattara', "N’Guessan", 'Diabaté', 'Yao', 'Coulibaly', 'Touré', 'Konan', 'Soro', 'Diallo', 'Aka', 'Cissé', 'Brou', 'Fofana', 'Assi', 'Sangaré', 'Kouamé', 'Gnagne', 'Dosso'];
   var JOBS = [['Responsable commercial', 'Responsable commerciale'], ['Directeur marketing', 'Directrice marketing'], ['Contrôleur de gestion', 'Contrôleuse de gestion'], ['Chef de projet', 'Cheffe de projet'], ['Responsable RH', 'Responsable RH'], ['Directeur de site', 'Directrice de site'], ['Ingénieur d’affaires', 'Ingénieure d’affaires'], ['Responsable financier', 'Responsable financière'], ['Manager de proximité', 'Manager de proximité'], ['Directeur des opérations', 'Directrice des opérations'], ['Chef de produit', 'Cheffe de produit'], ['Responsable logistique', 'Responsable logistique'], ['Consultant senior', 'Consultante senior'], ['Directeur régional', 'Directrice régionale'], ['Responsable qualité', 'Responsable qualité'], ['Chef de service', 'Cheffe de service'], ['Responsable achats', 'Responsable achats'], ['Directeur d’agence', 'Directrice d’agence']];
   var HR_JOBS = [['Responsable formation', 'Responsable formation'], ['Directeur des ressources humaines', 'Directrice des ressources humaines'], ['Chargé de développement RH', 'Chargée de développement RH'], ['Responsable développement des talents', 'Responsable développement des talents'], ['DRH', 'DRH']];
   var CITIES_FR = ['Paris', 'Boulogne-Billancourt', 'Versailles', 'Lyon', 'Villeurbanne', 'Nanterre', 'Massy', 'Lille', 'Nantes', 'Grenoble', 'Saint-Étienne', 'Montreuil'];
@@ -57,12 +57,12 @@
     /* ---------- Structure : entités, sites, salles, équipe ---------- */
     db.entities = [
       { id: 'FR', name: 'Institut Démo Executive Education SAS', country: 'France', currency: 'EUR', vatRate: 0, vatNote: 'Exonération de TVA — article 261-4-4° a du CGI', invoicePrefix: 'FAC', nda: '11 75 00000 75' },
-      { id: 'CI', name: "Institut Démo Executive Education Côte d'Ivoire SARL", country: "Côte d'Ivoire", currency: 'XOF', vatRate: 0.18, vatNote: 'TVA 18 %', invoicePrefix: 'FCI', nda: 'Agrément FDFP (démo)' }
+      { id: 'CI', name: "Institut Démo Executive Education Côte d’Ivoire SARL", country: "Côte d’Ivoire", currency: 'XOF', vatRate: 0.18, vatNote: 'TVA 18 %', invoicePrefix: 'FCI', nda: 'Agrément FDFP (démo)' }
     ];
     db.sites = [
       { id: 'PAR', name: 'Paris', label: 'Paris — siège', entityId: 'FR', city: 'Paris 15e', country: 'France' },
       { id: 'LYO', name: 'Lyon', label: 'Lyon', entityId: 'FR', city: 'Lyon 3e', country: 'France' },
-      { id: 'ABJ', name: 'Abidjan', label: 'Abidjan', entityId: 'CI', city: 'Abidjan — Plateau', country: "Côte d'Ivoire" }
+      { id: 'ABJ', name: 'Abidjan', label: 'Abidjan', entityId: 'CI', city: 'Abidjan — Plateau', country: "Côte d’Ivoire" }
     ];
     db.rooms = [
       { id: 'PAR-1', siteId: 'PAR', name: 'Amphi Seine', capacity: 60, equip: ['Captation vidéo', 'Visio hybride'] },
@@ -86,7 +86,7 @@
       { id: 'S-04', name: 'Karim Hamel', role: 'Conseiller formation', title: 'Conseiller formation grands comptes', siteId: 'PAR' },
       { id: 'S-05', name: 'Élodie Vasseur', role: 'Conseiller formation', title: 'Conseillère formation', siteId: 'LYO' },
       { id: 'S-06', name: 'Awa Koné', role: 'Conseiller formation', title: 'Conseillère formation', siteId: 'ABJ' },
-      { id: 'S-07', name: "Serge N'Guessan", role: 'Conseiller formation', title: 'Responsable développement Afrique de l’Ouest', siteId: 'ABJ' },
+      { id: 'S-07', name: "Serge N’Guessan", role: 'Conseiller formation', title: 'Responsable développement Afrique de l’Ouest', siteId: 'ABJ' },
       { id: 'S-08', name: 'Nadia Delmas', role: 'Gestionnaire de formation', title: 'Gestionnaire de formation', siteId: 'PAR' },
       { id: 'S-09', name: 'Thomas Girard', role: 'Gestionnaire de formation', title: 'Gestionnaire de formation', siteId: 'PAR' },
       { id: 'S-10', name: 'Pauline Morel', role: 'Gestionnaire de formation', title: 'Gestionnaire de formation', siteId: 'LYO' },
@@ -125,7 +125,7 @@
       var p = {
         id: nid('P-', 4), firstName: nm.fn, lastName: nm.ln, name: nm.fn + ' ' + nm.ln,
         email: slug(nm.fn) + '.' + slug(nm.ln) + '@' + (comp ? slug(comp.name) : 'courriel') + '.example',
-        phone: phone(ci), city: comp ? comp.city.split(' — ')[0] : rnd.pick(ci ? CITIES_CI : CITIES_FR), country: ci ? "Côte d'Ivoire" : 'France',
+        phone: phone(ci), city: comp ? comp.city.split(' — ')[0] : rnd.pick(ci ? CITIES_CI : CITIES_FR), country: ci ? "Côte d’Ivoire" : 'France',
         jobTitle: (o.jobs ? o.jobs[o.jobIndex % o.jobs.length] : rnd.pick(JOBS))[nm.female ? 1 : 0], companyId: o.companyId || null, kinds: o.kinds || ['prospect'],
         createdAt: o.createdAt || T, source: o.source || rnd.pick(R.oppSources), siteId: o.siteId,
         m365: null, moodle: false, consent: true
@@ -156,7 +156,7 @@
       ['Ateliers Brossard', 'Bâtiment', 'PME', 'Nantes', 'PAR', 'Constructys', false],
       ['Banque du Littoral', 'Banque', 'Grande entreprise', 'Abidjan — Plateau', 'ABJ', null, true],
       ['Kaona Télécom', 'Télécommunications', 'Grande entreprise', 'Abidjan — Marcory', 'ABJ', null, false],
-      ["Cacao d'Ébrié Export", 'Agro-industrie', 'ETI', 'San-Pédro', 'ABJ', null, false],
+      ["Cacao d’Ébrié Export", 'Agro-industrie', 'ETI', 'San-Pédro', 'ABJ', null, false],
       ['Sahel Logistique', 'Transport et logistique', 'ETI', 'Abidjan — Treichville', 'ABJ', null, false],
       ['Akwaba Distribution', 'Distribution', 'ETI', 'Abidjan — Yopougon', 'ABJ', null, false],
       ['Lagune Énergie', 'Énergie', 'Grande entreprise', 'Abidjan — Plateau', 'ABJ', null, true],
@@ -167,7 +167,7 @@
     ].forEach(function (c) {
       var owners = staffOf('Conseiller formation', c[4]);
       db.companies.push({
-        id: nid('C-', 3), name: c[0], sector: c[1], size: c[2], city: c[3], country: c[4] === 'ABJ' ? "Côte d'Ivoire" : 'France',
+        id: nid('C-', 3), name: c[0], sector: c[1], size: c[2], city: c[3], country: c[4] === 'ABJ' ? "Côte d’Ivoire" : 'France',
         siteId: c[4], opco: c[5], frameworkAgreement: c[6], ownerId: rnd.pick(owners).id, type: 'prospect',
         createdAt: D.add(T, -rnd.int(200, 1400)), employees: c[2] === 'PME' ? rnd.int(60, 240) : c[2] === 'ETI' ? rnd.int(300, 3500) : rnd.int(5000, 22000)
       });

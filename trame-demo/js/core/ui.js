@@ -106,7 +106,7 @@
   /* ---------- Blocs ---------- */
   /* ui.pageHead({ eyebrow, title, sub, actions: fragment, crumbs: [[label, page, id], …] }) */
   ui.pageHead = function (o) {
-    return h`${o.crumbs ? h`<nav class="crumbs" aria-label="Fil d'Ariane">${TR.join(o.crumbs.map(function (c) { return c[1] ? ui.link(c[1], c[2], c[0]) : h`<span>${c[0]}</span>`; }), TR.raw('<span>›</span>'))}</nav>` : ''}
+    return h`${o.crumbs ? h`<nav class="crumbs" aria-label="Fil d’Ariane">${TR.join(o.crumbs.map(function (c) { return c[1] ? ui.link(c[1], c[2], c[0]) : h`<span>${c[0]}</span>`; }), TR.raw('<span>›</span>'))}</nav>` : ''}
     <header class="page-head"><div class="page-head__titles">${o.eyebrow ? h`<div class="eyebrow">${o.eyebrow}</div>` : ''}<h1>${o.title}</h1>${o.sub ? h`<p>${o.sub}</p>` : ''}</div>${o.actions ? h`<div class="page-head__actions">${o.actions}</div>` : ''}</header>`;
   };
   /* ui.card({ title, sub, actions, body, flush, foot, cls }) */

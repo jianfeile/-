@@ -50,8 +50,8 @@
     var groups = space === 'bo' ? GROUPS : [''];
     var active = cur.route.nav ? cur.page : cur.route.parent;
     return h`${brand()}
-      <div class="rail__space"><select aria-label="Changer d'espace" data-input="space">${SPACES.map(function (s) { return h`<option value="${s.id}" ${s.id === space ? TR.raw('selected') : ''}>${s.label}</option>`; })}</select></div>
-      ${groups.map(function (g) {
+      <div class="rail__space"><select aria-label="Changer d’espace" data-input="space">${SPACES.map(function (s) { return h`<option value="${s.id}" ${s.id === space ? TR.raw('selected') : ''}>${s.label}</option>`; })}</select></div>
+      <div class="rail__scroll">${groups.map(function (g) {
         var items = TR.sortBy(list.filter(function (r) { return (r.nav.group || '') === g; }), function (r) { return r.nav.order || 0; });
         if (!items.length) return '';
         return h`${g ? h`<div class="rail__group">${g}</div>` : ''}<nav class="rail__nav" aria-label="${g || 'Navigation'}">${items.map(function (r) {
@@ -59,7 +59,7 @@
           return h`<a class="nav-item${r.name === active ? ' is-active' : ''}" href="#${r.name}" ${r.name === active ? TR.raw('aria-current="page"') : ''}>${ui.icon(r.nav.icon || r.name)}<span>${r.nav.label || r.title}</span>${b ? h`<span class="nav-badge${b.warn ? ' nav-badge--warn' : ''}">${b.n != null ? b.n : b}</span>` : ''}</a>`;
         })}</nav>`;
       })}
-      ${space !== 'bo' ? h`<nav class="rail__nav" style="margin-top:10px"><button class="nav-item" type="button" data-action="space.set" data-space="bo">${ui.icon('back')}<span>Retour au back-office</span></button></nav>` : ''}
+      ${space !== 'bo' ? h`<nav class="rail__nav rail__nav--back"><button class="nav-item" type="button" data-action="space.set" data-space="bo">${ui.icon('back')}<span>Retour au back-office</span></button></nav>` : ''}</div>
       <div class="rail__foot"><div style="margin-bottom:6px">Démonstration ${TR.version} · données fictives</div><button type="button" data-action="demo.guide">Parcours de démonstration</button> · <button type="button" data-action="demo.reset">Réinitialiser</button></div>`;
   }
   function topbar() {

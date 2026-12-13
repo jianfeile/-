@@ -133,7 +133,7 @@
     rel: function (iso) {
       if (!iso) return '—';
       var n = D.diff(iso, D.today());
-      if (n === 0) return "aujourd'hui";
+      if (n === 0) return "aujourd’hui";
       if (n === 1) return 'demain';
       if (n === -1) return 'hier';
       if (n > 1 && n < 60) return 'dans ' + n + ' j';

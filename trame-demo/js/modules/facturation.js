@@ -51,7 +51,8 @@
     if (tab === 'emises') return TR.sortBy(rows, function (i) { return i.dueDate + i.id; });
     if (tab === 'retard') return TR.sortBy(rows, function (i) { return i.dueDate + i.id; });
     if (tab === 'payees') return TR.sortBy(rows, function (i) { return (lastPay(i) || i.issueDate) + i.id; }, true);
-    return TR.sortBy(rows, function (i) { return (i.status === 'prevue' ? '0' : '1') + i.issueDate + i.id; }, true).sort(function (a, b) { return (a.status === 'prevue') - (b.status === 'prevue'); });
+    var done = TR.sortBy(rows.filter(function (i) { return i.status !== 'prevue'; }), function (i) { return i.issueDate + i.id; }, true);
+    return done.concat(TR.sortBy(rows.filter(function (i) { return i.status === 'prevue'; }), function (i) { return i.issueDate + i.id; }));
   }
   function tabRows(v, base) {
     var lim = D.add(D.today(), 30), fn = TABS[v.tab] || TABS.toutes;
@@ -72,7 +73,7 @@
         actions: ui.btn('Exports', 'fa.export', null, { icon: 'download' })
       })}
       <div class="stack">
-        ${kpis(fin, all, cur)}
+        <div class="fa-kpis">${kpis(fin, all, cur)}</div>
         <div class="grid grid--2">${agingCard(cur)}${payerCard(all, cur)}</div>
         ${S.siteId() === 'all' ? entityCard(all) : ''}
         ${listCard(v, base, counts)}
@@ -88,7 +89,7 @@
       { label: 'Facturé depuis janvier', value: F.kmoney(fin.yearInvoiced, cur), sub: 'factures émises cette année' },
       { label: 'Encaissé', value: F.kmoney(fin.paid, cur), tone: 'good', sub: fin.invoiced ? F.pct(fin.paid / fin.invoiced) + ' du total facturé' : null },
       { label: 'Reste à encaisser', value: F.kmoney(fin.outstanding, cur), sub: 'créances sur factures émises' },
-      { label: 'En retard', value: F.kmoney(fin.overdue, cur), tone: fin.overdueCount ? 'bad' : 'good', sub: fin.overdueCount ? F.plural(fin.overdueCount, 'facture échue') : 'aucune facture échue' },
+      { label: 'En retard', value: F.kmoney(fin.overdue, cur), tone: fin.overdueCount ? 'bad' : 'good', sub: fin.overdueCount ? F.plural(fin.overdueCount, 'facture échue', 'factures échues') : 'aucune facture échue' },
       { label: 'À émettre sous 30 jours', value: F.kmoney(fin.plannedNext30, cur), tone: nPlan ? 'warn' : null, sub: F.plural(nPlan, 'échéance prévue', 'échéances prévues') },
       { label: 'Délai moyen de paiement', value: delay == null ? '—' : String(delay), unit: delay == null ? '' : ' jours', sub: 'de l’émission au dernier règlement' }
     ]);
@@ -107,6 +108,12 @@
           return h`<div class="fa-legend__i"><span class="fa-dot fa-seg__s--${k}"></span><div><div class="small muted">${x.label}</div><div class="strong num">${F.money(x.amount, cur)}</div><div class="small faint">${F.plural(x.n, 'facture')} · ${total ? F.pct(x.amount / total) : '0 %'}</div></div></div>`;
         })}</div></div>` : ui.empty('Aucune créance ouverte', 'Toutes les factures émises sont réglées.')
     });
+  }
+
+  function topLate(cur) {
+    var l = TR.sortBy(inScope().filter(function (i) { return stateOf(i) === 'en_retard'; }), function (i) { return S.conv(S.due(i), i.currency); }, true).slice(0, 4);
+    if (!l.length) return '';
+    return h`<div><div class="small muted" style="margin-bottom:6px">Plus gros retards</div><div class="list fa-toplate">${l.map(function (i) { return h`<a class="list__item" href="${ui.href('facture', i.id)}"><div class="list__main"><div class="list__title">${i.payerLabel}</div><div class="list__sub">${i.id} · ${lateDays(i)} jours de retard · relance n° ${i.reminders || 0}</div></div>${ui.money(S.due(i), i.currency)}</a>`; })}</div></div>`;
   }
 
   /* Par type de payeur : encours, retard et part des tiers payeurs. */
@@ -184,7 +191,7 @@
     var rows = tabRows(v, base), cur = S.cur();
     var tabs = [{ id: 'emettre', label: 'À émettre' }, { id: 'emises', label: 'Émises' }, { id: 'retard', label: 'En retard' }, { id: 'payees', label: 'Payées' }, { id: 'toutes', label: 'Toutes' }].map(function (t) { t.count = counts[t.id]; return t; });
     return ui.card({
-      title: 'Factures et échéances', flush: true,
+      title: 'Factures et échéances', flush: true, cls: 'fa-list',
       body: h`<div class="fa-listhead">${ui.tabs('facturation', 'tab', tabs, v.tab)}${filterBar(v)}</div>${tabIntro(v, rows)}${tableOf(v, rows, cur)}`
     });
   }
@@ -224,7 +231,7 @@
     var tot = sumConv(rows, function (i) { return i.total; }), paid = sumConv(rows, function (i) { return i.paid || 0; });
     var foot = rows.length ? h`<tr>${tab === 'emettre' ? h`<td></td>` : ''}<td colspan="${amountIdx - (tab === 'emettre' ? 1 : 0)}">${F.plural(rows.length, 'ligne')}${rows.length > 200 ? ' (200 affichées)' : ''}${multi || S.siteId() === 'all' ? ' · total consolidé ' + curName(cur) : ''}</td><td class="right num nowrap">${F.money(tot, cur)}</td>${tab !== 'emettre' ? h`<td class="right num nowrap">${F.money(paid, cur)}</td>` : ''}<td colspan="${cols.length - amountIdx - (tab === 'emettre' ? 1 : 2)}"></td></tr>` : '';
     var emptyText = { emettre: ['Rien à émettre dans les 30 prochains jours', 'Les prochaines échéances apparaîtront ici dès qu’elles approchent de leur date.'], emises: ['Aucune facture en attente de règlement', 'Les factures émises et non échues apparaissent ici.'], retard: ['Aucune facture en retard', 'Tous les règlements sont à jour sur ce périmètre.'], payees: ['Aucune facture payée', 'Les factures soldées apparaissent ici.'], toutes: ['Aucun résultat', 'Modifiez les filtres pour élargir la recherche.'] }[tab];
-    return ui.table({ cols: cols, rows: rows, max: 200, foot: foot, rowAction: function (i) { return { page: 'facture', id: i.id }; }, empty: ui.empty(emptyText[0], emptyText[1]) });
+    return ui.table({ cols: cols, rows: rows, max: 200, foot: foot, rowAction: function (i) { return { page: 'facture', id: i.id }; }, empty: v.q || v.payer || v.session || (v.entity && S.siteId() === 'all') ? ui.empty('Aucun résultat', 'Aucune ligne de cet onglet ne correspond aux filtres : modifiez-les ou réinitialisez-les.') : ui.empty(emptyText[0], emptyText[1]) });
   }
 
   /* ---------- Produits constatés d’avance ---------- */
@@ -340,7 +347,6 @@
     });
   }
   TR.on('fa.export', openExport);
-  TR.onInput('vs', function () { /* réservé : le filtre du mois passe par le gestionnaire ci-dessous */ });
   TR.on('fa.copy', function (d) {
     var v = view();
     if (d.kind === 'ecr') ui.copy(ecritures(TR.vs('facturation-export').month).text, 'Écritures comptables copiées');
@@ -349,8 +355,7 @@
 
   /* ---------- Fiche facture ---------- */
   function stepsOf(i) {
-    var st = stateOf(i), r = i.reminders || 0, idx = st === 'prevue' ? 0 : st === 'payee' ? 4 : st === 'en_retard' || r ? (r ? 2 : 1) : 1;
-    if (st === 'en_retard' && !r) idx = 1;
+    var st = stateOf(i), r = i.reminders || 0, idx = st === 'prevue' ? 0 : st === 'payee' ? 4 : r ? 2 : 1;
     var subs = [F.date(i.issueDate, 'court'), isIssued(i) ? 'le ' + F.date(i.issueDate, 'court') : '', r ? F.plural(r, 'relance') : '', st === 'payee' ? 'le ' + F.date(lastPay(i), 'court') : i.paid ? 'reste ' + F.money(S.due(i), i.currency) : ''];
     subs[0] = st === 'prevue' ? 'prévue le ' + F.date(i.issueDate, 'court') : '';
     return ['Prévue', 'Émise', 'Relancée', 'Payée'].map(function (l, k) { return { label: l, sub: subs[k], state: k < idx ? 'done' : k === idx ? 'current' : '' }; });
@@ -373,9 +378,9 @@
       var company = i.companyId ? TR.get('companies', i.companyId) : null, person = i.personId ? TR.get('people', i.personId) : null;
       var actions = '';
       if (planned) actions = ui.btn('Émettre la facture', 'fa.issue', { id: i.id }, { tone: 'primary', icon: 'send' });
-      else if (st !== 'annulee') actions = h`${st === 'en_retard' ? ui.btn('Relancer · n° ' + ((i.reminders || 0) + 1), 'fa.remind', { id: i.id }, { icon: 'mail' }) : ''}${due > 0 ? ui.btn('Enregistrer un règlement', 'fa.pay', { id: i.id }, { tone: 'primary', icon: 'wallet' }) : ''}${!i.paid && st !== 'payee' ? ui.btn('Annuler par avoir', 'fa.cancel', { id: i.id }, { tone: 'danger', icon: 'x' }) : ''}`;
+      else if (st !== 'annulee') actions = h`${st === 'en_retard' ? ui.btn((i.reminders || 0) >= 3 ? 'Relancer à nouveau' : 'Relancer · n° ' + ((i.reminders || 0) + 1), 'fa.remind', { id: i.id }, { icon: 'mail' }) : ''}${due > 0 ? ui.btn('Enregistrer un règlement', 'fa.pay', { id: i.id }, { tone: 'primary', icon: 'wallet' }) : ''}${!i.paid && st !== 'payee' ? ui.btn('Annuler par avoir', 'fa.cancel', { id: i.id }, { tone: 'danger', icon: 'x' }) : ''}`;
       var filDetail = i.lines.length === 1 ? { enrolmentId: i.lines[0].enrolmentId } : { sessionId: i.sessionId };
-      var hist = reminderHistory(i), nextLevel = st === 'en_retard' ? Math.min(3, Math.max(dueLevel(i), (i.reminders || 0) + (dueLevel(i) > (i.reminders || 0) ? 0 : 1))) : 0;
+      var hist = reminderHistory(i);
       var third = THIRD.indexOf(i.payerType) !== -1;
       return h`${ui.pageHead({
         crumbs: [['Facturation', 'facturation'], [i.id]], eyebrow: (i.stepLabel || 'Facture') + ' · ' + typeLabel(i.payerType), title: (planned ? 'Échéance ' : 'Facture ') + i.id,
@@ -472,7 +477,6 @@
   });
 
   /* Le filtre du mois d’export passe par l’action générique « vs » : on rouvre la fenêtre avec le nouveau mois. */
-  TR.onInput('vs-export', function () {});
   document.addEventListener('change', function (ev) {
     var el = ev.target;
     if (el && el.dataset && el.dataset.input === 'vs' && el.dataset.page === 'facturation-export') setTimeout(openExport, 0);

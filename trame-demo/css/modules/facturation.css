@@ -1,0 +1,44 @@
+/* Facturation : échéances, créances, exports, fiche facture. Classes préfixées .fa- */
+.fa-bad { color: var(--bad); }
+.fa-warn { color: var(--warn); }
+.fa-big { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+.fa-clip { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Balance âgée */
+.fa-seg { display: flex; gap: 3px; height: 26px; }
+.fa-seg__s { border-radius: 4px; min-width: 4px; }
+.fa-seg__s--0 { background: var(--info); }
+.fa-seg__s--1 { background: #e3b04b; }
+.fa-seg__s--2 { background: #d2791c; }
+.fa-seg__s--3 { background: var(--bad); }
+.fa-legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.fa-legend__i { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
+.fa-dot { width: 10px; height: 10px; border-radius: 3px; margin-top: 4px; flex: none; }
+.fa-legend .num { font-size: 13px; }
+@media (max-width: 760px) { .fa-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Par financeur */
+.fa-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--surface-2); font-size: 12.5px; color: var(--text-2); }
+.fa-note .icon { flex: none; margin-top: 2px; color: var(--info); }
+
+/* Liste */
+.fa-listhead { padding: 4px 16px 0; border-bottom: 1px solid var(--line); }
+.fa-listhead .tabs { margin-bottom: 12px; }
+.fa-listhead .filters { margin-bottom: 12px; }
+.fa-intro { padding: 14px 16px 4px; display: flex; flex-direction: column; gap: 10px; }
+.fa-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 2px 0 10px; }
+.fa-pay { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+
+/* Export */
+.fa-code { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; white-space: pre; overflow: auto; min-height: 120px; resize: vertical; }
+
+/* Fiche facture : le papier reste lisible sur petit écran */
+.fa-paper .card__body { overflow-x: auto; background: var(--surface-2); }
+.fa-paper .doc { min-width: 0; }
+@media (max-width: 760px) { .fa-paper .doc { padding: 18px 14px; } .fa-paper .doc__head, .fa-paper .doc__sign { flex-direction: column; gap: 10px; } .fa-clip { max-width: 180px; } }
+
+.fa-kpis .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1280px) { .fa-kpis .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .fa-kpis .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fa-toplate .list__item { padding-left: 0; padding-right: 0; color: inherit; text-decoration: none; }
+.fa-toplate .list__item:hover { text-decoration: none; background: var(--surface-2); }

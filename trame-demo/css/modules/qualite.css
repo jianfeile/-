@@ -125,3 +125,6 @@
   .ql-ring { width: 112px; height: 112px; }
   .ql-ring::before { width: 88px; height: 88px; }
 }
+
+.ql-card .card__head { flex-wrap: wrap; row-gap: 8px; }
+.ql-card .card__head > .row, .ql-card .card__head > .seg { max-width: 100%; }

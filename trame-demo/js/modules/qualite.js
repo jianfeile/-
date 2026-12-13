@@ -77,7 +77,7 @@
   function rankingCard(m, vs) {
     var list = ranking(m, vs.rank);
     return ui.card({
-      title: 'Classement', sub: vs.rank === 'prog' ? 'par programme' : 'par intervenant', flush: true,
+      title: 'Classement', cls: 'ql-card', sub: vs.rank === 'prog' ? 'par programme' : 'par intervenant', flush: true,
       actions: ui.seg('evaluations', 'rank', [{ id: 'prog', label: 'Programmes' }, { id: 'int', label: 'Intervenants' }], vs.rank),
       body: list.length ? h`<div class="ql-scroll">${ui.table({
         compact: true, max: 60, rows: list,
@@ -100,7 +100,7 @@
     var rows = TR.sortBy(m.sat.rows.filter(function (r) { return r.comment && (vs.cm !== 'bas' || r.avg < 3); }), function (r) { return r.at + r.id; }, true);
     var lowN = m.sat.rows.filter(function (r) { return r.comment && r.avg < 3; }).length;
     return ui.card({
-      title: 'Commentaires récents', sub: lowN ? F.plural(lowN, 'défavorable') : null, flush: true,
+      title: 'Commentaires récents', cls: 'ql-card', sub: lowN ? F.plural(lowN, 'défavorable') : null, flush: true,
       actions: ui.seg('evaluations', 'cm', [{ id: 'tous', label: 'Tous' }, { id: 'bas', label: 'Défavorables' }], vs.cm),
       body: rows.length ? h`<div class="ql-comments">${rows.slice(0, 7).map(function (r) {
         var s = sessOf(r.sessionId), p = TR.get('programmes', s.programmeId), e = TR.get('enrolments', r.enrolmentId), low = r.avg < 3;
@@ -119,7 +119,7 @@
       return !vs.q || TR.match(r.p.title + ' ' + r.s.label + ' ' + r.s.id + ' ' + r.f.title, vs.q);
     });
     return ui.card({
-      title: 'Questionnaires', sub: F.plural(rows.length, 'questionnaire') + (rows.length !== m.rows.length ? ' sur ' + m.rows.length : ''), flush: true,
+      title: 'Questionnaires', cls: 'ql-card', sub: F.plural(rows.length, 'questionnaire') + (rows.length !== m.rows.length ? ' sur ' + m.rows.length : ''), flush: true,
       body: h`<div class="filters" style="padding:12px 16px 0">${ui.search('evaluations', 'q', vs.q, 'Programme, session…')}
         ${ui.filter('evaluations', 'kind', [{ id: 'chaud', label: 'À chaud' }, { id: 'froid', label: 'À froid' }, { id: 'inter', label: 'Intermédiaire' }], vs.kind, 'Tous les types')}
         ${ui.filter('evaluations', 'status', [{ id: 'envoye', label: 'En cours' }, { id: 'clos', label: 'Clos' }, { id: 'planifie', label: 'Planifiés' }], vs.status, 'Tous les états')}</div>
@@ -342,7 +342,7 @@
       ${m.pendingReg.length || selIds.length ? ui.callout(h`<strong>Transmission des titulaires.</strong> Pour les certifications enregistrées au répertoire national, l’organisme transmet la liste des titulaires dès la délivrance. ${m.pendingReg.length ? F.plural(m.pendingReg.length, 'titulaire reste', 'titulaires restent') + ' à transmettre.' : 'Tous les titulaires ont été transmis.'}
         <div class="row row--wrap row--sm" style="margin-top:8px">${m.pendingReg.length ? ui.btn('Sélectionner les ' + m.pendingReg.length + ' à transmettre', 'ql.cert.selpend', null, { sm: true }) : ''}${selIds.length ? ui.btn('Transmettre les titulaires (' + selIds.length + ')', 'ql.cert.transmit', null, { sm: true, tone: 'primary', icon: 'send' }) : ''}${selIds.length ? ui.btn('Vider la sélection', 'ql.cert.selclear', null, { sm: true }) : ''}</div>`, 'thread', 'info') : ''}
       <div style="margin-top:12px">${ui.card({
-        title: 'Certificats délivrés', sub: F.plural(rows.length, 'document') + (rows.length !== m.certs.length ? ' sur ' + m.certs.length : ''), flush: true,
+        title: 'Certificats délivrés', cls: 'ql-card', sub: F.plural(rows.length, 'document') + (rows.length !== m.certs.length ? ' sur ' + m.certs.length : ''), flush: true,
         body: ui.table({
           rows: rows, max: vs.limit, rowAction: function (c) { return { action: 'cert.open', data: { id: c.id } }; },
           empty: ui.empty('Aucun certificat', 'Modifiez les filtres pour élargir la recherche.'),
@@ -369,7 +369,7 @@
     }
     return h`<div class="stack">
       ${ui.card({
-        title: 'Certificats à délivrer', sub: rows.length ? F.plural(rows.length, 'dossier') : null, flush: true,
+        title: 'Certificats à délivrer', cls: 'ql-card', sub: rows.length ? F.plural(rows.length, 'dossier') : null, flush: true,
         actions: rows.length > 1 ? ui.btn('Délivrer les ' + rows.length + ' documents', 'ql.cert.issueall', null, { sm: true, tone: 'primary', icon: 'check' }) : null,
         body: rows.length ? ui.table({
           rows: rows, max: 100,
@@ -494,7 +494,7 @@
           var c = TR.get('certificates', id);
           if (!c || c.registry === 'transmis') return;
           TR.update('certificates', id, { registry: 'transmis', registryAt: T });
-          O.log('Qualité', 'Titulaire transmis au répertoire national : ' + S.name('people', c.personId), { personId: c.personId, enrolmentId: c.enrolmentId, sessionId: c.sessionId }, { detail: c.title + ' · transmission des titulaires de certifications enregistrées' });
+          O.log('Scolarité', 'Titulaire transmis au répertoire national : ' + S.name('people', c.personId), { personId: c.personId, enrolmentId: c.enrolmentId, sessionId: c.sessionId }, { detail: c.title + ' · transmission des titulaires de certifications enregistrées' });
           n++;
         });
         vs.sel = {};
@@ -676,7 +676,7 @@
     rows = TR.sortBy(rows, function (c) { return c.date; }, true);
     rows = TR.sortBy(rows, function (c) { return c.status === 'close' ? 1 : 0; });
     return h`<div class="stack">${ui.card({
-      title: 'Réclamations', sub: F.plural(rows.length, 'réclamation') + ' · délai cible de traitement : 5 jours ouvrés', flush: true,
+      title: 'Réclamations', cls: 'ql-card', sub: F.plural(rows.length, 'réclamation') + ' · délai cible de traitement : 5 jours ouvrés', flush: true,
       actions: h`${indFilterChip(vs)}${ui.seg('qualite', 'rec', [{ id: 'toutes', label: 'Toutes' }, { id: 'ouvertes', label: 'Ouvertes' }, { id: 'closes', label: 'Clôturées' }], vs.rec)}${ui.btn('Nouvelle réclamation', 'ql.rec.new', null, { sm: true, tone: 'primary', icon: 'plus' })}`,
       body: ui.table({
         rows: rows, empty: ui.empty('Aucune réclamation', 'Aucune réclamation ne correspond à ce filtre.'),
@@ -740,7 +740,7 @@
     });
     rows = TR.sortBy(rows, function (a) { return (a.status === 'termine' ? '1' : '0') + a.dueDate; });
     return h`<div class="stack">${ui.card({
-      title: 'Actions d’amélioration', sub: F.plural(rows.length, 'action') + ' · issues des réclamations, des évaluations, des audits et de la veille', flush: true,
+      title: 'Actions d’amélioration', cls: 'ql-card', sub: F.plural(rows.length, 'action') + ' · issues des réclamations, des évaluations, des audits et de la veille', flush: true,
       actions: h`${indFilterChip(vs)}${ui.seg('qualite', 'act', [{ id: 'toutes', label: 'Toutes' }, { id: 'ouvertes', label: 'Ouvertes' }, { id: 'retard', label: 'En retard' }, { id: 'terminees', label: 'Terminées' }], vs.act)}${ui.btn('Nouvelle action', 'ql.act.new', null, { sm: true, tone: 'primary', icon: 'plus' })}`,
       body: ui.table({
         rows: rows, empty: ui.empty('Aucune action', 'Aucune action ne correspond à ce filtre.'),
@@ -829,7 +829,7 @@
   function bilanTab() {
     var b = bilan(), cur = S.cur();
     return h`<div class="stack">${ui.card({
-      title: 'Bilan pédagogique et financier', sub: 'du ' + F.date(b.from) + ' au ' + F.date(b.to) + ' · ' + (S.siteId() === 'all' ? 'tous les sites' : S.name('sites', S.siteId())),
+      title: 'Bilan pédagogique et financier', cls: 'ql-card', sub: 'du ' + F.date(b.from) + ' au ' + F.date(b.to) + ' · ' + (S.siteId() === 'all' ? 'tous les sites' : S.name('sites', S.siteId())),
       actions: ui.btn('Copier les chiffres', 'ql.bilan.copy', null, { sm: true, icon: 'copy' }),
       body: h`${ui.kpis([
         { label: 'Apprenants formés', value: F.num(b.learners), sub: F.plural(b.sessions, 'session suivie', 'sessions suivies') },

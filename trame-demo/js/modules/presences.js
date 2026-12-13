@@ -90,7 +90,7 @@
   function kpis(abs) {
     var st = scopedStats(), toClose = toCloseCount(), r = st.rate;
     return ui.kpis([
-      { label: 'Taux d’assiduité', value: r == null ? '—' : F.pct(r, true).replace(' %', ''), unit: r == null ? '' : '%', tone: r == null ? null : r >= 0.9 ? 'good' : r >= 0.82 ? 'warn' : 'bad', sub: F.num(st.total) + ' émargements depuis l’ouverture des sessions' },
+      { label: 'Taux d’assiduité', value: r == null ? '—' : F.dec(r * 100), unit: r == null ? '' : '%', tone: r == null ? null : r >= 0.9 ? 'good' : r >= 0.82 ? 'warn' : 'bad', sub: F.num(st.total) + ' émargements depuis l’ouverture des sessions' },
       { label: 'Absences non justifiées', value: F.num(abs.length), tone: abs.length ? 'warn' : 'good', sub: 'sur 30 jours · ' + F.num(st.absent) + ' au total' },
       { label: 'Retards', value: F.num(st.retard), sub: st.total ? F.pct(st.retard / st.total, true) + ' des émargements' : 'aucun émargement' },
       { label: 'Feuilles à clôturer', value: F.num(toClose), tone: toClose ? 'warn' : 'good', sub: toClose ? 'séances passées non scellées' : 'toutes les séances passées sont scellées' }
@@ -139,7 +139,7 @@
       return (!vs.session || r.sc.sessionId === vs.session) && (!vs.q || TR.match(S.name('people', r.e.personId) + ' ' + learnerSub(r.e), vs.q));
     });
     var sessions = TR.uniq(abs.map(function (r) { return r.sc.sessionId; })).map(function (id) { return { id: id, label: S.sessionLabel(TR.get('sessions', id)) }; });
-    return h`<div class="filters row row--wrap" style="margin-bottom:12px">${ui.search('presences', 'q', vs.q, 'Rechercher un apprenant ou une entreprise')}${ui.filter('presences', 'session', sessions, vs.session, 'Toutes les sessions')}<span class="small muted">${F.plural(rows.length, 'absence à traiter', 'absences à traiter')} sur les 30 derniers jours</span></div>
+    return h`<div class="filters row row--wrap" style="margin-bottom:12px">${ui.search('presences', 'q', vs.q, 'Rechercher un apprenant')}${ui.filter('presences', 'session', sessions, vs.session, 'Toutes les sessions')}<span class="small muted">${F.plural(rows.length, 'absence à traiter', 'absences à traiter')} sur les 30 derniers jours</span></div>
       ${ui.card({
         flush: true,
         body: ui.table({
@@ -311,7 +311,7 @@
       title: 'Apprenants attendus', sub: ros.length + ' inscrits à cette séance', flush: true,
       body: h`<div class="pr-sum">
           <div class="pr-sum__bar"><div class="small"><strong class="num">${c.signed} / ${ros.length}</strong> signatures</div>${ui.progress(c.signed, ros.length, c.signed >= ros.length && ros.length ? 'good' : 'thread')}</div>
-          <div class="pr-sum__pills">${ui.pill(c.present + ' présents', 'good')}${c.retard ? ui.pill(c.retard + ' en retard', 'warn') : ''}${c.excuse ? ui.pill(c.excuse + ' justifiés', 'info') : ''}${c.absent ? ui.pill(c.absent + ' absents', 'bad') : ''}${unmarked > 0 ? ui.pill(unmarked + ' sans état', 'neutral') : ''}${q ? ui.pill(q + ' en attente de synchronisation', 'warn') : ''}</div>
+          <div class="pr-sum__pills">${ui.pill(F.plural(c.present, 'présent'), 'good')}${c.retard ? ui.pill(c.retard + ' en retard', 'warn') : ''}${c.excuse ? ui.pill(F.plural(c.excuse, 'justifié'), 'info') : ''}${c.absent ? ui.pill(F.plural(c.absent, 'absent'), 'bad') : ''}${unmarked > 0 ? ui.pill(unmarked + ' sans état', 'neutral') : ''}${q ? ui.pill(q + ' en attente de synchronisation', 'warn') : ''}</div>
         </div>
         ${ros.length ? h`<div class="pr-roster"><div class="pr-row pr-row--head"><span>Apprenant</span><span>État de présence</span><span>Signature</span></div>${ros.map(function (e) {
           var a = att[e.id];

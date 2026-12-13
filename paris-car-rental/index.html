@@ -285,6 +285,11 @@ div.row{cursor:pointer}
         <label class="f"><span>罚单编号</span><input type="text" id="f-no" autocomplete="off"></label>
         <label class="f"><span>开具日期</span><input type="date" id="f-noticeDate"></label>
       </div>
+      <div class="two" style="grid-template-columns:1fr 1fr 1fr">
+        <label class="f"><span>扣几分</span><input type="number" id="f-points" min="0" step="1" inputmode="numeric"></label>
+        <label class="f"><span>早付金额 €</span><input type="number" id="f-reduced" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="f"><span>逾期金额 €</span><input type="number" id="f-major" min="0" step="0.01" inputmode="decimal"></label>
+      </div>
       <label class="f"><span>归到哪一单</span><select id="f-rental"></select></label>
       <label class="f"><span>备注</span><input type="text" id="f-note"></label>
     </div></details>
@@ -412,9 +417,15 @@ function fineMessage(f, r) {
   const v = vehicleById(r.vehicleId);
   return "您好 " + r.name + "，您在 " + fmtDT(r.start) + " 至 " + fmtDT(r.end) + " 租用的车辆（车牌 " + ((v && v.plate) || f.plate) + "）收到一张罚单：\n" +
     "· 违章时间：" + fmtD(f.date) + (f.time ? " " + f.time : "") + "\n" + (f.place ? "· 地点：" + f.place + "\n" : "") + (f.offence ? "· 内容：" + f.offence + "\n" : "") +
-    (f.amount ? "· 金额：" + eur(f.amount) + "\n" : "") + (f.noticeNo ? "· 罚单编号：" + f.noticeNo + "\n" : "") + "麻烦您尽快处理，谢谢！";
+    (f.amount ? "· 金额：" + eur(f.amount) + (f.amountReduced && f.noticeDate ? "（" + fmtD(plusDays(f.noticeDate, 15)) + " 前付只要 " + eur(f.amountReduced) + (f.amountMajor ? "，逾期涨到 " + eur(f.amountMajor) : "") + "）" : "") + "\n" : "") + (f.points ? "· 扣分：" + f.points + " 分\n" : "") + (f.noticeNo ? "· 罚单编号：" + f.noticeNo + "\n" : "") + "麻烦您尽快处理，谢谢！";
 }
-function deadline(f) { if (!f.noticeDate) return null; const d = new Date(f.noticeDate + "T12:00"); d.setDate(d.getDate() + 45); return ymd(d); }
+function plusDays(s, n) { const d = new Date(s + "T12:00"); d.setDate(d.getDate() + n); return ymd(d); }
+function deadline(f) { return f.noticeDate ? plusDays(f.noticeDate, 45) : null; }
+function payTerms(f) { // 法国罚单：15 天内早付减免，45 天后加罚
+  const a = []; if (f.points) a.push("扣 " + f.points + " 分");
+  if (f.noticeDate) { if (f.amountReduced) a.push(fmtD(plusDays(f.noticeDate, 15)) + " 前付只要 " + eur(f.amountReduced) + "（网上付可到 " + fmtD(plusDays(f.noticeDate, 30)) + "）"); a.push(fmtD(plusDays(f.noticeDate, 45)) + " 后不付不申诉" + (f.amountMajor ? "涨到 " + eur(f.amountMajor) : "会加罚")); }
+  return a;
+}
 
 /* ---------- 渲染 ---------- */
 function setView(v) { S.view = ["overview", "calendar", "rentals", "fines", "cars"].includes(v) ? v : "overview"; for (const a of document.querySelectorAll("#nav a")) a.classList.toggle("on", a.dataset.v === S.view); renderToolbar(); render(); }
@@ -651,7 +662,7 @@ const saveErr = e => e && e.code === "invalid_argument" ? "没有保存：你的
 
 /* ---------- 罚单弹窗 ---------- */
 let curFine = null, fineBlob = null, aiCtl = null, imgUrl = null;
-const fineForm = () => ({ plate: $("#f-plate").value.trim().toUpperCase(), date: $("#f-date").value, time: $("#f-time").value, amount: num($("#f-amount").value), offence: $("#f-offence").value.trim(), place: $("#f-place").value.trim(), noticeNo: $("#f-no").value.trim(), noticeDate: $("#f-noticeDate").value, rentalId: $("#f-rental").value, status: $("#f-status").value, note: $("#f-note").value.trim() });
+const fineForm = () => ({ plate: $("#f-plate").value.trim().toUpperCase(), date: $("#f-date").value, time: $("#f-time").value, amount: num($("#f-amount").value), offence: $("#f-offence").value.trim(), place: $("#f-place").value.trim(), noticeNo: $("#f-no").value.trim(), noticeDate: $("#f-noticeDate").value, points: num($("#f-points").value), amountReduced: num($("#f-reduced").value), amountMajor: num($("#f-major").value), rentalId: $("#f-rental").value, status: $("#f-status").value, note: $("#f-note").value.trim() });
 function drawRentalSelect(keep) {
   const f = fineForm(), fv = findVehicle(f.plate), sel = $("#f-rental"), val = keep != null ? keep : sel.value;
   const list = S.rentals.slice().sort((a, b) => (fv ? (b.vehicleId === fv.v.id) - (a.vehicleId === fv.v.id) : 0) || b.start.localeCompare(a.start));
@@ -679,7 +690,8 @@ function drawMatch() {
   else if (m.kind === "novehicle") { box.classList.add("bad"); box.append(h("h3", null, "车牌 " + f.plate + " 不在车行名单里"), h("div", null, "请对照照片检查车牌有没有识别错；如果是新车，先到“车辆”里添加。")); }
   else if (m.kind === "none") box.append(h("div", null, "已标为不属于任何租单。"));
   else box.append(h("div", null, "填好车牌和违章日期后，这里会显示当时是谁在开车。"));
-  const dl = deadline(f); if (dl) box.append(h("div", { class: "small muted", style: "margin-top:6px" }, "法国罚单一般要在开具后 45 天内付款或指认驾驶人，大约到 " + fmtD(dl) + "，以罚单上写的为准。"));
+  const pt = payTerms(f); if (pt.length) box.append(h("div", { class: "small", style: "margin-top:6px" }, pt.join("；") + "。日期按罚单开具日推算，以罚单上写的为准。"));
+  if (f.points) box.append(h("div", { class: "small muted", style: "margin-top:2px" }, "这张要扣分：直接付款等于车主认罚，分会扣在车主头上。要让客户承担，需在 antai.gouv.fr 上指认驾驶人（要他的驾照信息）。"));
 }
 async function billFine(r) {
   const f = fineForm(), legacy = r.dailyRate == null && r.items, line = { id: rid(), label: "罚单 " + fmtD(f.date) + (f.noticeNo ? " " + f.noticeNo : ""), amount: f.amount, fineId: curFine.id };
@@ -691,12 +703,13 @@ function openFine(f, blob) {
   $("#f-title").textContent = f ? "罚单 · " + (f.plate || "") : "新罚单";
   $("#f-plate").value = d.plate || ""; $("#f-date").value = d.date || ""; $("#f-time").value = d.time || ""; $("#f-amount").value = d.amount || ""; $("#f-offence").value = d.offence || ""; $("#f-place").value = d.place || "";
   $("#f-no").value = d.noticeNo || ""; $("#f-noticeDate").value = d.noticeDate || ""; $("#f-status").value = d.status || "todo"; $("#f-note").value = d.note || "";
+  $("#f-points").value = d.points || ""; $("#f-reduced").value = d.amountReduced || ""; $("#f-major").value = d.amountMajor || "";
   drawRentalSelect(d.rentalId || "");
   const img = $("#f-img"); if (imgUrl) { URL.revokeObjectURL(imgUrl); imgUrl = null; }
   if (blob) { imgUrl = URL.createObjectURL(blob); img.src = imgUrl; img.hidden = false; } else if (d.assetId) { img.src = "/_blob/" + d.assetId; img.hidden = false; img.onerror = () => img.hidden = true; } else img.hidden = true;
   $("#f-ai").hidden = true; $("#f-delete").hidden = !f; drawMatch(); $("#dlg-fine").showModal();
 }
-for (const id of ["f-plate", "f-date", "f-time", "f-amount", "f-no", "f-noticeDate", "f-offence", "f-place"]) $("#" + id).addEventListener("input", () => { if (id === "f-plate") drawRentalSelect(); drawMatch(); });
+for (const id of ["f-plate", "f-date", "f-time", "f-amount", "f-no", "f-noticeDate", "f-offence", "f-place", "f-points", "f-reduced", "f-major"]) $("#" + id).addEventListener("input", () => { if (id === "f-plate") drawRentalSelect(); drawMatch(); });
 $("#f-rental").addEventListener("change", drawMatch);
 $("#dlg-fine").addEventListener("close", () => { if (aiCtl) aiCtl.abort(); });
 
@@ -711,15 +724,23 @@ async function toJpegs(file) { // 照片压到合适大小；PDF 取前两页转
   } else { const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file)); out.push(await draw(bmp, bmp.width, bmp.height)); }
   return out;
 }
-const PROMPT = `图片是一张交通罚单或停车罚单（多数是法国的 avis de contravention、avis de paiement du forfait post-stationnement，也可能是意大利、瑞士等其他欧洲国家的）。请读出上面的信息，只回复一个 JSON 对象，不要任何其他文字：
-{"plate": 车牌号（immatriculation，例如 "AB-123-CD"）,
- "date": 违章发生的日期 "YYYY-MM-DD"（注意欧洲单据的日期写法是 日/月/年）,
+async function halves(blob) { // 上、下两半各自放大，小字更清楚
+  const bmp = await createImageBitmap(blob), out = [], hh = Math.round(bmp.height * 0.56);
+  for (const y of [0, bmp.height - hh]) { const c = document.createElement("canvas"); c.width = bmp.width; c.height = hh; c.getContext("2d").drawImage(bmp, 0, y, bmp.width, hh, 0, 0, bmp.width, hh); out.push(await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/jpeg", 0.88))); }
+  return out;
+}
+const PROMPT = `图片是同一张交通罚单的照片（如果有多张图，它们是同一张照片的全图和上半部、下半部的放大，合起来看；纸上可能有手写的字和圈，忽略它们）。它是一张交通罚单或停车罚单（多数是法国的 avis de contravention、avis de paiement du forfait post-stationnement，也可能是意大利、瑞士等其他欧洲国家的）。请读出上面的信息，只回复一个 JSON 对象，不要任何其他文字：
+{"plate": 车牌号（法国罚单在“Identification du véhicule · Immatriculation”一行，例如 "AB-123-CD"；不要和罚单编号、条形码数字混淆）,
+ "date": 违章发生的日期 "YYYY-MM-DD"（法国罚单在“Date / heure de constatation”一行；注意欧洲单据的日期写法是 日/月/年）,
  "time": 违章发生的时间 "HH:MM"（24 小时制）,
  "place": 违章地点，照抄原文,
- "offence": 用中文一句话说明违章内容（例如“超速，限速50实测62”、“违规停车”、“闯红灯”），后面括号里附原文关键词,
+ "offence": 用中文一句话说明违章内容（例如“超速，限速30实测41”、“违规停车”、“闯红灯”），后面括号里附原文关键词,
  "amount": 正常应付金额的数字，单位欧元（法国罚单取 amende forfaitaire，不取 minorée 或 majorée）,
- "noticeNo": 罚单编号（numéro de l'avis）,
- "noticeDate": 罚单开具或寄出的日期 "YYYY-MM-DD",
+ "amountReduced": 早付减免后的金额数字（minorée，例如“15 jours … ramené à”那一行），没有填 null,
+ "amountMajor": 逾期加罚后的金额数字（majorée），没有填 null,
+ "points": 扣几分的数字（retrait de N point(s)），不扣分填 0,
+ "noticeNo": 罚单编号（Numéro de l'avis de contravention，通常在左上角）,
+ "noticeDate": 罚单开具日期 "YYYY-MM-DD"（Date de l'avis de contravention，通常在右上角，不是违章日期）,
  "unclear": [看不清或拿不准的字段名]}
 看不清、或单据上没有的字段填 null，不要猜。如果图片根本不是罚单，回复 {"notFine": true}。`;
 async function fineFromFile(file) {
@@ -731,12 +752,14 @@ async function fineFromFile(file) {
   if (!sample || !canImages) { ai.textContent = "这里暂时用不了自动识别，请对照照片手动填写。车牌和日期填好后一样会自动对出是谁。"; return; }
   ai.textContent = "正在读取罚单上的车牌、时间和金额，大约需要十几秒…"; aiCtl = new AbortController();
   try {
-    const r = await sample.json(PROMPT, { images: blobs.slice(0, maxImages), signal: aiCtl.signal, cache: false });
+    let imgs = blobs;
+    if (blobs.length === 1 && maxImages >= 2) { try { const hv = await halves(blobs[0]); imgs = maxImages >= 3 ? [blobs[0], ...hv] : hv; } catch (er) { } }
+    const r = await sample.json(PROMPT, { images: imgs.slice(0, maxImages), signal: aiCtl.signal, cache: false });
     if (!r || typeof r !== "object" || r.notFine) { ai.className = "note warn"; ai.textContent = "这张图看起来不像罚单。可以关闭后换一张，或者手动填写。"; return; }
     const str = v => (typeof v === "string" || typeof v === "number") ? String(v).trim() : "";
     const set = (id, v, re) => { v = str(v); if (v && (!re || re.test(v)) && !$("#" + id).value) $("#" + id).value = v; };
     set("f-plate", str(r.plate).toUpperCase()); set("f-date", r.date, /^\d{4}-\d{2}-\d{2}$/); set("f-time", str(r.time).slice(0, 5), /^\d{2}:\d{2}$/); set("f-place", r.place); set("f-offence", r.offence);
-    if (typeof r.amount === "number" && !$("#f-amount").value) $("#f-amount").value = r.amount; set("f-no", r.noticeNo); set("f-noticeDate", r.noticeDate, /^\d{4}-\d{2}-\d{2}$/);
+    for (const [id, k] of [["f-amount", "amount"], ["f-reduced", "amountReduced"], ["f-major", "amountMajor"], ["f-points", "points"]]) if (typeof r[k] === "number" && r[k] > 0 && !$("#" + id).value) $("#" + id).value = r[k]; set("f-no", r.noticeNo); set("f-noticeDate", r.noticeDate, /^\d{4}-\d{2}-\d{2}$/);
     const names = { plate: "车牌", date: "日期", time: "时间", place: "地点", offence: "内容", amount: "金额", noticeNo: "编号", noticeDate: "开具日期" };
     const un = Array.isArray(r.unclear) ? r.unclear.map(k => names[k]).filter(Boolean) : [];
     ai.className = "note" + (un.length ? " warn" : ""); ai.textContent = un.length ? "已读出，但这几项不太确定，请对照照片核对：" + un.join("、") + "。" : "已读出罚单内容。保存前请对照照片看一眼车牌和日期。";

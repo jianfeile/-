@@ -151,7 +151,9 @@
   var user = { can: async function () { return true; } };
 
   var caps = { db: db, assets: assets, downloads: downloads, user: user };
-  if (cfg.fineReader) caps.sample = sample; // 不开自动识别（零成本模式）时，页面会提示手动填车牌和日期，照样自动对出是谁
+// 罚单识别三种模式："local"（默认，免费，在本机认字）/ "claude"（服务器函数调用 Claude，更准，按张计费）/ false（只手动填）
+  var localSample = { limits: async function () { return { images: { maxCount: 1 } }; }, json: function (prompt, opts) { return window.localFineReader.read(opts.images[0], opts.signal); } };
+  if (cfg.fineReader === "claude") caps.sample = sample; else if (cfg.fineReader !== false && window.localFineReader) caps.sample = localSample;
   window.claude = { use: function (name) { return ready.then(function () { if (!caps[name]) throw new Error("no capability: " + name); return caps[name]; }); }, assetUrl: assetUrl };
 
   /* ---------- 启动：已经登录过就直接进，否则显示登录 ---------- */

@@ -4,7 +4,9 @@
 window.APP_CONFIG = {
   supabaseUrl: "",
   supabaseKey: "",
-  // 罚单照片自动识别。false = 不花钱：上传照片后手动填车牌和日期，系统照样自动对出是谁的罚单。
-  // true = 需要先部署 read-fine 函数并配置 Claude API 密钥（按张计费，每张约几分钱）。
-  fineReader: false
+  // 罚单照片自动识别：
+  //   "local"  = 免费。在员工自己的手机上认字，照片不发给第三方。能认车牌、日期时间、金额；照片要拍正、拍清楚。
+  //   "claude" = 更准，拍歪拍糊也能认。需要部署 read-fine 函数并配置 Claude API 密钥（每张约几分钱）。
+  //   false    = 不识别，手动填车牌和日期。
+  fineReader: "local"
 };

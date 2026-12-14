@@ -377,7 +377,63 @@ async function exportEvents(since = 0) { return (await api('GET', `/api/export/e
     const [dl] = await Promise.all([rApp.page.waitForEvent('download'), rApp.page.locator('#exportq').click()]);
     const dlJson = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
     check('401 : le fichier exporté contient la signature', dlJson.events.length === 1 && dlJson.events[0].status === 'présent');
+    check('401 + file non vide : données conservées dans IndexedDB (pas d’effacement)', (await idbCounts(rApp.page)).queue === 1 && (await idbCounts(rApp.page)).meta > 0);
     await rApp.ctx.close();
+
+    console.log('\n[10b] Effacement des données de l’appareil');
+    const idbCounts = (page) => page.evaluate(() => new Promise((res, rej) => {
+      const r = indexedDB.open('trame-emargement');
+      r.onerror = () => rej(r.error);
+      r.onsuccess = () => {
+        const d = r.result; const names = [...d.objectStoreNames]; const out = {}; let left = names.length;
+        if (!left) { d.close(); res(out); return; }
+        for (const n of names) { const q = d.transaction(n).objectStore(n).count(); q.onsuccess = () => { out[n] = q.result; if (!--left) { d.close(); res(out); } }; }
+      };
+    }));
+    const W = await createSession('Session W — effacement', 'Paris', ['Wanda Un', 'Willy Deux'], fullDay);
+    const wApp = await openApp(browser, W.link, 'W');
+    await wApp.page.locator('[data-slot]').first().click();
+    await wApp.page.waitForSelector('[data-person]');
+    await wApp.ctx.setOffline(true);
+    await signPerson(wApp, W.session.learners[0].id);
+    await wApp.page.locator('button.back').click();
+    check('effacement : bouton désactivé avec signature en attente', await wApp.page.locator('#wipebtn').isDisabled() && /1 signature en attente : synchronisez d’abord/.test(await wApp.page.locator('#wipewhy').innerText()), await wApp.page.locator('#wipewhy').innerText().catch(() => '?'));
+    await wApp.ctx.setOffline(false);
+    await wApp.page.locator('#syncbtn').click();
+    await waitStatus(wApp.page, /Tout est synchronisé/);
+    await wApp.page.waitForFunction(() => !document.getElementById('wipebtn').disabled);
+    check('effacement : bouton actif après synchronisation', await wApp.page.locator('#wipebtn').isEnabled());
+    await wApp.page.locator('#wipebtn').click();
+    check('effacement : confirmation dans l’application (pas de boîte native)', /seront effacés de cet appareil/.test(await wApp.page.locator('#wipeconfirm').innerText()) && wApp.dialogs.length === 0);
+    await wApp.page.locator('#wipeno').click();
+    check('effacement : annulation conserve la liste', (await wApp.page.locator('[data-slot]').count()) === 2);
+    check('effacement : les données sont bien présentes avant', (await idbCounts(wApp.page)).meta > 0);
+    await wApp.page.locator('#wipebtn').click();
+    await wApp.page.locator('#wipeyes').click();
+    await wApp.page.waitForFunction(() => document.body.innerText.includes('Données effacées de cet appareil. Rouvrez le lien formateur pour reprendre.'));
+    const wc = await idbCounts(wApp.page);
+    check('effacement : tous les stores IndexedDB sont vides', Object.keys(wc).length === 3 && Object.values(wc).every((n) => n === 0), JSON.stringify(wc));
+    await wApp.page.reload();
+    await wApp.page.waitForSelector('#app .notice');
+    check('effacement : après rechargement, aucune liste affichée', (await wApp.page.locator('[data-person], [data-slot]').count()) === 0 && (await wApp.page.locator('h1', { hasText: 'Lien formateur requis' }).count()) === 1);
+    const wc2 = await idbCounts(wApp.page);
+    check('effacement : aucun jeton ni liste après rechargement', (wc2.meta || 0) <= 1 && !(await wApp.page.evaluate(() => JSON.stringify([localStorage, sessionStorage]) )).includes(W.token), JSON.stringify(wc2));
+    check('effacement : aucune réponse /api en cache du service worker', await wApp.page.evaluate(async () => { for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (new URL(r.url).pathname.startsWith('/api')) return false; return true; }));
+    await wApp.ctx.close();
+
+    // Lien révoqué, file vide : l’application s’efface seule
+    const V = await createSession('Session V — révocation file vide', 'Paris', ['Vera Un', 'Victor Deux'], fullDay);
+    const vApp = await openApp(browser, V.link, 'V');
+    const lkv = (await api('GET', `/api/admin/sessions/${V.session.id}/trainer-links`)).json.links[0];
+    await api('POST', `/api/admin/sessions/${V.session.id}/trainer-links/${lkv.id}/revoke`, {});
+    await vApp.page.locator('#syncbtn').click();
+    await vApp.page.waitForFunction(() => document.body.innerText.includes('Ce lien formateur est révoqué ou expiré. Les données ont été effacées de cet appareil.'), null, { timeout: 15000 });
+    const vc = await idbCounts(vApp.page);
+    check('révocation + file vide : effacement automatique de tous les stores', Object.values(vc).every((n) => n === 0), JSON.stringify(vc));
+    await vApp.page.reload();
+    await vApp.page.waitForSelector('#app .notice');
+    check('révocation + file vide : rechargement sans liste', (await vApp.page.locator('[data-person], [data-slot]').count()) === 0);
+    await vApp.ctx.close();
 
     console.log('\n[11] Changement de lien avec des signatures en attente');
     const J = await createSession('Session J — ancienne', 'Paris', ['Jeanne Un', 'Jules Deux'], fullDay);

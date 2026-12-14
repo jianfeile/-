@@ -11,8 +11,9 @@
   const S = {
     token: null, roster: null, deviceId: null, queue: [], done: {}, lastSync: null,
     view: 'slots', slotId: null, confirmAbsent: null, syncing: false, failCount: 0, failed: false,
-    netDown: false, authError: false, pendingToken: null, persistDenied: false, persistDismissed: false, notice: null, fatal: null, loadingRoster: false,
+    netDown: false, authError: false, pendingToken: null, persistDenied: false, persistDismissed: false, notice: null, fatal: null, loadingRoster: false, confirmWipe: false, wiped: null,
   };
+  const MSG_REVOKED = 'Ce lien formateur est révoqué ou expiré. Les données ont été effacées de cet appareil.';
   let db = null;
   let retryTimer = null;
 
@@ -119,6 +120,19 @@
     return true;
   }
 
+  // Effacement complet des données de l'appareil : tous les stores IndexedDB + état mémoire + jeton.
+  async function wipeDevice(message) {
+    clearTimeout(retryTimer);
+    await tx(['meta', 'queue', 'done'], 'readwrite', (t) => {
+      t.objectStore('meta').clear(); t.objectStore('queue').clear(); t.objectStore('done').clear();
+    });
+    S.token = null; S.pendingToken = null; S.roster = null; S.queue = []; S.done = {}; S.lastSync = null; S.deviceId = null;
+    S.view = 'slots'; S.slotId = null; S.confirmAbsent = null; S.confirmWipe = false;
+    S.authError = false; S.failCount = 0; S.failed = false; S.netDown = false; S.notice = null; S.fatal = null; S.loadingRoster = false;
+    S.wiped = message;
+    render();
+  }
+
   // Export local de la file (JSON) : dernier recours si le serveur refuse le lien.
   function exportQueue() {
     const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), deviceId: S.deviceId, events: S.queue.map((q) => q.event) }, null, 1)], { type: 'application/json' });
@@ -171,9 +185,9 @@
       clearTimeout(retryTimer);
     } catch (e) {
       if (e && e.status === 401) {
-        // Ne jamais masquer la file : on garde l'écran, on signale le problème et on propose l'export local.
-        if (!S.roster && !S.queue.length) S.fatal = 'Ce lien formateur est invalide, révoqué ou expiré. Demandez-en un nouveau à l’organisme.';
-        else S.authError = true;
+        // File vide : plus rien à protéger, on efface tout. Sinon on garde l'écran, on signale le problème et on propose l'export local.
+        if (!S.queue.length) { await wipeDevice(MSG_REVOKED); return; }
+        S.authError = true;
       }
       S.failCount += 1; S.failed = true; S.netDown = !(e && e.status);
       scheduleRetry();
@@ -246,6 +260,21 @@
       h('div', { class: 'content' }, h('div', { class: isErr ? 'notice err' : 'notice' }, msg))];
   }
 
+  function wipeBlock() {
+    if (S.confirmWipe) {
+      return h('div', { class: 'notice', id: 'wipeconfirm', role: 'alertdialog' },
+        h('span', {}, 'La liste des participants et l’état des présences seront effacés de cet appareil. Les signatures déjà synchronisées restent sur le serveur.'),
+        h('button', { class: 'btn sm', type: 'button', id: 'wipeyes', onclick: () => wipeDevice('Données effacées de cet appareil. Rouvrez le lien formateur pour reprendre.') }, 'Oui, effacer'),
+        h('button', { class: 'btn sm ghost', type: 'button', id: 'wipeno', onclick: () => { S.confirmWipe = false; render(); } }, 'Annuler'));
+    }
+    const n = S.queue.length;
+    const blocked = n > 0 || S.syncing;
+    const why = n > 0 ? `${plural(n, 'signature', 'signatures')} en attente : synchronisez d’abord` : S.syncing ? 'Synchronisation en cours : patientez' : null;
+    return h('div', { class: 'wipe' },
+      h('button', { class: 'btn ghost', type: 'button', id: 'wipebtn', disabled: blocked, onclick: () => { S.confirmWipe = true; render(); } }, 'Effacer les données de cet appareil'),
+      why ? h('p', { class: 'hint', id: 'wipewhy' }, why) : null);
+  }
+
   function viewSlots() {
     const r = S.roster;
     const st = stateMap();
@@ -258,7 +287,7 @@
         h('div', { class: 'main' }, h('strong', {}, `${fmtDate(slot.date)} · ${partLabel(slot.part)}`), h('span', {}, `${slot.start} – ${slot.end} (heure locale, ${r.session.site})`)),
         complete ? h('span', { class: 'chip good' }, 'Clôturée') : h('span', { class: 'chip' }, `${resolved} / ${r.learners.length}`));
     });
-    return [header(r.session.title, sub), h('div', { class: 'content' }, ...banners(), h('p', { class: 'hint' }, 'Choisissez la demi-journée à émarger.'), ...items)];
+    return [header(r.session.title, sub), h('div', { class: 'content' }, ...banners(), h('p', { class: 'hint' }, 'Choisissez la demi-journée à émarger.'), ...items, wipeBlock())];
   }
 
   function viewList() {
@@ -304,7 +333,8 @@
   function render() {
     if (document.body.classList.contains('padopen')) { renderStatus(); return; } // ne pas perturber la signature en cours
     let nodes;
-    if (S.fatal) nodes = viewMessage('Lien invalide', S.fatal, true);
+    if (S.wiped) nodes = viewMessage('Appareil effacé', S.wiped, false);
+    else if (S.fatal) nodes = viewMessage('Lien invalide', S.fatal, true);
     else if (!S.token) nodes = viewMessage('Lien formateur requis', 'Ouvrez le lien d’accès envoyé par l’organisme (il contient un jeton personnel).', false);
     else if (!S.roster) nodes = viewMessage('Première connexion', S.loadingRoster ? 'Chargement de la session…' : 'Une connexion est nécessaire lors de la première visite pour télécharger la liste des apprenants. Reconnectez-vous puis rechargez la page.', false);
     else nodes = S.view === 'list' ? viewList() : viewSlots();
@@ -516,7 +546,7 @@
     initPersist();
     if (S.token) {
       if (!S.roster && navigator.onLine) {
-        try { await refreshRoster(); } catch (e) { if (e.status === 401) S.fatal = 'Ce lien formateur est invalide ou a expiré. Demandez-en un nouveau à l’organisme.'; }
+        try { await refreshRoster(); } catch (e) { if (e.status === 401 && !S.queue.length) { await wipeDevice(MSG_REVOKED); return; } }
         S.loadingRoster = false; render();
       }
       sync();

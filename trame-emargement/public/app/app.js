@@ -1,0 +1,467 @@
+'use strict';
+// Trame · Émargement — application formateur (PWA). Aucune dépendance, aucun inline script.
+(() => {
+  const APP_VERSION = '1.0.0';
+  const BATCH = 25;
+  const $app = document.getElementById('app');
+  const $bar = document.getElementById('statusbar');
+  const $txt = document.getElementById('statustext');
+  const $btn = document.getElementById('syncbtn');
+
+  const S = {
+    token: null, roster: null, deviceId: null, queue: [], done: {}, lastSync: null,
+    view: 'slots', slotId: null, confirmAbsent: null, syncing: false, failCount: 0, failed: false,
+    netDown: false, persistDenied: false, persistDismissed: false, notice: null, fatal: null, loadingRoster: false,
+  };
+  let db = null;
+  let retryTimer = null;
+
+  // ---------- Utilitaires ----------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === false || v == null) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'disabled' || k === 'hidden') el[k] = !!v;
+      else el.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+  function uuid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+    const x = [...b].map((n) => n.toString(16).padStart(2, '0')).join('');
+    return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+  }
+  const tz = () => (S.roster && S.roster.session.timezone) || 'Europe/Paris';
+  function fmtTime(iso, zone) {
+    return new Intl.DateTimeFormat('fr-FR', { timeZone: zone || tz(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
+  }
+  function fmtDate(d) {
+    return new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(d + 'T12:00:00Z'));
+  }
+  const partLabel = (p) => (p === 'matin' ? 'Matin' : 'Après-midi');
+  const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+  const keyOf = (slotId, personId) => `${slotId}|${personId}`;
+
+  function toast(msg) {
+    const t = h('div', { class: 'toast', role: 'status' }, msg);
+    document.body.append(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+
+  // ---------- IndexedDB ----------
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const r = indexedDB.open('trame-emargement', 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        d.createObjectStore('meta', { keyPath: 'k' });
+        d.createObjectStore('queue', { keyPath: 'id' });
+        d.createObjectStore('done', { keyPath: 'key' });
+      };
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+  }
+  function tx(stores, mode, fn) {
+    return new Promise((resolve, reject) => {
+      const t = db.transaction(stores, mode);
+      const out = fn(t);
+      t.oncomplete = () => resolve(out && 'result' in out ? out.result : out);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || new Error('transaction annulée'));
+    });
+  }
+  const metaGet = async (k) => { const r = await tx('meta', 'readonly', (t) => t.objectStore('meta').get(k)); return r ? r.v : undefined; };
+  const metaSet = (k, v) => tx('meta', 'readwrite', (t) => { t.objectStore('meta').put({ k, v }); });
+  const allOf = (store) => tx(store, 'readonly', (t) => t.objectStore(store).getAll());
+
+  // ---------- Réseau ----------
+  async function api(path, body) {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(path, {
+        method: body ? 'POST' : 'GET', cache: 'no-store', signal: ctl.signal,
+        headers: { Authorization: 'Bearer ' + S.token, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      let data = null;
+      try { data = await r.json(); } catch { /* pas de JSON */ }
+      if (!r.ok) { const e = new Error((data && data.error) || 'Erreur ' + r.status); e.status = r.status; throw e; }
+      return data;
+    } finally { clearTimeout(to); }
+  }
+
+  async function refreshRoster() {
+    const data = await api('/api/session');
+    S.roster = data;
+    await metaSet('roster', data);
+  }
+
+  // ---------- Synchronisation ----------
+  const pending = () => S.queue.filter((q) => !q.rejected);
+  const rejected = () => S.queue.filter((q) => q.rejected);
+
+  function scheduleRetry() {
+    clearTimeout(retryTimer);
+    const delay = Math.min(300000, 2000 * 2 ** Math.min(S.failCount, 8)) + Math.random() * 500;
+    retryTimer = setTimeout(() => sync(), delay);
+  }
+
+  async function sync(manual) {
+    if (S.syncing || !S.token) return;
+    if (!navigator.onLine && !manual) { renderStatus(); return; }
+    S.syncing = true;
+    renderStatus();
+    try {
+      let guard = 0;
+      while (pending().length && guard++ < 200) {
+        const batch = pending().slice(0, BATCH);
+        const res = await api('/api/sync', { events: batch.map((q) => q.event) });
+        const ack = new Set([...(res.accepted || []), ...(res.known || [])]);
+        const bad = new Map((res.rejected || []).filter((x) => x.id).map((x) => [x.id, x.reason]));
+        const acked = batch.filter((q) => ack.has(q.event.id));
+        // Suppression de la file uniquement après accusé de réception du serveur.
+        await tx(['queue', 'done'], 'readwrite', (t) => {
+          for (const q of acked) {
+            t.objectStore('done').put({ key: keyOf(q.event.slotId, q.event.personId), status: q.event.status, signedAt: q.event.signedAt });
+            t.objectStore('queue').delete(q.id);
+          }
+          for (const q of batch) if (bad.has(q.event.id) && !ack.has(q.event.id)) t.objectStore('queue').put({ ...q, rejected: bad.get(q.event.id) });
+        });
+        for (const q of acked) S.done[keyOf(q.event.slotId, q.event.personId)] = { status: q.event.status, signedAt: q.event.signedAt };
+        S.queue = S.queue.filter((q) => !ack.has(q.event.id)).map((q) => (bad.has(q.event.id) ? { ...q, rejected: bad.get(q.event.id) } : q));
+        if (!acked.length) break; // rien d'accepté : inutile de boucler
+        render();
+      }
+      await refreshRoster();
+      S.lastSync = Date.now();
+      await metaSet('lastSync', S.lastSync);
+      S.failCount = 0; S.failed = false; S.netDown = false; S.notice = null;
+      clearTimeout(retryTimer);
+    } catch (e) {
+      if (e && e.status === 401) { S.fatal = 'Ce lien formateur n’est plus valide. Demandez-en un nouveau à l’organisme.'; }
+      S.failCount += 1; S.failed = true; S.netDown = !(e && e.status);
+      scheduleRetry();
+    } finally {
+      S.syncing = false;
+      render();
+    }
+  }
+
+  function renderStatus() {
+    const n = pending().length;
+    const r = rejected().length;
+    const online = navigator.onLine;
+    const extra = r ? ` · ${r} refusée(s) par le serveur` : '';
+    let cls; let text;
+    if (!online || S.netDown) { cls = 'offline'; text = `Hors connexion — ${plural(n, 'signature', 'signatures')} en attente`; }
+    else if (S.syncing) { cls = 'pending'; text = 'Synchronisation en cours…'; }
+    else if (S.failed) { cls = 'error'; text = `Serveur injoignable — ${plural(n, 'signature', 'signatures')} en attente (nouvel essai automatique)`; }
+    else if (n) { cls = 'pending'; text = `${plural(n, 'signature', 'signatures')} en attente de synchronisation`; }
+    else if (S.lastSync) { cls = 'synced'; text = `Tout est synchronisé · dernière synchro ${fmtTime(new Date(S.lastSync).toISOString())}`; }
+    else { cls = 'pending'; text = 'Connecté — première synchronisation à venir'; }
+    $bar.className = 'statusbar ' + cls;
+    $txt.textContent = text + extra;
+    $btn.disabled = S.syncing;
+  }
+
+  // ---------- États dérivés ----------
+  function stateMap() {
+    const m = {};
+    if (S.roster) for (const [k, v] of Object.entries(S.roster.states)) m[k] = { ...v, pending: false };
+    for (const [k, v] of Object.entries(S.done)) m[k] = { ...v, pending: false };
+    for (const q of S.queue) m[keyOf(q.event.slotId, q.event.personId)] = { status: q.event.status, signedAt: q.event.signedAt, pending: true };
+    return m;
+  }
+
+  // ---------- Écrans ----------
+  function header(title, sub, back) {
+    return h('header', { class: 'hdr' },
+      back ? h('button', { class: 'back', type: 'button', onclick: back }, '‹ Demi-journées') : h('div', { class: 'brand' }, 'Trame · Émargement'),
+      h('h1', {}, title), sub);
+  }
+  function progressBar(done, total) {
+    const bar = h('div', { class: 'bar' }, h('i'));
+    bar.firstChild.style.width = total ? Math.round((done / total) * 100) + '%' : '0%';
+    return bar;
+  }
+
+  function banners() {
+    const out = [];
+    if (S.persistDenied && !S.persistDismissed) {
+      out.push(h('div', { class: 'notice', role: 'alert' },
+        h('strong', {}, 'Stockage non garanti'),
+        h('span', {}, 'Conservation durable non garantie par ce navigateur : ne videz pas les données du site et synchronisez dès que possible. Sur iPhone, ajoutez l’application à l’écran d’accueil.'),
+        h('button', { class: 'btn sm', type: 'button', onclick: () => { S.persistDismissed = true; render(); } }, 'Compris')));
+    }
+    if (S.notice) out.push(h('div', { class: 'notice' }, S.notice));
+    return out;
+  }
+
+  function viewMessage(title, msg, isErr) {
+    return [h('header', { class: 'hdr' }, h('div', { class: 'brand' }, 'Trame · Émargement'), h('h1', {}, title)),
+      h('div', { class: 'content' }, h('div', { class: isErr ? 'notice err' : 'notice' }, msg))];
+  }
+
+  function viewSlots() {
+    const r = S.roster;
+    const st = stateMap();
+    const sub = h('div', { class: 'sub' }, h('span', { class: 'chip thread' }, r.session.site), h('span', {}, r.org));
+    const items = r.slots.map((slot) => {
+      const resolved = r.learners.filter((l) => st[keyOf(slot.id, l.id)]).length;
+      const trainerDone = !!st[keyOf(slot.id, r.trainer.id)];
+      const complete = resolved === r.learners.length && trainerDone;
+      return h('button', { class: 'slotbtn', type: 'button', 'data-slot': slot.id, onclick: () => { S.slotId = slot.id; S.view = 'list'; S.confirmAbsent = null; render(); window.scrollTo(0, 0); } },
+        h('div', { class: 'main' }, h('strong', {}, `${fmtDate(slot.date)} · ${partLabel(slot.part)}`), h('span', {}, `${slot.start} – ${slot.end} (heure locale, ${r.session.site})`)),
+        complete ? h('span', { class: 'chip good' }, 'Clôturée') : h('span', { class: 'chip' }, `${resolved} / ${r.learners.length}`));
+    });
+    return [header(r.session.title, sub), h('div', { class: 'content' }, ...banners(), h('p', { class: 'hint' }, 'Choisissez la demi-journée à émarger.'), ...items)];
+  }
+
+  function viewList() {
+    const r = S.roster;
+    const slot = r.slots.find((s) => s.id === S.slotId);
+    if (!slot) { S.view = 'slots'; return viewSlots(); }
+    const st = stateMap();
+    const resolved = r.learners.filter((l) => st[keyOf(slot.id, l.id)]).length;
+    const allResolved = resolved === r.learners.length;
+    const trainerState = st[keyOf(slot.id, r.trainer.id)];
+    const rows = r.learners.map((l) => {
+      const s = st[keyOf(slot.id, l.id)];
+      if (S.confirmAbsent === l.id && !s) {
+        return h('div', { class: 'lrow' }, h('div', { class: 'confirm' }, h('span', {}, `Marquer « ${l.name} » absent·e ?`),
+          h('button', { class: 'btn sm', type: 'button', 'data-act': 'absent-yes', onclick: () => addEvent(slot, l, 'apprenant', 'absent', null) }, 'Oui, absent·e'),
+          h('button', { class: 'btn sm ghost', type: 'button', onclick: () => { S.confirmAbsent = null; render(); } }, 'Annuler')));
+      }
+      const cls = 'lbtn' + (s ? (s.status === 'absent' ? ' absent' : ' signed') : '');
+      const label = !s ? 'À signer' : s.status === 'absent' ? 'Absent·e' : `Signé à ${fmtTime(s.signedAt)}`;
+      return h('div', { class: 'lrow' },
+        h('button', { class: cls, type: 'button', 'data-person': l.id, onclick: () => { if (s) toast('Déjà traité pour cette demi-journée.'); else openPad(slot, l, 'apprenant'); } },
+          h('div', { class: 'nm' }, h('strong', {}, l.name), h('span', {}, label + (s && s.pending ? ' · en attente d’envoi' : ''))),
+          !s ? h('span', { class: 'chip info' }, 'Signer') : h('span', { class: 'chip ' + (s.status === 'absent' ? 'bad' : 'good') }, s.status === 'absent' ? 'Absent·e' : 'Signé')),
+        !s ? h('button', { class: 'absbtn', type: 'button', 'data-act': 'absent', 'aria-label': `Marquer ${l.name} absent·e`, onclick: () => { S.confirmAbsent = l.id; render(); } }, 'Absent·e') : null);
+    });
+    const locked = !allResolved && !trainerState;
+    const trow = h('div', { class: 'lrow' },
+      h('button', { class: 'lbtn trainer' + (trainerState ? ' signed' : '') + (locked ? ' locked' : ''), type: 'button', 'data-person': r.trainer.id, 'aria-disabled': locked ? 'true' : null,
+        onclick: () => { if (trainerState) toast('Déjà signé.'); else if (locked) toast('Faites d’abord signer ou marquer absents tous les apprenants.'); else openPad(slot, r.trainer, 'formateur'); } },
+        h('div', { class: 'nm' }, h('strong', {}, `${r.trainer.name} · formateur·rice`),
+          h('span', {}, trainerState ? `Signé à ${fmtTime(trainerState.signedAt)}${trainerState.pending ? ' · en attente d’envoi' : ''}` : locked ? 'Signe en dernier, pour clôturer' : 'À signer pour clôturer la demi-journée')),
+        trainerState ? h('span', { class: 'chip good' }, 'Signé') : h('span', { class: 'chip thread' }, 'Clôture')));
+    const sub = h('div', { class: 'sub' }, h('span', {}, `${fmtDate(slot.date)} · ${partLabel(slot.part)} · ${slot.start} – ${slot.end}`));
+    const closed = allResolved && trainerState;
+    return [header(r.session.title, sub, () => { S.view = 'slots'; S.confirmAbsent = null; render(); }),
+      h('div', { class: 'content' }, ...banners(),
+        h('div', { class: 'progress' }, h('span', {}, `${resolved} / ${r.learners.length} apprenants traités`), progressBar(resolved, r.learners.length)),
+        closed ? h('div', { class: 'closed' }, 'Demi-journée clôturée. Merci !') : null,
+        h('div', { class: 'rows' }, ...rows),
+        h('div', { class: 'sep' }, 'Formateur·rice'), trow)];
+  }
+
+  function render() {
+    if (document.body.classList.contains('padopen')) { renderStatus(); return; } // ne pas perturber la signature en cours
+    let nodes;
+    if (S.fatal) nodes = viewMessage('Lien invalide', S.fatal, true);
+    else if (!S.token) nodes = viewMessage('Lien formateur requis', 'Ouvrez le lien d’accès envoyé par l’organisme (il contient un jeton personnel).', false);
+    else if (!S.roster) nodes = viewMessage('Première connexion', S.loadingRoster ? 'Chargement de la session…' : 'Une connexion est nécessaire lors de la première visite pour télécharger la liste des apprenants. Reconnectez-vous puis rechargez la page.', false);
+    else nodes = S.view === 'list' ? viewList() : viewSlots();
+    $app.replaceChildren(...nodes);
+    renderStatus();
+  }
+
+  // ---------- Événements de signature ----------
+  async function addEvent(slot, person, role, status, signature) {
+    const event = {
+      id: uuid(), sessionId: S.roster.session.id, slotId: slot.id, personId: person.id, role, status, signature,
+      signedAt: new Date().toISOString(), deviceId: S.deviceId, appVersion: APP_VERSION,
+    };
+    if (!navigator.onLine || S.netDown) event.offline = true;
+    const item = { id: event.id, event, createdAt: event.signedAt };
+    await tx('queue', 'readwrite', (t) => { t.objectStore('queue').put(item); }); // durable avant toute confirmation
+    S.queue.push(item);
+    S.confirmAbsent = null;
+    render();
+    sync();
+  }
+
+  // ---------- Pavé de signature ----------
+  const INK = '#101a33';
+  function strokeShape(ctx, pts) {
+    ctx.beginPath();
+    if (pts.length === 1) { ctx.arc(pts[0].x, pts[0].y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill(); return; }
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(pts[i].x, pts[i].y, (pts[i].x + pts[i + 1].x) / 2, (pts[i].y + pts[i + 1].y) / 2);
+    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    ctx.stroke();
+  }
+  function exportPng(strokes) {
+    const pts = strokes.flat();
+    const minx = Math.min(...pts.map((p) => p.x)); const maxx = Math.max(...pts.map((p) => p.x));
+    const miny = Math.min(...pts.map((p) => p.y)); const maxy = Math.max(...pts.map((p) => p.y));
+    const bw = Math.max(maxx - minx, 1); const bh = Math.max(maxy - miny, 1);
+    let scale = Math.min(320 / bw, 140 / bh, 1);
+    const pad = 6;
+    for (let i = 0; i < 6; i++) {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(bw * scale) + pad * 2; c.height = Math.ceil(bh * scale) + pad * 2;
+      const ctx = c.getContext('2d');
+      ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+      for (const s of strokes) strokeShape(ctx, s.map((p) => ({ x: (p.x - minx) * scale + pad, y: (p.y - miny) * scale + pad })));
+      const url = c.toDataURL('image/png');
+      if (url.length <= 28000) return url;
+      scale *= 0.7;
+    }
+    throw new Error('signature trop volumineuse');
+  }
+
+  function openPad(slot, person, role) {
+    const strokes = [];
+    let cur = null; let curId = null; let ink = 0;
+    const canvas = h('canvas', { 'aria-label': 'Zone de signature' });
+    const err = h('p', { class: 'perr', role: 'alert' });
+    const ok = h('button', { class: 'btn primary', type: 'button', id: 'padok', disabled: true }, 'Valider');
+    const clear = h('button', { class: 'btn', type: 'button', id: 'padclear' }, 'Effacer');
+    const cancel = h('button', { class: 'btn ghost', type: 'button', id: 'padcancel' }, 'Annuler');
+    const legal = role === 'formateur'
+      ? 'En signant, je clôture la demi-journée et atteste de la présence des apprenants indiqués.'
+      : `En signant, je confirme ma présence le ${fmtDate(slot.date)} (${partLabel(slot.part).toLowerCase()}).`;
+    const ov = h('div', { class: 'pad', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Signature de ' + person.name },
+      h('div', { class: 'ph' }, h('h2', {}, person.name), h('p', {}, legal)),
+      h('div', { class: 'box' }, canvas), err,
+      h('div', { class: 'pb' }, cancel, clear, ok));
+    document.body.append(ov);
+    document.body.classList.add('padopen');
+    const ctx = canvas.getContext('2d');
+
+    function setup() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth; const hh = canvas.clientHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(hh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+      for (const s of strokes) strokeShape(ctx, s);
+    }
+    setup();
+    window.addEventListener('resize', setup);
+    const pt = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function segment(pts) {
+      const n = pts.length;
+      ctx.beginPath();
+      if (n === 1) { ctx.arc(pts[0].x, pts[0].y, 1.5, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill(); return; }
+      if (n === 2) { ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); } else {
+        const a = pts[n - 3]; const b = pts[n - 2]; const c = pts[n - 1];
+        ctx.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2);
+        ctx.quadraticCurveTo(b.x, b.y, (b.x + c.x) / 2, (b.y + c.y) / 2);
+      }
+      ctx.stroke();
+    }
+    function addPoint(p) {
+      const last = cur[cur.length - 1];
+      if (last) ink += Math.hypot(p.x - last.x, p.y - last.y);
+      cur.push(p); segment(cur);
+    }
+    canvas.addEventListener('pointerdown', (e) => {
+      if (cur || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* ignoré */ }
+      curId = e.pointerId; cur = []; strokes.push(cur); addPoint(pt(e));
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!cur || e.pointerId !== curId) return;
+      e.preventDefault();
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      for (const ce of (evs.length ? evs : [e])) addPoint(pt(ce));
+    });
+    const end = (e) => {
+      if (!cur || e.pointerId !== curId) return;
+      cur = null; curId = null;
+      ok.disabled = ink < 25;
+    };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    function close() {
+      window.removeEventListener('resize', setup);
+      ov.remove();
+      document.body.classList.remove('padopen');
+      render();
+    }
+    clear.addEventListener('click', () => { strokes.length = 0; cur = null; ink = 0; ok.disabled = true; err.textContent = ''; setup(); });
+    cancel.addEventListener('click', close);
+    ok.addEventListener('click', async () => {
+      if (ink < 25) return;
+      ok.disabled = true;
+      try {
+        const png = exportPng(strokes);
+        document.body.classList.remove('padopen');
+        await addEvent(slot, person, role, 'présent', png);
+        ov.remove();
+        window.removeEventListener('resize', setup);
+        toast('Signature enregistrée.');
+      } catch (e) {
+        document.body.classList.add('padopen');
+        err.textContent = 'Enregistrement impossible sur cet appareil : ' + (e && e.message ? e.message : 'erreur inconnue') + '. Réessayez.';
+        ok.disabled = false;
+      }
+    });
+  }
+
+  // ---------- Démarrage ----------
+  async function initPersist() {
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        const ok = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+        S.persistDenied = !ok;
+      } else S.persistDenied = true;
+    } catch { S.persistDenied = true; }
+    render();
+  }
+
+  async function init() {
+    $btn.addEventListener('click', () => { S.failCount = 0; sync(true); });
+    window.addEventListener('online', () => { S.failCount = 0; sync(); renderStatus(); });
+    window.addEventListener('offline', renderStatus);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+    setInterval(() => { if (navigator.onLine) sync(); }, 30000);
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
+
+    try { db = await openDb(); } catch {
+      S.fatal = 'Le stockage local (IndexedDB) est indisponible dans ce navigateur : l’application ne peut pas fonctionner hors connexion.';
+      render(); return;
+    }
+    S.token = (await metaGet('token')) || null;
+    S.roster = (await metaGet('roster')) || null;
+    S.lastSync = (await metaGet('lastSync')) || null;
+    S.queue = (await allOf('queue')).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    S.done = Object.fromEntries((await allOf('done')).map((d) => [d.key, { status: d.status, signedAt: d.signedAt }]));
+    S.deviceId = await metaGet('deviceId');
+    if (!S.deviceId) { S.deviceId = uuid(); await metaSet('deviceId', S.deviceId); }
+
+    const m = location.hash.match(/^#([0-9a-f]{32})$/);
+    if (m) {
+      if (S.token && S.token !== m[1] && S.queue.length) S.notice = 'Des signatures de la session précédente sont encore en attente : elles sont envoyées d’abord. Ouvrez à nouveau le nouveau lien ensuite.';
+      else if (S.token !== m[1]) { S.token = m[1]; S.roster = null; S.done = {}; S.lastSync = null; await metaSet('token', S.token); await metaSet('roster', null); await metaSet('lastSync', null); await tx('done', 'readwrite', (t) => { t.objectStore('done').clear(); }); }
+      history.replaceState(null, '', location.pathname);
+    }
+    S.loadingRoster = !S.roster && !!S.token && navigator.onLine;
+    render();
+    initPersist();
+    if (S.token) {
+      if (!S.roster && navigator.onLine) {
+        try { await refreshRoster(); } catch (e) { if (e.status === 401) S.fatal = 'Ce lien formateur est invalide ou a expiré. Demandez-en un nouveau à l’organisme.'; }
+        S.loadingRoster = false; render();
+      }
+      sync();
+    }
+  }
+
+  init();
+})();

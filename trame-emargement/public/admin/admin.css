@@ -1,0 +1,26 @@
+.top { background: var(--ink); color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.top .brand { font-size: 18px; }
+.top .brand::after { content: ''; display: inline-block; width: 22px; height: 3px; background: var(--thread); margin-left: 10px; vertical-align: middle; border-radius: 2px; }
+.top .sp { flex: 1; }
+.top .btn { background: transparent; color: #fff; border-color: var(--ink-3); min-height: 40px; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-1); padding: 18px; display: grid; gap: 14px; }
+.card.narrow { max-width: 420px; margin: 12vh auto 0; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row.between { justify-content: space-between; }
+label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+input, select, textarea { min-height: 46px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: #fff; width: 100%; }
+textarea { min-height: 120px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.hint { font-size: 13px; color: var(--text-2); font-weight: 400; }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.t th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); padding: 6px 8px; border-bottom: 1px solid var(--line-2); }
+table.t td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+progress { width: 90px; height: 8px; vertical-align: middle; accent-color: var(--accent); }
+.err { color: var(--bad); font-weight: 600; }
+.ok { color: var(--good); font-weight: 600; }
+.linkbox { display: grid; gap: 8px; background: var(--thread-soft); border: 1px solid var(--thread); border-radius: var(--radius-sm); padding: 12px; }
+.linkbox input { font-family: var(--font-mono); font-size: 13px; }
+.sessiontitle { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.btn.sm { min-height: 38px; padding: 0 12px; font-size: 14px; }
+input[type=checkbox] { width: 22px; height: 22px; min-height: 0; vertical-align: middle; accent-color: var(--accent); }

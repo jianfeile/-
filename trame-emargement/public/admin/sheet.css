@@ -1,0 +1,37 @@
+body { background: #e9ecf2; }
+.toolbar { max-width: 210mm; margin: 12px auto 0; padding: 0 8px; }
+.toolbar button { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+.page { width: 210mm; min-height: 297mm; margin: 12px auto; padding: 14mm; background: #fff; box-shadow: var(--shadow-2); font-size: 10pt; color: #000; }
+.head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin-bottom: 10px; }
+.head h1 { font-size: 18pt; }
+.head .brand { font-size: 10pt; color: var(--ink-3); order: 2; }
+.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin: 0 0 10px; }
+.meta div { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--line); }
+.meta dt { width: 28mm; flex: none; color: var(--text-2); }
+.meta dd { margin: 0; font-weight: 600; }
+.grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.grid th, .grid td { border: 1px solid #9aa3b8; padding: 3px 5px; vertical-align: middle; text-align: left; }
+.grid th { background: #eef1f7; font-size: 8.5pt; }
+.grid th:nth-child(1) { width: 14mm; } .grid th:nth-child(2) { width: 36mm; } .grid th:nth-child(3) { width: 18mm; }
+.grid th:nth-child(4) { width: 36mm; } .grid th:nth-child(5) { width: 30mm; }
+.grid td { height: 17mm; }
+.grid td.n { text-align: center; color: var(--text-2); font-size: 8.5pt; }
+.grid td.name { font-weight: 600; overflow-wrap: anywhere; }
+.grid tr.abs td { background: #fafafa; color: #444; }
+.sig { max-width: 100%; max-height: 14mm; display: block; }
+.time { font-size: 9pt; }
+.note { font-size: 7pt; color: #7a4a00; margin-top: 2px; line-height: 1.2; }
+.proof code { font-family: var(--font-mono); font-size: 5.6pt; word-break: break-all; line-height: 1.2; display: block; }
+.proof .seq { font-size: 6pt; color: var(--text-3); }
+.trainer td { border-top: 2px solid var(--ink); background: #fbfaf3; }
+.foot { margin-top: 10px; font-size: 7.5pt; color: var(--text-2); }
+.foot p + p { margin-top: 3px; }
+.foot code { font-family: var(--font-mono); font-size: 6.5pt; word-break: break-all; }
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: #fff; }
+  .noprint { display: none !important; }
+  .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 12mm 14mm; }
+  .grid tr { break-inside: avoid; }
+}
+@media screen and (max-width: 800px) { .page { width: auto; margin: 8px; padding: 10px; } .grid { font-size: 9pt; } }

@@ -1,0 +1,13 @@
+{
+  "name": "trame-emargement",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trame · Émargement — émargement numérique hors connexion (PWA + serveur Node sans dépendance)",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node tools/seed.js",
+    "test": "node tools/e2e.js"
+  }
+}

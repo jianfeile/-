@@ -1,64 +1,136 @@
 'use strict';
 // Journal append-only (JSONL) chaîné par hachage + état dérivé reconstruit au démarrage.
+// Le fichier du journal n'est JAMAIS modifié automatiquement en cas d'anomalie : le serveur démarre
+// alors en lecture seule (mode dégradé) ; une troncature n'est faite que si elle est prouvée sûre
+// (ligne finale incomplète d'un arrêt brutal, ancrage cohérent) ou demandée (RECOVER=quarantine),
+// et l'original est toujours conservé dans un fichier de quarantaine.
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { sha256, canonical } = require('./util');
 
 const GENESIS = '0'.repeat(64);
+// Drapeaux qui rendent l'heure de signature peu fiable : un enregistrement fiable passe avant.
+const UNRELIABLE = ['horloge_suspecte', 'horloge_en_avance', 'ecart_horloge', 'hors_creneau'];
 
 function hashRecord(prev, rec) {
   const { hash, ...rest } = rec; // eslint-disable-line no-unused-vars
   return sha256(prev + canonical(rest));
 }
+// Plus le score est bas, plus l'heure de signature est fiable (0 = aucun drapeau d'horloge).
+const WEIGHT = { horloge_suspecte: 4, hors_creneau: 2, horloge_en_avance: 1, ecart_horloge: 1 };
+const score = (r) => (r.flags || []).reduce((n, f) => n + (WEIGHT[f] || 0), 0);
 
 class Store {
-  constructor(dir) {
+  constructor(dir, opts = {}) {
     this.dir = dir;
     this.file = path.join(dir, 'events.jsonl');
+    this.anchorFile = path.join(dir, 'anchors.jsonl');
+    this.recover = opts.recover === 'quarantine';
     this.seq = 0;
     this.head = GENESIS;
+    this.hashes = []; // hashes[i] = empreinte du seq i+1
     this.sessions = new Map();
-    this.tokens = []; // { sessionId, hash, label, createdAt }
-    this.signatures = []; // enregistrements de type 'signature', dans l'ordre de réception
-    this.sigIds = new Map(); // id d'événement -> enregistrement
-    this.byKey = new Map(); // sessionId|slotId|personId -> [enregistrements]
+    this.tokens = []; // { sessionId, hash, label, createdAt, expiresAt, revokedAt }
+    this.signatures = [];
+    this.sigIds = new Map();
+    this.byKey = new Map();
     this.warnings = [];
+    this.readOnly = null; // chaîne de caractères = raison du mode lecture seule
+  }
+
+  static stamp() { return new Date().toISOString().replace(/[:.]/g, '-'); }
+
+  readAnchors() {
+    const out = [];
+    if (!fs.existsSync(this.anchorFile)) return null;
+    const lines = fs.readFileSync(this.anchorFile, 'utf8').split('\n').filter((l) => l.trim());
+    lines.forEach((l, i) => {
+      try { const a = JSON.parse(l); if (Number.isInteger(a.seq) && typeof a.hash === 'string') out.push(a); } catch {
+        if (i !== lines.length - 1) out.push({ bad: true });
+      }
+    });
+    return out;
   }
 
   load() {
     fs.mkdirSync(this.dir, { recursive: true });
+    let goodBytes = 0;
+    let problem = null; // { reason, torn }
     if (fs.existsSync(this.file)) {
       const raw = fs.readFileSync(this.file, 'utf8');
       const lines = raw.split('\n');
-      let good = 0;
+      const lastNonBlank = (() => { for (let i = lines.length - 1; i >= 0; i--) if (lines[i].trim()) return i; return -1; })();
+      let offset = 0;
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        if (!line.trim()) continue;
-        let rec;
-        try { rec = JSON.parse(line); } catch {
-          if (i >= lines.length - 2) { // dernière ligne tronquée (arrêt brutal pendant l'écriture)
-            this.warnings.push('Dernière ligne illisible ignorée et tronquée.');
-            fs.truncateSync(this.file, Buffer.byteLength(lines.slice(0, i).join('\n') + (i ? '\n' : '')));
-            break;
-          }
-          throw new Error('Journal corrompu à la ligne ' + (i + 1));
-        }
-        if (hashRecord(this.head, rec) !== rec.hash) this.warnings.push('Chaîne rompue à seq=' + rec.seq);
-        this.head = rec.hash;
-        this.seq = rec.seq;
+        const len = Buffer.byteLength(line) + 1;
+        if (!line.trim()) { offset += len; continue; }
+        let rec = null;
+        try { rec = JSON.parse(line); } catch { /* traité plus bas */ }
+        if (!rec || typeof rec !== 'object') { problem = { reason: `Journal : ligne ${i + 1} illisible`, torn: i === lastNonBlank }; break; }
+        if (rec.seq !== this.seq + 1) { problem = { reason: `Journal : numéro de séquence discontinu à la ligne ${i + 1}`, torn: false }; break; }
+        if (hashRecord(this.head, rec) !== rec.hash) { problem = { reason: `Journal : empreinte invalide à seq=${rec.seq}`, torn: false }; break; }
+        this.head = rec.hash; this.seq = rec.seq; this.hashes.push(rec.hash);
         this.apply(rec);
-        good++;
+        offset += len;
+        goodBytes = offset;
       }
-      this.count = good;
     }
-    this.fd = fs.openSync(this.file, 'a');
+    // Ancrages : tête de chaîne conservée à part, pour détecter une troncature ou une suppression.
+    const anchors = this.readAnchors();
+    let anchorOk = true;
+    if (anchors) {
+      for (const a of anchors) {
+        if (a.bad) { anchorOk = false; if (!problem) problem = { reason: 'Fichier d’ancrage illisible', torn: false }; break; }
+        if (a.seq > this.seq) {
+          anchorOk = false;
+          if (!problem || problem.torn) problem = { reason: `Journal tronqué ou supprimé : l’ancrage atteste ${a.seq} enregistrement(s), le journal n’en contient que ${this.seq}`, torn: false };
+          break;
+        }
+        if (a.seq > 0 && this.hashes[a.seq - 1] !== a.hash) { anchorOk = false; problem = { reason: `Journal modifié : l’empreinte de seq=${a.seq} ne correspond plus à l’ancrage`, torn: false }; break; }
+      }
+    }
+    if (problem) {
+      const safeTorn = problem.torn && anchorOk && anchors !== null;
+      if (safeTorn || this.recover) {
+        const q = `${this.file}.quarantine-${Store.stamp()}`;
+        fs.copyFileSync(this.file, q);
+        fs.truncateSync(this.file, goodBytes);
+        if (!safeTorn || !anchors || anchors.some((a) => a.bad || a.seq > this.seq)) {
+          if (fs.existsSync(this.anchorFile)) fs.copyFileSync(this.anchorFile, `${this.anchorFile}.quarantine-${Store.stamp()}`);
+          fs.writeFileSync(this.anchorFile, this.seq ? JSON.stringify({ seq: this.seq, hash: this.head, at: new Date().toISOString() }) + '\n' : '');
+        }
+        this.warnings.push(`${problem.reason}. Original conservé dans ${path.basename(q)} ; journal ramené à ${this.seq} enregistrement(s) valide(s).`);
+        problem = null;
+      } else {
+        this.readOnly = problem.reason + '. Serveur en LECTURE SEULE : aucune signature n’est acceptée tant que le journal n’est pas examiné (restaurer la sauvegarde, ou relancer avec RECOVER=quarantine pour isoler la partie invalide).';
+        this.warnings.push(this.readOnly);
+      }
+    }
+    this.count = this.seq;
+    if (!this.readOnly) {
+      this.fd = fs.openSync(this.file, 'a');
+      this.afd = fs.openSync(this.anchorFile, 'a');
+      if (!anchors && this.seq) this.writeAnchor(); // premier démarrage sur un journal existant
+    }
     return this;
+  }
+
+  writeAnchor() {
+    try {
+      fs.writeSync(this.afd, JSON.stringify({ seq: this.seq, hash: this.head, at: new Date().toISOString() }) + '\n');
+      fs.fsyncSync(this.afd);
+    } catch (e) { console.error('[avertissement] écriture de l’ancrage impossible :', e.message); }
   }
 
   apply(rec) {
     if (rec.type === 'session') this.sessions.set(rec.data.id, rec.data);
     else if (rec.type === 'trainer_token') this.tokens.push({ ...rec.data });
-    else if (rec.type === 'signature') {
+    else if (rec.type === 'trainer_token_revoked') {
+      const t = this.tokens.find((x) => x.hash === rec.data.hash);
+      if (t && !t.revokedAt) t.revokedAt = rec.receivedAt;
+    } else if (rec.type === 'signature') {
       this.signatures.push(rec);
       this.sigIds.set(rec.data.id, rec);
       const k = `${rec.data.sessionId}|${rec.data.slotId}|${rec.data.personId}`;
@@ -69,10 +141,11 @@ class Store {
 
   // items : [{ type, data, flags?, receivedAt? }] — écrit en une fois puis fsync avant d'accuser réception.
   append(items) {
+    if (this.readOnly) { const e = new Error('Serveur en lecture seule : journal à examiner'); e.status = 503; throw e; }
     const now = new Date().toISOString();
     let prev = this.head;
     let seq = this.seq;
-    let out = [];
+    const out = [];
     let lines = '';
     for (const it of items) {
       seq += 1;
@@ -87,46 +160,63 @@ class Store {
     fs.fsyncSync(this.fd);
     this.head = prev;
     this.seq = seq;
-    for (const r of out) this.apply(r);
+    for (const r of out) { this.hashes.push(r.hash); this.apply(r); }
+    this.writeAnchor();
     return out;
   }
 
   verify() {
     let prev = GENESIS;
     let n = 0;
-    let expectedSeq = 0;
-    if (!fs.existsSync(this.file)) return { ok: true, count: 0, head: GENESIS };
-    for (const line of fs.readFileSync(this.file, 'utf8').split('\n')) {
-      if (!line.trim()) continue;
-      n++;
-      expectedSeq++;
-      let rec;
-      try { rec = JSON.parse(line); } catch { return { ok: false, count: n, brokenAt: expectedSeq, reason: 'ligne illisible' }; }
-      if (rec.seq !== expectedSeq) return { ok: false, count: n, brokenAt: rec.seq, reason: 'numéro de séquence discontinu' };
-      if (hashRecord(prev, rec) !== rec.hash) return { ok: false, count: n, brokenAt: rec.seq, reason: 'empreinte invalide' };
-      prev = rec.hash;
+    const hashes = [];
+    const base = { seq: n, head: prev };
+    if (fs.existsSync(this.file)) {
+      for (const line of fs.readFileSync(this.file, 'utf8').split('\n')) {
+        if (!line.trim()) continue;
+        n++;
+        let rec;
+        try { rec = JSON.parse(line); } catch { return { ok: false, count: n, brokenAt: n, reason: 'ligne illisible' }; }
+        if (rec.seq !== n) return { ok: false, count: n, brokenAt: rec.seq, reason: 'numéro de séquence discontinu' };
+        if (hashRecord(prev, rec) !== rec.hash) return { ok: false, count: n, brokenAt: rec.seq, reason: 'empreinte invalide' };
+        prev = rec.hash; hashes.push(prev);
+      }
     }
-    return { ok: true, count: n, head: prev };
+    base.seq = n; base.head = prev;
+    const anchors = this.readAnchors() || [];
+    for (const a of anchors) {
+      if (a.bad) return { ok: false, count: n, reason: 'fichier d’ancrage illisible', ...base };
+      if (a.seq > n) return { ok: false, count: n, brokenAt: n + 1, reason: `journal tronqué : l’ancrage atteste ${a.seq} enregistrement(s)`, ...base };
+      if (a.seq > 0 && hashes[a.seq - 1] !== a.hash) return { ok: false, count: n, brokenAt: a.seq, reason: 'empreinte différente de l’ancrage', ...base };
+    }
+    if (this.readOnly) return { ok: false, count: n, reason: this.readOnly, degraded: true, ...base };
+    return { ok: true, count: n, ...base };
   }
 
-  tokenSession(token) {
-    const h = sha256(String(token));
+  tokenSession(token, nowMs = Date.now()) {
+    const h = Buffer.from(sha256(String(token)), 'hex');
     let found = null;
     for (const t of this.tokens) { // parcours complet, comparaison à temps constant
       const a = Buffer.from(t.hash, 'hex');
-      const b = Buffer.from(h, 'hex');
-      if (a.length === b.length && require('node:crypto').timingSafeEqual(a, b)) found = t;
+      if (a.length === h.length && crypto.timingSafeEqual(a, h)) found = t;
     }
-    return found ? found.sessionId : null;
+    if (!found || found.revokedAt) return null;
+    if (found.expiresAt && Date.parse(found.expiresAt) < nowMs) return null;
+    return found.sessionId;
   }
 
-  // Signature retenue = la plus ancienne (signedAt, puis seq).
+  // Enregistrement retenu : une correction explicite (la plus récente) prime ; sinon, parmi les
+  // enregistrements à horloge fiable, le plus ancien (signedAt, puis seq). Tout reste dans le journal.
   effective(sessionId, slotId, personId) {
     const recs = this.byKey.get(`${sessionId}|${slotId}|${personId}`);
     if (!recs || !recs.length) return null;
-    const sorted = [...recs].sort((a, b) => (Date.parse(a.data.signedAt) - Date.parse(b.data.signedAt)) || (a.seq - b.seq));
-    return { rec: sorted[0], count: sorted.length, all: sorted };
+    const t = (r) => Date.parse(r.data.signedAt);
+    const oldest = (a, b) => (score(a) - score(b)) || (t(a) - t(b)) || (a.seq - b.seq);
+    const newest = (a, b) => (score(a) - score(b)) || (t(b) - t(a)) || (b.seq - a.seq);
+    const corr = recs.filter((r) => r.data.correction === true).sort(newest);
+    const rest = recs.filter((r) => !corr.includes(r)).sort(oldest);
+    const all = [...corr, ...rest];
+    return { rec: all[0], count: all.length, all, corrected: corr.length > 0 };
   }
 }
 
-module.exports = { Store, GENESIS, hashRecord };
+module.exports = { Store, GENESIS, hashRecord, UNRELIABLE };

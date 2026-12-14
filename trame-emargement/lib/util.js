@@ -43,4 +43,13 @@ function validDate(s) {
 }
 const validTime = (s) => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 
-module.exports = { SITES, SITE_TZ, TIMEZONES, PARTS, sha256, canonical, safeEqual, esc, fmtTime, fmtDateTime, fmtDateLong, validDate, validTime };
+// Date et minutes locales (fuseau IANA) d'un instant ISO.
+function localParts(iso, tz) {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(iso));
+  const g = (t) => parts.find((x) => x.type === t).value;
+  return { date: `${g('year')}-${g('month')}-${g('day')}`, minutes: Number(g('hour')) * 60 + Number(g('minute')) };
+}
+const toMinutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+module.exports = { localParts, toMinutes, SITES, SITE_TZ, TIMEZONES, PARTS, sha256, canonical, safeEqual, esc, fmtTime, fmtDateTime, fmtDateLong, validDate, validTime };

@@ -11,8 +11,11 @@ Données de démonstration fictives uniquement. Aucune dépendance npm, aucune r
 - **File hors connexion** : roster et file d’événements sont dans IndexedDB ; un événement n’est retiré de la file qu’après accusé de réception du serveur. Synchronisation à l’ouverture, au retour du réseau (`online`), au retour au premier plan, toutes les 30 s en ligne, et via le bouton « Synchroniser », avec attente exponentielle en cas d’échec. Envoi par lots, idempotent par identifiant d’événement (UUID v4 généré sur l’appareil).
 - **Administration** (`/admin/`) : création d’une session (demi-journées + apprenants), lien formateur à jeton aléatoire de 128 bits limité à **une** session (seul son SHA-256 est stocké), complétude par demi-journée (signés / attendus, formateur signé ou non), **feuille d’émargement A4 imprimable** (signatures, heure locale, mention « signé hors connexion, synchronisé le … », empreinte de chaque ligne), export CSV, et `GET /api/export/events?since=seq` pour un futur connecteur vers un outil de gestion de formation.
 - **Fuseaux** : chaque session a un fuseau IANA (`Europe/Paris` ou `Africa/Abidjan`, déduit du site) ; les heures sont affichées dans ce fuseau dans l’application et dans les exports.
-- **Doublons** : si la même personne signe sur deux appareils, les deux événements sont conservés ; l’export retient le plus ancien et signale le doublon.
-- **Horloge** : un événement dont l’heure appareil est en avance de plus de 10 minutes sur la réception (ou très ancienne) est accepté mais **signalé** (`horloge_en_avance`, `horloge_suspecte`).
+- **Doublons et corrections** : si la même personne signe sur deux appareils, les deux événements sont conservés ; l’export retient le plus ancien **à horloge fiable** et signale le doublon. Une absence saisie par erreur (ou un retardataire) se corrige depuis l’application : toucher la ligne « Absent·e » ouvre le pavé ; l’événement porte `correction: true`, **prime** sur les précédents, et l’absence initiale reste au journal.
+- **Horloge et créneau** : chaque signature est contrôlée à la réception et reçoit, le cas échéant, des drapeaux : `horloge_en_avance` (> 10 min dans le futur), `horloge_suspecte` (avant 2024 ou plus de 45 jours), `ecart_horloge` (retard > 10 min alors que l’appareil se disait en ligne), `hors_creneau` (heure locale de la session en dehors de la demi-journée, tolérance 30 min), `correction`. Un enregistrement portant ces drapeaux ne supplante jamais un enregistrement fiable. La feuille et le CSV affichent la **date et l’heure** ; la mention « signé hors connexion » ne vient que du drapeau déclaré par l’appareil.
+- **Liens formateur** : jeton de 128 bits, un seul par session, **expire 7 jours après la dernière demi-journée** (réductible), **révocable** depuis l’administration (« Liens émis » → Révoquer) ; création et révocation sont des événements du journal chaîné.
+- **Intégrité du journal** : le fichier n’est jamais tronqué en silence. À chaque écriture, la tête de chaîne (seq + empreinte) est ajoutée à `data/anchors.jsonl`. Au démarrage, une ligne illisible, une rupture de chaîne ou un journal plus court que l’ancrage (troncature, suppression de la dernière ligne) place le serveur en **lecture seule** avec alerte (console, `/api/health`, bandeau d’administration) ; les clients gardent leur file. Seule exception : la ligne finale incomplète d’un arrêt brutal, quand l’ancrage prouve qu’aucun enregistrement acquitté n’est perdu, est écartée **après copie** dans `events.jsonl.quarantine-<date>`. `RECOVER=quarantine` force cette isolation de la partie invalide (original conservé). Chaque feuille imprime seq et tête de chaîne : les conserver hors du serveur (e-mail, coffre) constitue un ancrage externe.
+- **Administration protégée** : essais de connexion limités par adresse (verrouillage progressif, 429 + `Retry-After`) et globalement ; le cookie contient un identifiant de session aléatoire, jamais le mot de passe. Derrière un reverse proxy, définir `TRUST_PROXY=1` pour lire l’adresse client dans `X-Forwarded-For`.
 
 ## Lancer en local
 
@@ -24,7 +27,7 @@ ADMIN_TOKEN=mon-mot-de-passe node tools/seed.js   # crée une session à Abidjan
 
 Puis ouvrir `http://127.0.0.1:3000/admin/`, se connecter, générer un lien formateur et l’ouvrir sur le téléphone (**première visite en ligne**).
 
-Variables : `PORT` (3000), `HOST` (127.0.0.1), `DATA_DIR` (`./data`), `ADMIN_TOKEN`, `ORG_NAME`.
+Variables : `PORT` (3000), `HOST` (127.0.0.1), `DATA_DIR` (`./data`), `ADMIN_TOKEN` (≥ 16 caractères conseillés), `ORG_NAME`, `TRUST_PROXY` (0), `RECOVER` (vide ; `quarantine`).
 
 Test bout en bout (Playwright + Chromium requis) :
 
@@ -45,7 +48,7 @@ docker run -d --name emargement -p 127.0.0.1:3000:3000 \
 
 Exemple Caddy : `emargement.exemple.fr { reverse_proxy 127.0.0.1:3000 }` (certificat automatique).
 
-**Sauvegardes** : tout l’état est dans `data/events.jsonl` (un seul fichier, append-only). Sauvegarder le volume `/data` au moins quotidiennement (copie du fichier, instantané de volume) et conserver une copie hors de l’hébergeur ; `GET /api/verify` contrôle l’intégrité de la copie restaurée. Le fichier contient les signatures (données personnelles) : chiffrer le volume et les sauvegardes, limiter l’accès.
+**Sauvegardes** : tout l’état est dans `data/events.jsonl` (un seul fichier, append-only). Sauvegarder le volume `/data` (`events.jsonl` **et** `anchors.jsonl`) au moins quotidiennement (copie du fichier, instantané de volume) et conserver une copie hors de l’hébergeur ; `GET /api/verify` contrôle l’intégrité de la copie restaurée. Le fichier contient les signatures (données personnelles) : chiffrer le volume et les sauvegardes, limiter l’accès.
 
 ## Sécurité
 
@@ -57,9 +60,11 @@ CSP sans script ni style inline (`script-src 'self'`), échappement de tout text
 - **Pas de Background Sync sous iOS** : la synchronisation repose sur des déclencheurs au premier plan ; une signature faite hors connexion n’est envoyée que lorsque l’application est rouverte avec du réseau.
 - L’empreinte prouve l’intégrité du journal côté serveur, pas l’identité du signataire : c’est une signature manuscrite numérisée, pas une signature électronique qualifiée. Les signatures sont remises sur l’appareil du formateur ; il n’y a pas d’authentification propre à l’apprenant.
 - L’heure de signature est celle de l’appareil (signalée si incohérente) ; le serveur ne fait foi que pour l’heure de réception.
-- Pas de révocation de lien formateur dans l’interface, pas d’annulation d’une absence saisie par erreur (un doublon peut être créé, le plus ancien est retenu), pas de modification d’une session après création, pas de gestion multi-organismes ni de comptes administrateurs multiples.
-- Journal unique en mémoire : adapté à quelques milliers de signatures, pas à une charge importante. Un seul processus serveur (pas de réplication).
-- Le roster est conservé dans IndexedDB (et non dans le cache du service worker) ; un lien formateur reste valable jusqu’à suppression manuelle du jeton dans le journal (non prévu).
+- L’ancrage local (`anchors.jsonl`) est sur le même disque que le journal : un adversaire capable de modifier les deux fichiers n’est détecté que par un ancrage externe (seq + tête imprimés sur les feuilles, `GET /api/admin/anchor`, à conserver ailleurs). La révocation est effective à la prochaine requête du formateur ; ses signatures en file restent exportables sur l’appareil mais ne sont pas acceptées.
+- La correction ne remplace que l’état « absent » (usage prévu) ; pas d’annulation d’une signature, pas de modification d’une session après création, pas de multi-organismes ni de comptes administrateurs multiples. Les sessions d’administration sont en mémoire (reconnexion après redémarrage).
+- Si le journal est en lecture seule, aucune signature n’est acceptée : les appareils gardent leur file (aucune perte) jusqu’à rétablissement.
+- Le pavé de signature exige un pointeur (doigt, stylet, souris) ; il n’existe pas d’alternative clavier à la signature manuscrite (le focus, la navigation Tab et Échap fonctionnent). Un export JSON local de la file est proposé si le serveur refuse le lien.
+- Plusieurs pages A4 : l’en-tête (session, date, demi-journée) est répété et « Page x / y » s’imprime via les boîtes de marge CSS (Chromium récent ; d’autres navigateurs peuvent omettre la numérotation).
 - Test sur appareils réels (iOS Safari, Android Chrome) à faire avant la mission : les tests automatisés utilisent Chromium avec émulation tactile.
 
 ## Structure

@@ -1,7 +1,7 @@
 'use strict';
 // Service worker : coquille de l'application en cache (SWR). Le roster et la file de signatures
 // sont dans IndexedDB (gérés par app.js) ; l'API n'est jamais interceptée.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'trame-emargement-' + VERSION;
 const SHELL = ['/app/', '/app/app.js', '/app/app.css', '/shared.css', '/app/manifest.webmanifest', '/app/icon.svg', '/app/icon-192.png', '/app/icon-512.png'];
 

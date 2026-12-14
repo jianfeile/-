@@ -1,7 +1,5 @@
 'use strict';
-const { esc, fmtTime, fmtDateTime, fmtDateLong } = require('./util');
-
-const OFFLINE_DELAY_MS = 120 * 1000;
+const { esc, fmtDateTime, fmtDateLong } = require('./util');
 
 const PNG_RE = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
 const PATH_RE = /^[MLCQZmlcqz0-9 .,\-]{4,30000}$/; // chemin SVG compact, viewBox fixe 0 0 300 150
@@ -13,14 +11,15 @@ function sigMarkup(sig) {
   return '';
 }
 
-function wasOffline(rec) {
-  const d = rec.data;
-  return d.offline === true || (Date.parse(rec.receivedAt) - Date.parse(d.signedAt)) > OFFLINE_DELAY_MS;
-}
+// Mention « hors connexion » : uniquement d'après le drapeau déclaré par l'appareil (jamais déduite de l'horloge).
+function wasOffline(rec) { return rec.data.offline === true; }
 
 const FLAG_LABELS = {
   horloge_en_avance: 'horloge de l’appareil en avance',
   horloge_suspecte: 'horloge de l’appareil suspecte',
+  ecart_horloge: 'écart de plus de 10 min entre l’horloge de l’appareil et la réception',
+  hors_creneau: 'signature hors de la demi-journée',
+  correction: 'correction explicite du formateur',
 };
 
 function lineFor(store, session, slot, person, role) {
@@ -60,7 +59,8 @@ function renderRow(session, line, i) {
   const d = eff.rec.data;
   const notes = [];
   if (wasOffline(eff.rec)) notes.push(`signé hors connexion, synchronisé le ${esc(fmtDateTime(eff.rec.receivedAt, tz))}`);
-  if (eff.count > 1) notes.push(`doublon : ${eff.count} enregistrements pour cette personne, le plus ancien est retenu`);
+  if (eff.corrected) notes.push(`corrigé : remplace ${eff.count - 1} enregistrement(s) antérieur(s), conservé(s) au journal`);
+  else if (eff.count > 1) notes.push(`doublon : ${eff.count} enregistrements pour cette personne, le plus ancien est retenu`);
   for (const f of eff.rec.flags || []) notes.push(esc(FLAG_LABELS[f] || f));
   const status = d.status === 'présent' ? 'Présent·e' : 'Absent·e';
   return `<tr class="${d.status === 'absent' ? 'abs' : ''}">
@@ -68,7 +68,7 @@ function renderRow(session, line, i) {
 <td class="name">${esc(person.name)}</td>
 <td class="st">${status}</td>
 <td class="sigcell">${d.status === 'présent' ? sigMarkup(d.signature) : '<span class="muted">—</span>'}</td>
-<td class="time">${esc(fmtTime(d.signedAt, tz))}${notes.length ? `<div class="note">${notes.join('<br>')}</div>` : ''}</td>
+<td class="time">${esc(fmtDateTime(d.signedAt, tz))}${notes.length ? `<div class="note">${notes.join('<br>')}</div>` : ''}</td>
 <td class="proof"><code>${esc(eff.rec.hash)}</code><div class="seq">seq ${eff.rec.seq}</div></td>
 </tr>`;
 }
@@ -100,7 +100,8 @@ function renderSheet(store, session, slot) {
   <div><dt>Complétude</dt><dd>${r.present} présent·e(s), ${r.absent} absent·e(s) sur ${r.expected} · formateur ${r.trainerSigned ? 'signé' : 'non signé'}</dd></div>
 </dl>
 <table class="grid">
-<thead><tr><th>N°</th><th>Apprenant·e</th><th>Statut</th><th>Signature</th><th>Heure (locale)</th><th>Preuve (empreinte SHA-256)</th></tr></thead>
+<thead><tr class="rep"><th colspan="6">${esc(session.title)} — ${esc(session.site)} — ${esc(fmtDateLong(slot.date))}, ${esc(partLabel(slot.part))} (${esc(slot.start)} – ${esc(slot.end)})</th></tr>
+<tr><th>N°</th><th>Apprenant·e</th><th>Statut</th><th>Signature</th><th>Date et heure (locale)</th><th>Preuve (empreinte SHA-256)</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
@@ -109,7 +110,8 @@ ${renderRow(session, r.trainer, 0)}
 </tbody>
 </table>
 <footer class="foot">
-  <p>Édité le ${esc(fmtDateTime(new Date().toISOString(), tz))} (heure de ${esc(session.site)}). Chaîne d’empreintes du journal : ${chain.ok ? 'vérifiée' : '<strong>ROMPUE</strong>'} (${chain.count} enregistrement(s)), tête <code>${esc(chain.head || '')}</code>.</p>
+  <p>Édité le ${esc(fmtDateTime(new Date().toISOString(), tz))} (heure de ${esc(session.site)}). Chaîne d’empreintes du journal : ${chain.ok ? 'vérifiée' : '<strong>ROMPUE</strong>'} (${chain.count} enregistrement(s)), dernier enregistrement seq ${chain.seq ?? 0}, tête <code>${esc(chain.head || '')}</code>.</p>
+  <p class="muted">Pour un audit, conservez ce couple seq / tête hors du serveur (ancrage externe) : une troncature du journal ne pourrait alors plus passer inaperçue.</p>
   <p class="muted">Chaque empreinte = SHA-256(empreinte précédente + enregistrement canonique) ; elle permet de détecter toute modification a posteriori.</p>
 </footer>
 </main>

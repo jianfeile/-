@@ -8,6 +8,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { execFileSync } = require('node:child_process');
+const crypto = require('node:crypto');
 
 const SHOTS = process.env.SHOTS_DIR || '/tmp/claude-0/s/484556370679/scratchpad/shots/emargement';
 const ADMIN = 'e2e-admin-' + Math.random().toString(36).slice(2);
@@ -29,8 +31,9 @@ async function startServer() {
   base = `http://127.0.0.1:${port}`;
 }
 
-async function api(method, p, body, token = ADMIN, extra = {}) {
-  const r = await fetch(base + p, { method, headers: { Authorization: 'Bearer ' + token, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...extra }, body: body !== undefined ? JSON.stringify(body) : undefined });
+async function api(method, p, body, token = ADMIN, extra = {}) { return apiAt(base, method, p, body, token, extra); }
+async function apiAt(b, method, p, body, token = ADMIN, extra = {}) {
+  const r = await fetch(b + p, { method, headers: { Authorization: 'Bearer ' + token, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...extra }, body: body !== undefined ? JSON.stringify(body) : undefined });
   const text = await r.text();
   let json = null; try { json = JSON.parse(text); } catch { /* texte */ }
   return { status: r.status, json, text, headers: r.headers };
@@ -78,6 +81,18 @@ async function signPerson(app, personId, shot) {
   if (shot) await app.page.screenshot({ path: path.join(SHOTS, shot) });
   await app.page.locator('#padok').click();
   await app.page.waitForSelector('.pad', { state: 'detached' });
+}
+async function startAux(dir, env = {}) {
+  const port = await freePort();
+  const proc = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATA_DIR: dir, ADMIN_TOKEN: ADMIN, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  let out = '';
+  proc.stdout.on('data', (d) => { out += d; }); proc.stderr.on('data', (d) => { out += d; });
+  await new Promise((res, rej) => {
+    const t = setInterval(() => { if (out.includes('écoute sur')) { clearInterval(t); res(); } }, 40);
+    proc.on('exit', () => { clearInterval(t); rej(new Error('serveur auxiliaire arrêté : ' + out)); });
+    setTimeout(() => rej(new Error('démarrage auxiliaire trop long')), 10000);
+  });
+  return { base: `http://127.0.0.1:${port}`, out: () => out, stop: () => new Promise((r) => { proc.removeAllListeners('exit'); proc.once('exit', r); proc.kill('SIGTERM'); }) };
 }
 const statusText = (page) => page.locator('#statustext').innerText();
 async function waitStatus(page, re, timeout = 25000) {
@@ -226,7 +241,7 @@ async function exportEvents(since = 0) { return (await api('GET', `/api/export/e
     await appD.ctx.close();
     const shC = (await api('GET', `/api/admin/sessions/${C.session.id}/slots/${C.session.slots[0].id}/sheet`)).text;
     const shD = (await api('GET', `/api/admin/sessions/${D.session.id}/slots/${D.session.slots[0].id}/sheet`)).text;
-    check('export Abidjan : 08:30 ; export Paris : 09:30', /class="time">08:30/.test(shC) && /class="time">09:30/.test(shD));
+    check('export Abidjan : 08:30 ; export Paris : 09:30 (avec la date complète)', /class="time">03\/02\/2027 à 08:30/.test(shC) && /class="time">03\/02\/2027 à 09:30/.test(shD));
     check('export : horaires du créneau et fuseau', shC.includes('08:30 – 12:00') && shC.includes('Africa/Abidjan'));
     const csvC = (await api('GET', `/api/admin/sessions/${C.session.id}/export.csv`)).text;
     check('CSV Abidjan en heure locale', csvC.includes('03/02/2027 à 08:30'));
@@ -258,6 +273,247 @@ async function exportEvents(since = 0) { return (await api('GET', `/api/export/e
     await adm.screenshot({ path: path.join(SHOTS, 'admin.png') });
     await actx.close();
     await page2.context().close();
+
+    // =====================================================================
+    console.log('\n[8] Horloge, créneau et choix de l’enregistrement retenu');
+    const iso = (ms) => new Date(ms).toISOString();
+    const nowMs = Date.now();
+    const mkEv = (S, i, over = {}) => ({ id: crypto.randomUUID(), sessionId: S.session.id, slotId: S.session.slots[0].id, personId: i === 'T' ? S.session.trainer.id : S.session.learners[i].id, role: i === 'T' ? 'formateur' : 'apprenant', status: 'présent', signature: PNG1, signedAt: iso(Date.now()), deviceId: 'device-test-0002', appVersion: '1.0.0', ...over });
+    const fullDay = [{ date: today, part: 'matin', start: '00:00', end: '23:59' }];
+    const F = await createSession('Session F — horloge', 'Abidjan', ['Fanta Un', 'Fanta Deux', 'Fanta Trois'], fullDay);
+    const lag = await api('POST', '/api/sync', { events: [mkEv(F, 0, { signedAt: iso(nowMs - 3 * 3600e3) })] }, F.token);
+    const evLag = (await exportEvents()).events.find((e) => e.event.id === lag.json.accepted[0]);
+    check('retard d’horloge de 3 h (non signalé hors ligne) : drapeau ecart_horloge', evLag.flags.includes('ecart_horloge'), JSON.stringify(evLag.flags));
+    const shF = (await api('GET', `/api/admin/sessions/${F.session.id}/slots/${F.session.slots[0].id}/sheet`)).text;
+    check('feuille : pas de mention « hors connexion » déduite de l’horloge', !/signé hors connexion/.test(shF) && /écart de plus de 10 min/.test(shF));
+    const badFmt = await api('POST', '/api/sync', { events: [mkEv(F, 1, { signedAt: '1' })] }, F.token);
+    check('signedAt « 1 » refusé', badFmt.json.rejected.length === 1 && badFmt.json.accepted.length === 0, badFmt.text);
+    const old1970 = mkEv(F, 2, { signedAt: '1970-01-01T00:00:00Z' });
+    const good = mkEv(F, 2, {});
+    await api('POST', '/api/sync', { events: [old1970] }, F.token);
+    await api('POST', '/api/sync', { events: [good] }, F.token);
+    const exF = (await exportEvents()).events;
+    const hGood = exF.find((e) => e.event.id === good.id).hash; const hOld = exF.find((e) => e.event.id === old1970.id);
+    check('horloge 1970 : drapeau horloge_suspecte', hOld.flags.includes('horloge_suspecte'));
+    const shF2 = (await api('GET', `/api/admin/sessions/${F.session.id}/slots/${F.session.slots[0].id}/sheet`)).text;
+    check('une date fausse (1970) ne supplante pas la signature valide', shF2.includes(hGood) && !shF2.includes(hOld.hash));
+    const E = await createSession('Session E — créneau', 'Abidjan', ['Eli Un'], [{ date: '2027-02-03', part: 'matin', start: '08:30', end: '12:00' }]);
+    const offSlot = await api('POST', '/api/sync', { events: [mkEv(E, 0, { signedAt: iso(nowMs), offline: true })] }, E.token);
+    const inSlot = await api('POST', '/api/sync', { events: [mkEv(E, 0, { signedAt: '2027-02-03T08:40:00.000Z' })] }, E.token);
+    const exE = (await exportEvents()).events.filter((e) => e.event.sessionId === E.session.id);
+    check('signature hors de la demi-journée : drapeau hors_creneau', exE.find((e) => e.event.id === offSlot.json.accepted[0]).flags.includes('hors_creneau'));
+    check('signature dans la demi-journée : pas de hors_creneau', !exE.find((e) => e.event.id === inSlot.json.accepted[0]).flags.includes('hors_creneau'));
+    const shE = (await api('GET', `/api/admin/sessions/${E.session.id}/slots/${E.session.slots[0].id}/sheet`)).text;
+    check('feuille : retient la signature dans le créneau, date complète affichée', shE.includes(exE.find((e) => e.event.id === inSlot.json.accepted[0]).hash) && /03\/02\/2027 à 08:40/.test(shE));
+
+    console.log('\n[9] Correction d’une absence');
+    const G = await createSession('Session G — correction', 'Abidjan', ['Gaël Un', 'Gaël Deux'], fullDay);
+    const abs = mkEv(G, 0, { status: 'absent', signature: null, signedAt: iso(nowMs - 2000) });
+    const late = mkEv(G, 0, { signedAt: iso(nowMs), correction: true });
+    await api('POST', '/api/sync', { events: [abs] }, G.token);
+    const shG0 = (await api('GET', `/api/admin/sessions/${G.session.id}/slots/${G.session.slots[0].id}/sheet`)).text;
+    check('avant correction : absent·e', /Absent·e/.test(shG0));
+    await api('POST', '/api/sync', { events: [late] }, G.token);
+    const shG = (await api('GET', `/api/admin/sessions/${G.session.id}/slots/${G.session.slots[0].id}/sheet`)).text;
+    check('après correction : présent·e avec signature, mention corrigé', /Présent·e/.test(shG) && /<img class="sig"/.test(shG) && /corrigé : remplace 1 enregistrement/.test(shG), '');
+    check('correction : l’absence initiale reste au journal', (await exportEvents()).events.filter((e) => e.event.personId === G.session.learners[0].id).length === 2);
+    const ver9 = await api('GET', '/api/verify');
+    check('chaîne valide après corrections', ver9.json.ok === true);
+
+    const H = await createSession('Session H — correction UI', 'Paris', ['Hugo Un', 'Hana Deux'], fullDay);
+    const hApp = await openApp(browser, H.link, 'H');
+    await hApp.page.locator('[data-slot]').first().click();
+    await hApp.page.waitForSelector('[data-person]');
+    const HL = H.session.learners;
+    await hApp.page.locator(`.lrow:has([data-person="${HL[0].id}"]) [data-act="absent"]`).click();
+    await hApp.page.locator('[data-act="absent-yes"]').click();
+    await hApp.page.waitForSelector(`.lbtn.absent[data-person="${HL[0].id}"]`);
+    await hApp.page.locator(`button[data-person="${HL[0].id}"]`).click();
+    await hApp.page.waitForSelector('.pad canvas');
+    check('app : toucher une absence ouvre le pavé de correction', /Correction/.test(await hApp.page.locator('.pad .ph p').innerText()));
+    check('pavé : le focus entre dans le dialogue', await hApp.page.evaluate(() => !!document.activeElement.closest('.pad')));
+    await hApp.page.keyboard.press('Tab');
+    check('pavé : Tab reste piégé dans le dialogue', await hApp.page.evaluate(() => !!document.activeElement.closest('.pad')));
+    await hApp.page.keyboard.press('Escape');
+    check('pavé : Échap ferme le pavé', (await hApp.page.locator('.pad').count()) === 0);
+    check('pavé : le focus revient sur la ligne', await hApp.page.evaluate((id) => document.activeElement && document.activeElement.getAttribute('data-person') === id, HL[0].id));
+    await signPerson(hApp, HL[0].id);
+    await waitStatus(hApp.page, /Tout est synchronisé/);
+    check('app : l’apprenant corrigé apparaît signé', (await hApp.page.locator(`.lbtn.signed[data-person="${HL[0].id}"]`).count()) === 1);
+    const evH = (await exportEvents()).events.filter((e) => e.event.personId === HL[0].id);
+    check('serveur : absence + correction conservées', evH.length === 2 && evH.some((e) => e.event.correction === true && e.event.status === 'présent'));
+    await hApp.ctx.close();
+
+    console.log('\n[10] Révocation et expiration des liens formateur');
+    const R = await createSession('Session R — révocation', 'Paris', ['Rémi Un', 'Rita Deux'], fullDay);
+    const lk = await api('GET', `/api/admin/sessions/${R.session.id}/trainer-links`);
+    check('liste des liens : un lien actif', lk.json.links.length === 1 && lk.json.links[0].active && !!lk.json.links[0].expiresAt, lk.text);
+    const okSync = await api('POST', '/api/sync', { events: [] }, R.token);
+    check('lien actif accepté', okSync.status === 200);
+    const rev = await api('POST', `/api/admin/sessions/${R.session.id}/trainer-links/${lk.json.links[0].id}/revoke`, {});
+    check('révocation inscrite', rev.status === 200 && rev.json.link.revokedAt);
+    check('lien révoqué refusé (401) sur /api/sync et /api/session', (await api('POST', '/api/sync', { events: [] }, R.token)).status === 401 && (await api('GET', '/api/session', undefined, R.token)).status === 401);
+    check('chaîne valide après révocation', (await api('GET', '/api/verify')).json.ok === true);
+    const ttl = await api('POST', `/api/admin/sessions/${R.session.id}/trainer-link`, { ttlSeconds: 1 });
+    check('lien à durée courte accepté au début', (await api('GET', '/api/session', undefined, ttl.json.token)).status === 200);
+    await sleep(1600);
+    check('lien expiré refusé (401)', (await api('GET', '/api/session', undefined, ttl.json.token)).status === 401);
+
+    // Interface : lien révoqué avec des signatures en attente → rien n'est masqué
+    const R2 = await createSession('Session R2 — 401 en app', 'Paris', ['Rosa Un', 'Rita Deux'], fullDay);
+    const rApp = await openApp(browser, R2.link, 'R2');
+    await rApp.page.locator('[data-slot]').first().click();
+    await rApp.page.waitForSelector('[data-person]');
+    await rApp.ctx.setOffline(true);
+    await signPerson(rApp, R2.session.learners[0].id);
+    const lk2 = (await api('GET', `/api/admin/sessions/${R2.session.id}/trainer-links`)).json.links[0];
+    await api('POST', `/api/admin/sessions/${R2.session.id}/trainer-links/${lk2.id}/revoke`, {});
+    await rApp.ctx.setOffline(false);
+    await rApp.page.locator('#syncbtn').click();
+    await waitStatus(rApp.page, /refusé par le serveur/);
+    check('401 : barre d’état « Lien formateur refusé » (et non « Serveur injoignable »)', /Lien formateur refusé.*1 signature/.test(await statusText(rApp.page)), await statusText(rApp.page));
+    check('401 : la liste reste visible avec la signature en attente', (await rApp.page.locator('[data-person]').count()) === 3 && (await rApp.page.locator('.lbtn.signed').count()) === 1 && (await rApp.page.locator('h1', { hasText: 'Lien invalide' }).count()) === 0);
+    check('401 : export local de la file proposé', (await rApp.page.locator('#exportq').count()) === 1);
+    const [dl] = await Promise.all([rApp.page.waitForEvent('download'), rApp.page.locator('#exportq').click()]);
+    const dlJson = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+    check('401 : le fichier exporté contient la signature', dlJson.events.length === 1 && dlJson.events[0].status === 'présent');
+    await rApp.ctx.close();
+
+    console.log('\n[11] Changement de lien avec des signatures en attente');
+    const J = await createSession('Session J — ancienne', 'Paris', ['Jeanne Un', 'Jules Deux'], fullDay);
+    const K = await createSession('Session K — nouvelle', 'Paris', ['Karim Un'], fullDay);
+    const jApp = await openApp(browser, J.link, 'J');
+    await jApp.page.locator('[data-slot]').first().click();
+    await jApp.page.waitForSelector('[data-person]');
+    await jApp.ctx.route('**/api/sync', (r) => r.abort());
+    await signPerson(jApp, J.session.learners[0].id);
+    await jApp.page.close();
+    const jp = await jApp.ctx.newPage();
+    await jp.goto(K.link);
+    await jp.waitForSelector('[data-slot]');
+    check('lien B ouvert avec file en attente : reste sur A avec bannière', (await jp.locator('h1', { hasText: 'Session J' }).count()) === 1 && (await jp.locator('.notice', { hasText: 'encore en attente' }).count()) === 1);
+    await jApp.ctx.unroute('**/api/sync');
+    await jp.locator('#syncbtn').click();
+    await jp.waitForSelector('h1:has-text("Session K")', { timeout: 15000 }).catch(() => {});
+    check('après envoi de la file : bascule automatique vers le nouveau lien', (await jp.locator('h1', { hasText: 'Session K' }).count()) === 1, await jp.locator('h1').innerText());
+    check('la signature de la session A est bien au serveur', (await exportEvents()).events.filter((e) => e.event.sessionId === J.session.id).length === 1);
+    await jApp.ctx.close();
+
+    console.log('\n[12] Feuille A4 sur plusieurs pages (en-tête répété, numérotation)');
+    const names25 = Array.from({ length: 25 }, (_, i) => `Apprenant Fictif ${i + 1}`);
+    const P = await createSession('Session P — vingt-cinq', 'Paris', names25, fullDay);
+    await api('POST', '/api/sync', { events: [...P.session.learners.map((_, i) => mkEv(P, i)), mkEv(P, 'T')] }, P.token);
+    const pctx = await browser.newContext({ viewport: { width: 900, height: 1250 } });
+    await pctx.request.post(base + '/api/admin/login', { data: { token: ADMIN } });
+    const pp = await pctx.newPage();
+    await pp.goto(`${base}/api/admin/sessions/${P.session.id}/slots/${P.session.slots[0].id}/sheet`);
+    await pp.waitForSelector('table.grid');
+    const pdfPath = path.join(SHOTS, 'export-25.pdf');
+    await pp.pdf({ path: pdfPath, format: 'A4', printBackground: true, preferCSSPageSize: true });
+    let pages = null;
+    try { pages = execFileSync('pdftotext', ['-layout', pdfPath, '-'], { encoding: 'utf8' }).split('\f').filter((x) => x.trim()); } catch { /* pdftotext absent */ }
+    if (pages) {
+      check('feuille de 25 apprenants : plusieurs pages A4', pages.length >= 2, pages.length);
+      check('chaque page rappelle session et demi-journée', pages.every((t) => t.includes('Session P — vingt-cinq') && /Matin/.test(t)));
+      check('chaque page est numérotée « Page x / y »', pages.every((t, i) => new RegExp(`Page ${i + 1} / ${pages.length}`).test(t)), pages.map((t) => (t.match(/Page \d+ \/ \d+/) || ['—'])[0]).join(','));
+    } else check('pdftotext indisponible : contrôle PDF ignoré', true);
+    await pctx.close();
+
+    // =====================================================================
+    console.log('\n[13] Intégrité du journal (redémarrages)');
+    const lineCount = (f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => l.trim()).length;
+    async function seedAux(dir, env) {
+      const a = await startAux(dir, env);
+      const sres = await apiAt(a.base, 'POST', '/api/admin/sessions', { title: 'Session journal', site: 'Paris', trainerName: 'Formateur Test', learners: ['L Un', 'L Deux', 'L Trois', 'L Quatre'], slots: fullDay });
+      const lres = await apiAt(a.base, 'POST', `/api/admin/sessions/${sres.json.session.id}/trainer-link`, {});
+      const S = { session: sres.json.session };
+      const evs = S.session.learners.map((_, i) => mkEv(S, i));
+      const sy = await apiAt(a.base, 'POST', '/api/sync', { events: evs }, lres.json.token);
+      return { a, S, token: lres.json.token, accepted: sy.json.accepted.length };
+    }
+    const mkdir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'trame-e2e-j-'));
+    // 3a : dernière ligne cassée
+    {
+      const dir = mkdir(); const { a, accepted, token: tok3a } = await seedAux(dir);
+      check('journal : 4 signatures + session + lien = 6 lignes', accepted === 4 && lineCount(path.join(dir, 'events.jsonl')) === 6);
+      await a.stop();
+      const f = path.join(dir, 'events.jsonl'); const orig = fs.readFileSync(f, 'utf8');
+      const broken = orig.trimEnd().slice(0, -20) + '\n'; fs.writeFileSync(f, broken);
+      const b = await startAux(dir);
+      check('dernière ligne cassée : le journal n’est PAS tronqué automatiquement', fs.readFileSync(f, 'utf8') === broken);
+      const hh = await apiAt(b.base, 'GET', '/api/health');
+      const vv = await apiAt(b.base, 'GET', '/api/verify');
+      check('dernière ligne cassée : mode lecture seule + vérification en échec', hh.json.readOnly === true && vv.json.ok === false, JSON.stringify(vv.json));
+      const sesRO = (await apiAt(b.base, 'GET', '/api/admin/sessions')).json.sessions[0];
+      check('lecture seule : l’administration reste consultable', !!sesRO && sesRO.title === 'Session journal');
+      check('lecture seule : création de session refusée (503)', (await apiAt(b.base, 'POST', '/api/admin/sessions', { title: 't' })).status === 503);
+      const tokRO = await apiAt(b.base, 'POST', `/api/admin/sessions/${sesRO.id}/trainer-link`, {});
+      check('lecture seule : émission de lien refusée (503)', tokRO.status === 503);
+      check('lecture seule : /api/sync refusé (503), le client garde sa file', (await apiAt(b.base, 'POST', '/api/sync', { events: [] }, tok3a)).status === 503);
+      check('lecture seule : /api/admin/me signale l’alerte', !!(await apiAt(b.base, 'GET', '/api/admin/me')).json.readOnly);
+      await b.stop();
+      // récupération explicite
+      const c = await startAux(dir, { RECOVER: 'quarantine' });
+      const q = fs.readdirSync(dir).filter((x) => x.startsWith('events.jsonl.quarantine-'));
+      check('RECOVER=quarantine : original conservé en quarantaine, serveur à nouveau en écriture', q.length === 1 && fs.readFileSync(path.join(dir, q[0]), 'utf8') === broken && (await apiAt(c.base, 'GET', '/api/health')).json.readOnly === false);
+      check('RECOVER : chaîne valide sur la partie conservée', (await apiAt(c.base, 'GET', '/api/verify')).json.ok === true);
+      await c.stop();
+    }
+    // 3b : dernière ligne supprimée
+    {
+      const dir = mkdir(); const { a } = await seedAux(dir); await a.stop();
+      const f = path.join(dir, 'events.jsonl');
+      const lines = fs.readFileSync(f, 'utf8').split('\n').filter((l) => l.trim()); lines.pop();
+      fs.writeFileSync(f, lines.join('\n') + '\n');
+      const b = await startAux(dir);
+      const vv = await apiAt(b.base, 'GET', '/api/verify');
+      check('dernière ligne supprimée : détectée (ancrage), lecture seule', (await apiAt(b.base, 'GET', '/api/health')).json.readOnly === true && vv.json.ok === false && /tronqu/.test(vv.json.reason || ''), JSON.stringify(vv.json));
+      check('dernière ligne supprimée : fichier non modifié', lineCount(f) === 5);
+      await b.stop();
+    }
+    // corruption au milieu
+    {
+      const dir = mkdir(); const { a } = await seedAux(dir); await a.stop();
+      const f = path.join(dir, 'events.jsonl');
+      const lines = fs.readFileSync(f, 'utf8').split('\n').filter((l) => l.trim()); lines[2] = lines[2].slice(0, 30);
+      fs.writeFileSync(f, lines.join('\n') + '\n');
+      const b = await startAux(dir);
+      check('corruption au milieu : le serveur démarre (lecture seule) au lieu de s’arrêter', (await apiAt(b.base, 'GET', '/api/health')).json.readOnly === true);
+      check('corruption au milieu : la partie saine reste consultable', (await apiAt(b.base, 'GET', '/api/admin/sessions')).json.sessions.length === 1);
+      await b.stop();
+    }
+    // arrêt brutal : ligne finale incomplète, ancrage cohérent → reprise sûre avec quarantaine
+    {
+      const dir = mkdir(); const { a, token } = await seedAux(dir); await a.stop();
+      const f = path.join(dir, 'events.jsonl');
+      fs.appendFileSync(f, '{"seq":7,"receivedAt":"2027-01-01T00:0');
+      const b = await startAux(dir);
+      check('ligne finale incomplète d’un arrêt brutal (ancrage cohérent) : reprise en écriture, original en quarantaine', (await apiAt(b.base, 'GET', '/api/health')).json.readOnly === false && fs.readdirSync(dir).some((x) => x.startsWith('events.jsonl.quarantine-')));
+      check('après reprise : chaîne valide', (await apiAt(b.base, 'GET', '/api/verify')).json.ok === true);
+      void token;
+      await b.stop();
+    }
+
+    console.log('\n[14] Limitation des essais de connexion admin');
+    {
+      const dir = mkdir(); const a = await startAux(dir);
+      const t0 = Date.now();
+      const rs = await Promise.all(Array.from({ length: 50 }, () => fetch(a.base + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'x' }) })));
+      const codes = rs.map((r) => r.status);
+      check('50 essais parallèles : au plus 6 réponses 401, le reste 429', codes.filter((c) => c === 401).length <= 6 && codes.filter((c) => c === 429).length >= 44, JSON.stringify({ n401: codes.filter((c) => c === 401).length, n429: codes.filter((c) => c === 429).length, ms: Date.now() - t0 }));
+      check('429 avec Retry-After', !!rs.find((r) => r.status === 429).headers.get('retry-after'));
+      const goodLogin = await fetch(a.base + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: ADMIN }) });
+      check('adresse verrouillée : même le bon mot de passe est refusé temporairement', goodLogin.status === 429);
+      await a.stop();
+      const b = await startAux(mkdir());
+      const ok = await fetch(b.base + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: ADMIN }) });
+      const cookie = ok.headers.get('set-cookie') || '';
+      check('cookie = identifiant de session aléatoire (jamais le mot de passe)', ok.status === 200 && !cookie.includes(ADMIN) && /trame_admin=[\w-]{40,}/.test(cookie), cookie);
+      const viaCookie = await fetch(b.base + '/api/admin/me', { headers: { Cookie: cookie.split(';')[0] } });
+      check('le cookie de session ouvre l’administration', viaCookie.status === 200);
+      check('un cookie portant le mot de passe est refusé', (await fetch(b.base + '/api/admin/me', { headers: { Cookie: 'trame_admin=' + ADMIN } })).status === 401);
+      await b.stop();
+    }
   } finally {
     await browser.close();
     server.kill('SIGTERM');

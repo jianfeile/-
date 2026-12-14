@@ -27,11 +27,15 @@ body { background: #e9ecf2; }
 .foot { margin-top: 10px; font-size: 7.5pt; color: var(--text-2); }
 .foot p + p { margin-top: 3px; }
 .foot code { font-family: var(--font-mono); font-size: 6.5pt; word-break: break-all; }
-@page { size: A4; margin: 0; }
+@page { size: A4; margin: 12mm 14mm 16mm;
+  @bottom-center { content: "Page " counter(page) " / " counter(pages); font: 8pt sans-serif; color: #444; }
+}
+.grid thead { display: table-header-group; }
+.grid tr.rep th { background: #fff; border: 0; border-bottom: 1px solid #9aa3b8; font-size: 9pt; padding: 0 0 4px; }
 @media print {
   body { background: #fff; }
   .noprint { display: none !important; }
-  .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 12mm 14mm; }
+  .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; }
   .grid tr { break-inside: avoid; }
 }
 @media screen and (max-width: 800px) { .page { width: auto; margin: 8px; padding: 10px; } .grid { font-size: 9pt; } }

@@ -121,6 +121,20 @@
               h('span', { class: 'hint' }, 'Ce lien donne accès à cette seule session. Seule son empreinte SHA-256 est conservée côté serveur.')));
           } catch (x) { out.replaceChildren(h('span', { class: 'err' }, x.message)); }
         } }, 'Générer un lien formateur'),
+        h('button', { class: 'btn sm', type: 'button', id: 'links-' + s.id, onclick: async () => {
+          try {
+            const r = await api(`/api/admin/sessions/${s.id}/trainer-links`);
+            const fmt = (iso) => new Date(iso).toLocaleString('fr-FR');
+            out.replaceChildren(h('div', { class: 'linkbox' }, h('strong', {}, 'Liens formateur émis'),
+              r.links.length ? r.links.map((l) => h('div', { class: 'row between' },
+                h('span', {}, `…${l.id.slice(0, 6)} · créé le ${fmt(l.createdAt)} · `, l.revokedAt ? `révoqué le ${fmt(l.revokedAt)}` : (l.active ? `valable jusqu’au ${fmt(l.expiresAt)}` : 'expiré')),
+                l.active ? h('button', { class: 'btn sm', type: 'button', 'data-revoke': l.id, onclick: async () => {
+                  if (!confirm('Révoquer ce lien ? Le formateur ne pourra plus synchroniser avec celui-ci.')) return;
+                  try { await api(`/api/admin/sessions/${s.id}/trainer-links/${l.id}/revoke`, { method: 'POST', body: {} }); reload(); } catch (x) { out.replaceChildren(h('span', { class: 'err' }, x.message)); }
+                } }, 'Révoquer') : null)) : h('span', { class: 'hint' }, 'Aucun lien émis.'),
+              h('span', { class: 'hint' }, 'Un lien expire 7 jours après la dernière demi-journée. La révocation est inscrite au journal chaîné.')));
+          } catch (x) { out.replaceChildren(h('span', { class: 'err' }, x.message)); }
+        } }, 'Liens émis'),
         h('a', { class: 'btn sm', href: `/api/admin/sessions/${s.id}/export.csv` }, 'Export CSV'),
         h('button', { class: 'btn sm ghost', type: 'button', onclick: reload }, 'Actualiser')),
       out);
@@ -131,12 +145,13 @@
     const verifyOut = h('span', { role: 'status' });
     const top = h('header', { class: 'top' }, h('span', { class: 'brand' }, 'Trame · Émargement'), h('span', {}, 'Administration'), h('span', { class: 'sp' }),
       h('button', { class: 'btn', type: 'button', onclick: async () => {
-        try { const v = await api('/api/verify'); verifyOut.className = v.ok ? 'ok' : 'err'; verifyOut.textContent = v.ok ? `Chaîne intacte (${v.count} enreg.)` : `Chaîne rompue à seq ${v.brokenAt}`; } catch (x) { verifyOut.textContent = x.message; }
+        try { const v = await api('/api/verify'); verifyOut.className = v.ok ? 'ok' : 'err'; verifyOut.textContent = v.ok ? `Chaîne intacte (${v.count} enreg.)` : `Chaîne rompue${v.brokenAt ? ' à seq ' + v.brokenAt : ''} : ${v.reason || ''}`; } catch (x) { verifyOut.textContent = x.message; }
       } }, 'Vérifier la chaîne'),
       verifyOut,
       h('a', { class: 'btn', href: '/api/export/events?since=0', target: '_blank', rel: 'noopener' }, 'Export JSON'),
       h('button', { class: 'btn', type: 'button', onclick: async () => { await api('/api/admin/logout', { method: 'POST', body: {} }); login(); } }, 'Déconnexion'));
     root.replaceChildren(top, wrap);
+    try { const me = await api('/api/admin/me'); if (me.readOnly) wrap.append(h('p', { class: 'err', role: 'alert' }, 'ATTENTION — mode lecture seule : ' + me.readOnly)); } catch { /* traité plus bas */ }
     if (showForm) { wrap.append(createForm(() => dashboard(false))); return; }
     let data;
     try { data = await api('/api/admin/sessions'); } catch (x) { if (x.status === 401) return login(); wrap.append(h('p', { class: 'err' }, x.message)); return; }

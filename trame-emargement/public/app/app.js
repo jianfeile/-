@@ -11,7 +11,7 @@
   const S = {
     token: null, roster: null, deviceId: null, queue: [], done: {}, lastSync: null,
     view: 'slots', slotId: null, confirmAbsent: null, syncing: false, failCount: 0, failed: false,
-    netDown: false, persistDenied: false, persistDismissed: false, notice: null, fatal: null, loadingRoster: false,
+    netDown: false, authError: false, pendingToken: null, persistDenied: false, persistDismissed: false, notice: null, fatal: null, loadingRoster: false,
   };
   let db = null;
   let retryTimer = null;
@@ -103,6 +103,30 @@
     await metaSet('roster', data);
   }
 
+  // Bascule vers le lien ouvert pendant que des signatures étaient en attente (file vidée uniquement).
+  async function switchIfPending(force) {
+    if (!S.pendingToken || (S.queue.length && !force)) return false;
+    S.token = S.pendingToken; S.pendingToken = null; S.roster = null; S.done = {}; S.lastSync = null; S.queue = []; S.authError = false;
+    S.view = 'slots'; S.slotId = null; S.notice = null;
+    await tx(['meta', 'done', 'queue'], 'readwrite', (t) => {
+      const m = t.objectStore('meta');
+      m.put({ k: 'token', v: S.token }); m.put({ k: 'roster', v: null }); m.put({ k: 'lastSync', v: null }); m.put({ k: 'pendingToken', v: null });
+      t.objectStore('done').clear();
+      if (force) t.objectStore('queue').clear();
+    });
+    try { await refreshRoster(); } catch { /* la suite se fait à la prochaine synchro */ }
+    render();
+    return true;
+  }
+
+  // Export local de la file (JSON) : dernier recours si le serveur refuse le lien.
+  function exportQueue() {
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), deviceId: S.deviceId, events: S.queue.map((q) => q.event) }, null, 1)], { type: 'application/json' });
+    const a = h('a', { href: URL.createObjectURL(blob), download: `signatures-en-attente-${Date.now()}.json` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
   // ---------- Synchronisation ----------
   const pending = () => S.queue.filter((q) => !q.rejected);
   const rejected = () => S.queue.filter((q) => q.rejected);
@@ -139,13 +163,18 @@
         if (!acked.length) break; // rien d'accepté : inutile de boucler
         render();
       }
-      await refreshRoster();
+      if (!(await switchIfPending())) await refreshRoster();
+      S.authError = false;
       S.lastSync = Date.now();
       await metaSet('lastSync', S.lastSync);
       S.failCount = 0; S.failed = false; S.netDown = false; S.notice = null;
       clearTimeout(retryTimer);
     } catch (e) {
-      if (e && e.status === 401) { S.fatal = 'Ce lien formateur n’est plus valide. Demandez-en un nouveau à l’organisme.'; }
+      if (e && e.status === 401) {
+        // Ne jamais masquer la file : on garde l'écran, on signale le problème et on propose l'export local.
+        if (!S.roster && !S.queue.length) S.fatal = 'Ce lien formateur est invalide, révoqué ou expiré. Demandez-en un nouveau à l’organisme.';
+        else S.authError = true;
+      }
       S.failCount += 1; S.failed = true; S.netDown = !(e && e.status);
       scheduleRetry();
     } finally {
@@ -160,7 +189,8 @@
     const online = navigator.onLine;
     const extra = r ? ` · ${r} refusée(s) par le serveur` : '';
     let cls; let text;
-    if (!online || S.netDown) { cls = 'offline'; text = `Hors connexion — ${plural(n, 'signature', 'signatures')} en attente`; }
+    if (S.authError) { cls = 'error'; text = `Lien formateur refusé par le serveur — ${plural(n, 'signature', 'signatures')} conservée(s) sur cet appareil`; }
+    else if (!online || S.netDown) { cls = 'offline'; text = `Hors connexion — ${plural(n, 'signature', 'signatures')} en attente`; }
     else if (S.syncing) { cls = 'pending'; text = 'Synchronisation en cours…'; }
     else if (S.failed) { cls = 'error'; text = `Serveur injoignable — ${plural(n, 'signature', 'signatures')} en attente (nouvel essai automatique)`; }
     else if (n) { cls = 'pending'; text = `${plural(n, 'signature', 'signatures')} en attente de synchronisation`; }
@@ -199,6 +229,13 @@
         h('strong', {}, 'Stockage non garanti'),
         h('span', {}, 'Conservation durable non garantie par ce navigateur : ne videz pas les données du site et synchronisez dès que possible. Sur iPhone, ajoutez l’application à l’écran d’accueil.'),
         h('button', { class: 'btn sm', type: 'button', onclick: () => { S.persistDismissed = true; render(); } }, 'Compris')));
+    }
+    if (S.authError) {
+      out.push(h('div', { class: 'notice err', role: 'alert' },
+        h('strong', {}, 'Lien formateur refusé par le serveur'),
+        h('span', {}, `Il est inconnu, révoqué ou expiré. Vos ${plural(pending().length, 'signature', 'signatures')} en attente restent sur cet appareil : exportez-les, puis demandez un nouveau lien à l’organisme.`),
+        h('button', { class: 'btn sm', type: 'button', id: 'exportq', onclick: exportQueue }, 'Exporter les signatures en attente'),
+        S.pendingToken ? h('button', { class: 'btn sm', type: 'button', id: 'switchnow', onclick: async () => { exportQueue(); await switchIfPending(true); } }, 'Exporter puis passer à la nouvelle session') : null));
     }
     if (S.notice) out.push(h('div', { class: 'notice' }, S.notice));
     return out;
@@ -240,9 +277,9 @@
           h('button', { class: 'btn sm ghost', type: 'button', onclick: () => { S.confirmAbsent = null; render(); } }, 'Annuler')));
       }
       const cls = 'lbtn' + (s ? (s.status === 'absent' ? ' absent' : ' signed') : '');
-      const label = !s ? 'À signer' : s.status === 'absent' ? 'Absent·e' : `Signé à ${fmtTime(s.signedAt)}`;
+      const label = !s ? 'À signer' : s.status === 'absent' ? 'Absent·e — toucher pour corriger (arrivé·e, signature)' : `Signé à ${fmtTime(s.signedAt)}`;
       return h('div', { class: 'lrow' },
-        h('button', { class: cls, type: 'button', 'data-person': l.id, onclick: () => { if (s) toast('Déjà traité pour cette demi-journée.'); else openPad(slot, l, 'apprenant'); } },
+        h('button', { class: cls, type: 'button', 'data-person': l.id, onclick: () => { if (s && s.status === 'absent') openPad(slot, l, 'apprenant', { correction: true }); else if (s) toast('Déjà signé pour cette demi-journée.'); else openPad(slot, l, 'apprenant'); } },
           h('div', { class: 'nm' }, h('strong', {}, l.name), h('span', {}, label + (s && s.pending ? ' · en attente d’envoi' : ''))),
           !s ? h('span', { class: 'chip info' }, 'Signer') : h('span', { class: 'chip ' + (s.status === 'absent' ? 'bad' : 'good') }, s.status === 'absent' ? 'Absent·e' : 'Signé')),
         !s ? h('button', { class: 'absbtn', type: 'button', 'data-act': 'absent', 'aria-label': `Marquer ${l.name} absent·e`, onclick: () => { S.confirmAbsent = l.id; render(); } }, 'Absent·e') : null);
@@ -276,11 +313,12 @@
   }
 
   // ---------- Événements de signature ----------
-  async function addEvent(slot, person, role, status, signature) {
+  async function addEvent(slot, person, role, status, signature, correction) {
     const event = {
       id: uuid(), sessionId: S.roster.session.id, slotId: slot.id, personId: person.id, role, status, signature,
       signedAt: new Date().toISOString(), deviceId: S.deviceId, appVersion: APP_VERSION,
     };
+    if (correction) event.correction = true;
     if (!navigator.onLine || S.netDown) event.offline = true;
     const item = { id: event.id, event, createdAt: event.signedAt };
     await tx('queue', 'readwrite', (t) => { t.objectStore('queue').put(item); }); // durable avant toute confirmation
@@ -320,7 +358,8 @@
     throw new Error('signature trop volumineuse');
   }
 
-  function openPad(slot, person, role) {
+  function openPad(slot, person, role, opts = {}) {
+    const opener = document.activeElement;
     const strokes = [];
     let cur = null; let curId = null; let ink = 0;
     const canvas = h('canvas', { 'aria-label': 'Zone de signature' });
@@ -328,15 +367,30 @@
     const ok = h('button', { class: 'btn primary', type: 'button', id: 'padok', disabled: true }, 'Valider');
     const clear = h('button', { class: 'btn', type: 'button', id: 'padclear' }, 'Effacer');
     const cancel = h('button', { class: 'btn ghost', type: 'button', id: 'padcancel' }, 'Annuler');
-    const legal = role === 'formateur'
+    const legal = opts.correction ? `Correction : ${person.name} était noté·e absent·e et signe sa présence le ${fmtDate(slot.date)} (${partLabel(slot.part).toLowerCase()}). L’absence initiale reste au journal.` : role === 'formateur'
       ? 'En signant, je clôture la demi-journée et atteste de la présence des apprenants indiqués.'
       : `En signant, je confirme ma présence le ${fmtDate(slot.date)} (${partLabel(slot.part).toLowerCase()}).`;
-    const ov = h('div', { class: 'pad', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Signature de ' + person.name },
+    const ov = h('div', { class: 'pad', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Signature de ' + person.name, tabindex: '-1' },
       h('div', { class: 'ph' }, h('h2', {}, person.name), h('p', {}, legal)),
       h('div', { class: 'box' }, canvas), err,
       h('div', { class: 'pb' }, cancel, clear, ok));
     document.body.append(ov);
     document.body.classList.add('padopen');
+    ov.focus();
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [cancel, clear, ok].filter((b) => !b.disabled);
+      const i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+    ov.addEventListener('keydown', onKey);
+    function restoreFocus() {
+      const sel = opener && opener.getAttribute && opener.getAttribute('data-person');
+      const t = sel ? document.querySelector(`[data-person="${CSS.escape(sel)}"]`) : null;
+      if (t) t.focus();
+    }
     const ctx = canvas.getContext('2d');
 
     function setup() {
@@ -392,6 +446,7 @@
       ov.remove();
       document.body.classList.remove('padopen');
       render();
+      restoreFocus();
     }
     clear.addEventListener('click', () => { strokes.length = 0; cur = null; ink = 0; ok.disabled = true; err.textContent = ''; setup(); });
     cancel.addEventListener('click', close);
@@ -401,7 +456,7 @@
       try {
         const png = exportPng(strokes);
         document.body.classList.remove('padopen');
-        await addEvent(slot, person, role, 'présent', png);
+        await addEvent(slot, person, role, 'présent', png, opts.correction);
         ov.remove();
         window.removeEventListener('resize', setup);
         toast('Signature enregistrée.');
@@ -445,12 +500,17 @@
     S.deviceId = await metaGet('deviceId');
     if (!S.deviceId) { S.deviceId = uuid(); await metaSet('deviceId', S.deviceId); }
 
+    S.pendingToken = (await metaGet('pendingToken')) || null;
     const m = location.hash.match(/^#([0-9a-f]{32})$/);
     if (m) {
-      if (S.token && S.token !== m[1] && S.queue.length) S.notice = 'Des signatures de la session précédente sont encore en attente : elles sont envoyées d’abord. Ouvrez à nouveau le nouveau lien ensuite.';
-      else if (S.token !== m[1]) { S.token = m[1]; S.roster = null; S.done = {}; S.lastSync = null; await metaSet('token', S.token); await metaSet('roster', null); await metaSet('lastSync', null); await tx('done', 'readwrite', (t) => { t.objectStore('done').clear(); }); }
+      if (S.token && S.token !== m[1] && S.queue.length) {
+        // Signatures en attente : on garde le nouveau lien et on bascule automatiquement après l'envoi de la file.
+        S.pendingToken = m[1]; await metaSet('pendingToken', m[1]);
+      } else if (S.token !== m[1]) { S.pendingToken = m[1]; await switchIfPending(); }
       history.replaceState(null, '', location.pathname);
     }
+    if (S.pendingToken && !S.queue.length) await switchIfPending();
+    if (S.pendingToken) S.notice = 'Des signatures de la session actuelle sont encore en attente : elles sont envoyées d’abord, puis l’application passera automatiquement à la session du nouveau lien.';
     S.loadingRoster = !S.roster && !!S.token && navigator.onLine;
     render();
     initPersist();

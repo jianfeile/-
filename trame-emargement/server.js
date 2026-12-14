@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { Store } = require('./lib/store');
-const { SITES, SITE_TZ, TIMEZONES, PARTS, sha256, safeEqual, validDate, validTime } = require('./lib/util');
+const { SITES, SITE_TZ, TIMEZONES, PARTS, sha256, safeEqual, validDate, validTime, localParts, toMinutes } = require('./lib/util');
 const { completeness, renderSheet, renderCsv, PNG_RE, PATH_RE } = require('./lib/sheet');
 
 const PORT = process.env.PORT !== undefined ? Number(process.env.PORT) : 3000;
@@ -22,8 +22,12 @@ const MAX_SKEW_MS = 10 * 60 * 1000;
 const UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-const store = new Store(DATA_DIR).load();
+const store = new Store(DATA_DIR, { recover: process.env.RECOVER }).load();
 store.warnings.forEach((w) => console.warn('[avertissement]', w));
+if (ADMIN_TOKEN.length < 16) console.warn('[avertissement] ADMIN_TOKEN court (< 16 caractères) : choisissez un secret long et aléatoire.');
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+const SLOT_TOLERANCE_MIN = 30;
+const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -80,17 +84,56 @@ function parseCookies(req) {
   }
   return out;
 }
+// Sessions d'administration : identifiant aléatoire en cookie (le mot de passe n'est jamais mis en cookie).
+const adminSessions = new Map(); // sid -> expiration (ms)
+const ADMIN_TTL_MS = 8 * 3600 * 1000;
+function newAdminSession() {
+  const now = Date.now();
+  for (const [k, exp] of adminSessions) if (exp < now) adminSessions.delete(k);
+  const sid = crypto.randomBytes(32).toString('base64url');
+  adminSessions.set(sid, now + ADMIN_TTL_MS);
+  return sid;
+}
 function isAdmin(req) {
   const h = String(req.headers.authorization || '');
-  const t = h.startsWith('Bearer ') ? h.slice(7) : parseCookies(req).trame_admin;
-  return !!t && safeEqual(t, ADMIN_TOKEN);
+  if (h.startsWith('Bearer ')) { const t = h.slice(7); return !!t && safeEqual(t, ADMIN_TOKEN); }
+  const sid = parseCookies(req).trame_admin;
+  const exp = sid && adminSessions.get(sid);
+  if (!exp) return false;
+  if (exp < Date.now()) { adminSessions.delete(sid); return false; }
+  return true;
 }
 function requireAdmin(req) { if (!isAdmin(req)) throw new HttpError(401, 'Authentification administrateur requise'); }
+
+// Limitation des essais de connexion : par adresse (verrouillage progressif) et globale.
+const loginFails = new Map(); // ip -> { fails, lockedUntil }
+let globalFails = { n: 0, since: Date.now() };
+function clientIp(req) {
+  if (TRUST_PROXY) { const x = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim(); if (x) return x; }
+  return req.socket.remoteAddress || 'inconnue';
+}
+function loginGate(req) { // appelé avant la comparaison ; compte l'essai tout de suite (les essais parallèles sont donc comptés)
+  const now = Date.now();
+  if (now - globalFails.since > 60000) globalFails = { n: 0, since: now };
+  const ip = clientIp(req);
+  const rec = loginFails.get(ip) || { fails: 0, lockedUntil: 0 };
+  if (rec.lockedUntil > now || globalFails.n >= 200) {
+    const wait = Math.max(1, Math.ceil(((globalFails.n >= 200 ? globalFails.since + 60000 : rec.lockedUntil) - now) / 1000));
+    const e = new HttpError(429, 'Trop de tentatives. Réessayez dans ' + wait + ' s.'); e.retryAfter = wait; throw e;
+  }
+  rec.fails += 1; globalFails.n += 1;
+  if (rec.fails > 5) rec.lockedUntil = now + Math.min(15 * 60000, 15000 * 2 ** (rec.fails - 6));
+  loginFails.set(ip, rec);
+  return ip;
+}
+function loginSucceeded(ip) { loginFails.delete(ip); if (globalFails.n > 0) globalFails.n -= 1; }
+setInterval(() => { const now = Date.now(); for (const [k, v] of loginFails) if (v.lockedUntil < now - 3600000 && v.fails < 3) loginFails.delete(k); }, 600000).unref();
+
 function trainerSession(req) {
   const h = String(req.headers.authorization || '');
   const t = h.startsWith('Bearer ') ? h.slice(7) : '';
   const sid = t ? store.tokenSession(t) : null;
-  if (!sid || !store.sessions.get(sid)) throw new HttpError(401, 'Lien formateur invalide');
+  if (!sid || !store.sessions.get(sid)) throw new HttpError(401, 'Lien formateur invalide, révoqué ou expiré');
   return store.sessions.get(sid);
 }
 
@@ -151,7 +194,8 @@ function validateEvent(ev, session) {
       if (!Buffer.from(s.slice(22), 'base64').subarray(0, 8).equals(PNG_MAGIC)) return 'signature PNG invalide';
     } else if (!PATH_RE.test(s)) return 'signature invalide';
   } else if (ev.signature !== null && ev.signature !== undefined && ev.signature !== '') return 'une absence ne porte pas de signature';
-  if (typeof ev.signedAt !== 'string' || Number.isNaN(Date.parse(ev.signedAt))) return 'signedAt invalide';
+  if (typeof ev.signedAt !== 'string' || !ISO_RE.test(ev.signedAt) || Number.isNaN(Date.parse(ev.signedAt))) return 'signedAt invalide (date ISO 8601 complète requise)';
+  if (ev.correction !== undefined && typeof ev.correction !== 'boolean') return 'correction invalide';
   if (typeof ev.deviceId !== 'string' || !/^[\w-]{8,64}$/.test(ev.deviceId)) return 'deviceId invalide';
   if (typeof ev.appVersion !== 'string' || ev.appVersion.length > 20) return 'appVersion invalide';
   return null;
@@ -163,14 +207,32 @@ function cleanEvent(ev) {
     deviceId: ev.deviceId, appVersion: ev.appVersion,
   };
   if (ev.offline === true) out.offline = true;
+  if (ev.correction === true) out.correction = true;
   return out;
+}
+
+function eventFlags(c, session, nowMs) {
+  const flags = [];
+  const signed = Date.parse(c.signedAt);
+  if (signed - nowMs > MAX_SKEW_MS) flags.push('horloge_en_avance');
+  else if (signed < Date.parse('2024-01-01T00:00:00Z') || signed < nowMs - 45 * 24 * 3600 * 1000) flags.push('horloge_suspecte');
+  else if (c.offline !== true && nowMs - signed > MAX_SKEW_MS) flags.push('ecart_horloge');
+  const slot = session.slots.find((x) => x.id === c.slotId);
+  const lp = localParts(c.signedAt, session.timezone);
+  if (lp.date !== slot.date || lp.minutes < toMinutes(slot.start) - SLOT_TOLERANCE_MIN || lp.minutes > toMinutes(slot.end) + SLOT_TOLERANCE_MIN) flags.push('hors_creneau');
+  if (c.correction === true) flags.push('correction');
+  return flags;
+}
+function tokenInfo(t) {
+  return { id: t.hash.slice(0, 12), label: t.label, createdAt: t.createdAt, expiresAt: t.expiresAt || null, revokedAt: t.revokedAt || null,
+    active: !t.revokedAt && !(t.expiresAt && Date.parse(t.expiresAt) < Date.now()) };
 }
 
 // ---------- Routes API ----------
 function sessionSummary(s) {
   return { id: s.id, org: s.org, title: s.title, site: s.site, timezone: s.timezone, createdAt: s.createdAt,
     slots: s.slots, learners: s.learners, trainer: s.trainer, completeness: completeness(store, s),
-    trainerLinks: store.tokens.filter((t) => t.sessionId === s.id).length };
+    trainerLinks: store.tokens.filter((t) => t.sessionId === s.id && tokenInfo(t).active).length };
 }
 
 function rosterFor(session) {
@@ -190,23 +252,27 @@ async function handleApi(req, res, url) {
   const p = url.pathname;
   let mm;
 
-  if (p === '/api/health' && m === 'GET') return sendJson(res, 200, { ok: true, seq: store.seq });
+  if (p === '/api/health' && m === 'GET') return sendJson(res, 200, { ok: !store.readOnly, seq: store.seq, readOnly: !!store.readOnly });
 
   if (p === '/api/admin/login' && m === 'POST') {
+    const ip = loginGate(req);
     const b = await readJson(req, 4096);
     if (typeof b.token !== 'string' || !safeEqual(b.token, ADMIN_TOKEN)) {
-      await new Promise((r) => setTimeout(r, 600));
+      await new Promise((r) => setTimeout(r, 300));
       throw new HttpError(401, 'Mot de passe incorrect');
     }
+    loginSucceeded(ip);
     const secure = req.socket.encrypted || req.headers['x-forwarded-proto'] === 'https';
-    res.setHeader('Set-Cookie', `trame_admin=${encodeURIComponent(ADMIN_TOKEN)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${secure ? '; Secure' : ''}`);
+    res.setHeader('Set-Cookie', `trame_admin=${newAdminSession()}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${secure ? '; Secure' : ''}`);
     return sendJson(res, 200, { ok: true });
   }
   if (p === '/api/admin/logout' && m === 'POST') {
+    const sid = parseCookies(req).trame_admin;
+    if (sid) adminSessions.delete(sid);
     res.setHeader('Set-Cookie', 'trame_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
     return sendJson(res, 200, { ok: true });
   }
-  if (p === '/api/admin/me' && m === 'GET') { requireAdmin(req); return sendJson(res, 200, { ok: true, org: ORG_NAME }); }
+  if (p === '/api/admin/me' && m === 'GET') { requireAdmin(req); return sendJson(res, 200, { ok: true, org: ORG_NAME, readOnly: store.readOnly || null }); }
 
   if (p === '/api/admin/sessions' && m === 'GET') {
     requireAdmin(req);
@@ -214,6 +280,7 @@ async function handleApi(req, res, url) {
   }
   if (p === '/api/admin/sessions' && m === 'POST') {
     requireAdmin(req);
+    if (store.readOnly) throw new HttpError(503, store.readOnly);
     const v = validateSessionInput(await readJson(req, 256 * 1024));
     if (typeof v === 'string') throw new HttpError(400, v);
     store.append([{ type: 'session', data: v }]);
@@ -221,11 +288,35 @@ async function handleApi(req, res, url) {
   }
   if ((mm = p.match(/^\/api\/admin\/sessions\/([\w-]+)\/trainer-link$/)) && m === 'POST') {
     requireAdmin(req);
+    if (store.readOnly) throw new HttpError(503, store.readOnly);
     const s = store.sessions.get(mm[1]);
     if (!s) throw new HttpError(404, 'Session introuvable');
+    let body = {};
+    if (req.headers['content-type']) body = await readJson(req, 4096);
     const token = crypto.randomBytes(16).toString('hex'); // 128 bits
-    store.append([{ type: 'trainer_token', data: { sessionId: s.id, hash: sha256(token), label: 'formateur', createdAt: new Date().toISOString() } }]);
-    return sendJson(res, 201, { token, path: `/app/#${token}` });
+    // Expiration par défaut : fin de la dernière demi-journée + 7 jours ; réductible par ttlSeconds.
+    const lastDate = s.slots.reduce((acc, x) => (x.date > acc ? x.date : acc), s.slots[0].date);
+    let exp = Date.parse(lastDate + 'T23:59:59Z') + 7 * 24 * 3600 * 1000;
+    if (body.ttlSeconds !== undefined) {
+      if (!Number.isFinite(body.ttlSeconds) || body.ttlSeconds < 1) throw new HttpError(400, 'ttlSeconds invalide');
+      exp = Math.min(exp, Date.now() + body.ttlSeconds * 1000);
+    }
+    const data = { sessionId: s.id, hash: sha256(token), label: 'formateur', createdAt: new Date().toISOString(), expiresAt: new Date(exp).toISOString() };
+    store.append([{ type: 'trainer_token', data }]);
+    return sendJson(res, 201, { token, path: `/app/#${token}`, id: data.hash.slice(0, 12), expiresAt: data.expiresAt });
+  }
+  if ((mm = p.match(/^\/api\/admin\/sessions\/([\w-]+)\/trainer-links$/)) && m === 'GET') {
+    requireAdmin(req);
+    if (!store.sessions.get(mm[1])) throw new HttpError(404, 'Session introuvable');
+    return sendJson(res, 200, { links: store.tokens.filter((t) => t.sessionId === mm[1]).map(tokenInfo) });
+  }
+  if ((mm = p.match(/^\/api\/admin\/sessions\/([\w-]+)\/trainer-links\/([0-9a-f]{12})\/revoke$/)) && m === 'POST') {
+    requireAdmin(req);
+    if (store.readOnly) throw new HttpError(503, store.readOnly);
+    const t = store.tokens.find((x) => x.sessionId === mm[1] && x.hash.startsWith(mm[2]));
+    if (!t) throw new HttpError(404, 'Lien introuvable');
+    if (!t.revokedAt) store.append([{ type: 'trainer_token_revoked', data: { sessionId: t.sessionId, hash: t.hash } }]);
+    return sendJson(res, 200, { link: tokenInfo(t) });
   }
   if ((mm = p.match(/^\/api\/admin\/sessions\/([\w-]+)\/slots\/([\w-]+)\/sheet$/)) && m === 'GET') {
     requireAdmin(req);
@@ -241,6 +332,7 @@ async function handleApi(req, res, url) {
     return sendText(res, 200, 'text/csv; charset=utf-8', renderCsv(store, s), { 'Content-Disposition': `attachment; filename="emargement-${s.id}.csv"` });
   }
   if (p === '/api/verify' && m === 'GET') { requireAdmin(req); return sendJson(res, 200, store.verify()); }
+  if (p === '/api/admin/anchor' && m === 'GET') { requireAdmin(req); return sendJson(res, 200, { seq: store.seq, head: store.head, at: new Date().toISOString() }); }
   if (p === '/api/export/events' && m === 'GET') {
     requireAdmin(req);
     const since = Number(url.searchParams.get('since') || 0);
@@ -253,6 +345,7 @@ async function handleApi(req, res, url) {
 
   if (p === '/api/sync' && m === 'POST') {
     const session = trainerSession(req);
+    if (store.readOnly) throw new HttpError(503, 'Serveur en lecture seule (journal à examiner) : conservez vos signatures sur l’appareil et réessayez plus tard');
     const b = await readJson(req, 3 * 1024 * 1024);
     if (!Array.isArray(b.events) || b.events.length > 100) throw new HttpError(400, 'events : tableau de 100 éléments max.');
     const now = Date.now();
@@ -267,10 +360,7 @@ async function handleApi(req, res, url) {
       const c = cleanEvent(ev);
       if (store.sigIds.has(c.id) || batchIds.has(c.id)) { known.push(c.id); continue; }
       batchIds.add(c.id);
-      const flags = [];
-      const signed = Date.parse(c.signedAt);
-      if (now - signed < -MAX_SKEW_MS) flags.push('horloge_en_avance');
-      if (signed < now - 45 * 24 * 3600 * 1000) flags.push('horloge_suspecte');
+      const flags = eventFlags(c, session, now);
       items.push({ type: 'signature', data: c, flags, receivedAt: new Date(now).toISOString() });
       accepted.push(c.id);
     }
@@ -311,8 +401,9 @@ const server = http.createServer(async (req, res) => {
     else serveStatic(req, res, url.pathname);
   } catch (e) {
     if (res.headersSent) { res.end(); return; }
-    const status = e instanceof HttpError ? e.status : 500;
+    const status = Number.isInteger(e.status) ? e.status : 500;
     if (status === 500) console.error(e);
+    if (e.retryAfter) res.setHeader('Retry-After', String(e.retryAfter));
     sendJson(res, status, { error: status === 500 ? 'Erreur interne' : e.message });
   }
 });
@@ -321,6 +412,7 @@ server.requestTimeout = 30000;
 server.listen(PORT, HOST, () => {
   const addr = server.address();
   console.log(`Trame · Émargement — écoute sur http://${HOST}:${addr.port}`);
+  if (store.readOnly) console.log('ATTENTION : MODE LECTURE SEULE — ' + store.readOnly);
   console.log(`Données : ${DATA_DIR} (${store.sessions.size} session(s), ${store.signatures.length} signature(s), tête ${store.head.slice(0, 12)}…)`);
   if (generated) console.log(`ADMIN_TOKEN absent : jeton généré pour ce démarrage → ${ADMIN_TOKEN}`);
   else console.log('Administration : /admin/ (mot de passe = ADMIN_TOKEN)');

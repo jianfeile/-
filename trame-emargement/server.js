@@ -59,7 +59,7 @@ function sendText(res, status, type, body, extra = {}) {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body), ...extra });
   res.end(body);
 }
-class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+class HttpError extends Error { constructor(status, msg, code) { super(msg); this.status = status; if (code) this.code = code; } }
 
 function readBody(req, limit) {
   return new Promise((resolve, reject) => {
@@ -128,28 +128,47 @@ function clientIp(req) {
   if (TRUST_PROXY) { const x = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim(); if (x) return x; }
   return req.socket.remoteAddress || 'inconnue';
 }
+function presentsValidCredentials(req) { // jeton administrateur valide en en-tête, ou cookie de session valide
+  const h = String(req.headers.authorization || '');
+  if (h.startsWith('Bearer ')) { const t = h.slice(7); return !!t && safeEqual(t, ADMIN_TOKEN); }
+  const sid = parseCookies(req).trame_admin;
+  const exp = sid && adminSessions.get(sid);
+  return !!exp && exp >= Date.now();
+}
+const LOGIN_MAP_MAX = 10000;
 function loginGate(req) { // appelé avant la comparaison ; compte l'essai tout de suite (les essais parallèles sont donc comptés)
   const now = Date.now();
   if (now - globalFails.since > 60000) globalFails = { n: 0, since: now };
   const ip = clientIp(req);
-  const rec = loginFails.get(ip) || { fails: 0, lockedUntil: 0 };
-  if (rec.lockedUntil > now || globalFails.n >= 200) {
-    const wait = Math.max(1, Math.ceil(((globalFails.n >= 200 ? globalFails.since + 60000 : rec.lockedUntil) - now) / 1000));
+  const rec = loginFails.get(ip) || { fails: 0, lockedUntil: 0, last: now };
+  // Le plafond global ne bloque jamais une requête qui présente des identifiants valides (verrou par adresse inchangé).
+  const globalLocked = globalFails.n >= 200 && !presentsValidCredentials(req);
+  if (rec.lockedUntil > now || globalLocked) {
+    const wait = Math.max(1, Math.ceil(((rec.lockedUntil <= now ? globalFails.since + 60000 : rec.lockedUntil) - now) / 1000));
     const e = new HttpError(429, 'Trop de tentatives. Réessayez dans ' + wait + ' s.'); e.retryAfter = wait; throw e;
   }
-  rec.fails += 1; globalFails.n += 1;
+  rec.fails += 1; rec.last = now; globalFails.n += 1;
   if (rec.fails > 5) rec.lockedUntil = now + Math.min(15 * 60000, 15000 * 2 ** (rec.fails - 6));
+  loginFails.delete(ip); // réinsertion : l’ordre d’insertion de la Map = ordre de dernière activité
   loginFails.set(ip, rec);
+  while (loginFails.size > LOGIN_MAP_MAX) loginFails.delete(loginFails.keys().next().value); // plein : on retire le plus ancien
   return ip;
 }
 function loginSucceeded(ip) { loginFails.delete(ip); if (globalFails.n > 0) globalFails.n -= 1; }
-setInterval(() => { const now = Date.now(); for (const [k, v] of loginFails) if (v.lockedUntil < now - 3600000 && v.fails < 3) loginFails.delete(k); }, 600000).unref();
+setInterval(() => purgeLoginFails(), 600000).unref();
+function purgeLoginFails(now = Date.now()) {
+  for (const [k, v] of loginFails) if (v.lockedUntil < now && (v.last || 0) < now - 3600000) loginFails.delete(k);
+}
 
 function trainerSession(req) {
   const h = String(req.headers.authorization || '');
   const t = h.startsWith('Bearer ') ? h.slice(7) : '';
   const sid = t ? store.tokenSession(t) : null;
-  if (!sid || !store.sessions.get(sid)) throw new HttpError(401, 'Lien formateur invalide, révoqué ou expiré');
+  if (!sid || !store.sessions.get(sid)) {
+    // Code précis dans le corps JSON : l’application n’efface ses données que sur un refus explicite de CE serveur.
+    const why = t ? store.tokenFailure(t) : 'lien_invalide';
+    throw new HttpError(401, 'Lien formateur invalide, révoqué ou expiré', why || 'lien_invalide');
+  }
   return store.sessions.get(sid);
 }
 
@@ -420,7 +439,7 @@ const server = http.createServer(async (req, res) => {
     const status = Number.isInteger(e.status) ? e.status : 500;
     if (status === 500) console.error(e);
     if (e.retryAfter) res.setHeader('Retry-After', String(e.retryAfter));
-    sendJson(res, status, { error: status === 500 ? 'Erreur interne' : e.message });
+    sendJson(res, status, { error: status === 500 ? 'Erreur interne' : e.message, ...(e.code ? { code: e.code } : {}) });
   }
 });
 server.requestTimeout = 30000;

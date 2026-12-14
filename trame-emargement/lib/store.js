@@ -203,19 +203,33 @@ class Store {
     if (found.expiresAt && Date.parse(found.expiresAt) < nowMs) return null;
     return found.sessionId;
   }
+  // Motif précis d'un refus de jeton formateur (code renvoyé au client).
+  tokenFailure(token, nowMs = Date.now()) {
+    const h = sha256(String(token));
+    const t = this.tokens.find((x) => x.hash === h);
+    if (!t) return 'lien_invalide';
+    if (t.revokedAt) return 'lien_revoque';
+    if (t.expiresAt && Date.parse(t.expiresAt) < nowMs) return 'lien_expire';
+    return 'lien_invalide';
+  }
 
-  // Enregistrement retenu : une correction explicite (la plus récente) prime ; sinon, parmi les
-  // enregistrements à horloge fiable, le plus ancien (signedAt, puis seq). Tout reste dans le journal.
+  // Enregistrement retenu : un événement « horloge_suspecte » ne prime jamais sur un autre. Parmi les candidats
+  // restants, la correction la plus récente (ordre de réception, seq — jamais l'heure de l'appareil) l'emporte ;
+  // sans correction, enregistrement à horloge la plus fiable, puis le plus ancien (signedAt, puis seq).
+  // Tout reste dans le journal.
   effective(sessionId, slotId, personId) {
     const recs = this.byKey.get(`${sessionId}|${slotId}|${personId}`);
     if (!recs || !recs.length) return null;
+    const suspect = (r) => (r.flags || []).includes('horloge_suspecte');
     const t = (r) => Date.parse(r.data.signedAt);
     const oldest = (a, b) => (score(a) - score(b)) || (t(a) - t(b)) || (a.seq - b.seq);
-    const newest = (a, b) => (score(a) - score(b)) || (t(b) - t(a)) || (b.seq - a.seq);
-    const corr = recs.filter((r) => r.data.correction === true).sort(newest);
-    const rest = recs.filter((r) => !corr.includes(r)).sort(oldest);
-    const all = [...corr, ...rest];
-    return { rec: all[0], count: all.length, all, corrected: corr.length > 0 };
+    const clean = recs.filter((r) => !suspect(r));
+    const pool = clean.length ? clean : recs;
+    const corr = pool.filter((r) => r.data.correction === true).sort((a, b) => b.seq - a.seq);
+    const rest = pool.filter((r) => !corr.includes(r)).sort(oldest);
+    const dropped = recs.filter((r) => !pool.includes(r)).sort(oldest);
+    const all = [...corr, ...rest, ...dropped];
+    return { rec: all[0], count: all.length, all, corrected: corr.length > 0 && all[0] === corr[0] };
   }
 }
 

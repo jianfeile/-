@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>巴黎车行租车管理</title>
+<meta name="claude:search" content="租车行的管理工具：登记每一单租车的客户、来源渠道、联系方式、用车日期和账单收款情况，用日历看每辆车哪些天被谁租走。上传罚单照片后自动读出车牌和违章时间，对出当时是哪位客户在开车并给出联系方式。Car rental management, fleet calendar, traffic fine matching.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 布局思路：顶部导航 + 单列工作区；状态用色块药丸表达；车牌做成法国牌照的样子 */
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --ink:#182030; --muted:#5b6677; --line:#dae0ea;
+  --accent:#2146c7; --accent-ink:#ffffff; --accent-soft:#e5ebfc;
+  --ok:#187a4a; --ok-soft:#dff3e7; --warn:#9a5600; --warn-soft:#fcefd6; --bad:#bd342a; --bad-soft:#fbe4e1;
+  --font: "IBM Plex Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono: "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#10141c; --surface:#19202b; --ink:#e7ebf2; --muted:#9aa6b8; --line:#2b3444;
+    --accent:#8aa4ff; --accent-ink:#0c1226; --accent-soft:#222d52;
+    --ok:#62d196; --ok-soft:#153526; --warn:#f0b45c; --warn-soft:#392b12; --bad:#ff8d82; --bad-soft:#401f1c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#10141c; --surface:#19202b; --ink:#e7ebf2; --muted:#9aa6b8; --line:#2b3444;
+  --accent:#8aa4ff; --accent-ink:#0c1226; --accent-soft:#222d52;
+  --ok:#62d196; --ok-soft:#153526; --warn:#f0b45c; --warn-soft:#392b12; --bad:#ff8d82; --bad-soft:#401f1c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{padding-top:env(safe-area-inset-top);background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.brand{font-size:17px;font-weight:600;display:flex;gap:8px;align-items:center;margin-right:auto}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+nav{display:flex;gap:2px;overflow-x:auto;width:100%;order:3}
+nav a{padding:9px 14px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--accent);border-bottom-color:var(--accent)}
+nav a .badge{margin-left:6px}
+
+main{max-width:1180px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toolbar .grow{flex:1 1 200px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.card>h2{font-size:15px;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.card>h2 .sub{font-weight:400;color:var(--muted);font-size:13px}
+.pad{padding:14px 16px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent);padding:5px 8px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:4px 10px;font-size:13px}
+
+input[type=text],input[type=search],input[type=tel],input[type=number],input[type=date],input[type=time],input[type=datetime-local],select,textarea{
+  width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:36px}
+textarea{resize:vertical;min-height:60px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+.f>span b{color:var(--bad);font-weight:500}
+.grid{display:grid;gap:10px 12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.span2{grid-column:1/-1}
+
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:500;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.plain{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.badge{display:inline-block;min-width:19px;text-align:center;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;padding:0 6px;line-height:19px}
+.plate{display:inline-flex;align-items:stretch;border:1.5px solid #1b1b1b;border-radius:5px;background:#fff;color:#111;font:600 13px/1 var(--mono);letter-spacing:.04em;overflow:hidden;white-space:nowrap;vertical-align:middle}
+.plate::before{content:"F";background:#1d3fa8;color:#fff;font:600 9px/1 var(--font);padding:0 3px;display:flex;align-items:flex-end;padding-bottom:3px}
+.plate span{padding:4px 6px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.tile .k{color:var(--muted);font-size:13px}
+.tile .v{font-size:26px;font-weight:600;line-height:1.2}
+.tile .v small{font-size:14px;color:var(--muted);font-weight:400}
+.tile.bad{border-left:4px solid var(--bad)} .tile.warn{border-left:4px solid var(--warn)} .tile.ok{border-left:4px solid var(--ok)} .tile.acc{border-left:4px solid var(--accent)}
+
+.list{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:1.3fr 1.5fr 1fr 1.3fr;gap:6px 16px;padding:12px 16px;border-top:1px solid var(--line);align-items:center;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.row:first-child{border-top:0}
+.row:hover{background:var(--accent-soft)}
+.row>div{min-width:0;overflow-wrap:anywhere}
+.row .name{font-weight:600;font-size:15.5px}
+.row.fine{grid-template-columns:64px 1.2fr 1.6fr 1.4fr}
+.row.task{grid-template-columns:auto 1fr auto;cursor:pointer}
+.thumb{width:64px;height:64px;border-radius:6px;object-fit:cover;border:1px solid var(--line);background:var(--bg)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding:16px}
+.step{border:1px dashed var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.step b{font-size:15px}
+@media (max-width:720px){
+  .row,.row.fine{grid-template-columns:1fr}
+  .row.fine{grid-template-columns:64px 1fr}
+  .row.fine>div:nth-child(n+3){grid-column:1/-1}
+}
+
+.drop{border:2px dashed var(--accent);border-radius:var(--radius);background:var(--accent-soft);padding:22px 16px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.drop.over{background:var(--surface)}
+.drop h2{font-size:17px}
+
+/* 日历 */
+.gwrap{overflow-x:auto}
+.g{min-width:var(--gw);display:grid;grid-template-columns:128px 1fr}
+.g .lab{position:sticky;left:0;z-index:2;background:var(--surface);border-right:1px solid var(--line);border-top:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:46px;font-size:12.5px;color:var(--muted)}
+.g .lab.hd{border-top:0;min-height:0}
+.g .days{display:grid;grid-template-columns:repeat(var(--n),1fr)}
+.g .days div{text-align:center;font-size:12px;color:var(--muted);padding:6px 0;border-left:1px solid var(--line);line-height:1.25}
+.g .days div b{display:block;color:var(--ink);font-size:13.5px;font-weight:500}
+.g .days div.we{background:var(--bg)}
+.g .days div.td{background:var(--accent);color:var(--accent-ink)} .g .days div.td b{color:var(--accent-ink)}
+.g .track{position:relative;border-top:1px solid var(--line);background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(100%/var(--n)) 100%}
+.g .now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:0}
+.bar{z-index:1;position:absolute;top:7px;bottom:7px;border-radius:6px;background:var(--accent);color:var(--accent-ink);border:0;padding:0 7px;font-size:12.5px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-width:6px}
+.bar.unpaid{background:var(--warn-soft);color:var(--warn);box-shadow:inset 0 0 0 1.5px var(--warn)}
+.bar.past{opacity:.6}
+.fdot{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bad);border:2px solid var(--surface);z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+
+/* 弹窗 */
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(760px,calc(100vw - 20px));max-height:calc(100vh - 20px)}
+dialog::backdrop{background:rgba(8,12,20,.55)}
+dialog form{display:flex;flex-direction:column;max-height:calc(100vh - 22px)}
+.dh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dh h2{font-size:17px;margin-right:auto}
+.db{padding:16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.df .sp{flex:1}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+legend{font-weight:600;padding:0;margin-bottom:2px;font-size:14px}
+.item{display:grid;grid-template-columns:1.6fr 110px auto 120px auto;gap:8px;align-items:center}
+.item label.chk{display:flex;gap:5px;align-items:center;white-space:nowrap;font-size:13.5px}
+@media (max-width:560px){.item{grid-template-columns:1fr 100px;padding-bottom:8px;border-bottom:1px dashed var(--line)}}
+.note{border-radius:8px;padding:10px 12px;background:var(--accent-soft);font-size:14px}
+.note.ok{background:var(--ok-soft)} .note.warn{background:var(--warn-soft)} .note.bad{background:var(--bad-soft)}
+.note h3{font-size:16px;margin-bottom:4px}
+.note .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fineimg{max-width:100%;max-height:340px;border-radius:8px;border:1px solid var(--line);display:block;margin:0 auto}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;z-index:99;max-width:calc(100vw - 32px);font-size:14px}
+#banner{background:var(--warn-soft);color:var(--warn);padding:8px 16px;text-align:center;font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.row,.btn{transition:background .12s,border-color .12s}}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.dt>*,.two>*,.calc>*{min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:38px;color:var(--ink)}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dt{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+.calc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--ink);font-size:15px}
+.calc input{width:92px}
+.total{font-size:22px;font-weight:600}
+.xrow{display:grid;grid-template-columns:1fr 100px auto;gap:8px;align-items:center}
+details.more{border-top:1px solid var(--line);padding-top:8px}
+details.more summary{cursor:pointer;color:var(--accent);font-weight:500;padding:6px 0}
+details.more .in{display:flex;flex-direction:column;gap:12px;padding-top:8px}
+.acts2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+div.row{cursor:pointer}
+@media (max-width:720px){
+  body{font-size:16px}
+  input,select,textarea{font-size:16px!important;min-height:44px!important}
+  input[type=checkbox]{min-height:0!important}
+  .btn{min-height:42px} .btn.sm{min-height:38px}
+  .top-in{padding-bottom:10px}
+  nav{padding-bottom:env(safe-area-inset-bottom);position:fixed;bottom:0;left:0;right:0;width:auto;background:var(--surface);border-top:1px solid var(--line);z-index:6;overflow:visible;gap:0}
+  nav a{flex:1;text-align:center;padding:13px 2px;border-bottom:0;border-top:2px solid transparent}
+  nav a.on{border-top-color:var(--accent)}
+  main{padding:12px 12px 96px}
+  dialog{width:100vw!important;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0}
+  dialog form{height:100%;max-height:none}
+  #dlg-confirm form{height:auto}
+  .db{flex:1;padding:14px}
+  dialog:not(#dlg-confirm) .dh{padding-top:calc(12px + env(safe-area-inset-top))}
+  .df{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+  .df{padding:10px 14px}
+  .df .btn.primary{flex:1}
+  #dlg-confirm{height:fit-content;margin:auto;width:calc(100vw - 32px)!important;border-radius:14px;border:1px solid var(--line)}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:10px 12px} .tile .v{font-size:21px}
+  .row{padding:12px}
+  .row.task{grid-template-columns:auto 1fr}
+  .row.task>.btn{display:none}
+  #toast{bottom:76px}
+  .g{grid-template-columns:104px 1fr}
+  .g .lab{padding:6px}
+  .g .lab .plate{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">巴黎车行 <small>租车管理</small></div>
+    <button class="btn" id="btn-new-fine" type="button">上传罚单</button>
+    <button class="btn primary" id="btn-new-rental" type="button">＋ 新租单</button>
+    <nav id="nav">
+      <a href="#overview" data-v="overview">总览</a>
+      <a href="#calendar" data-v="calendar">日历</a>
+      <a href="#rentals" data-v="rentals">租单</a>
+      <a href="#fines" data-v="fines">罚单<span class="badge" id="nav-fines" hidden></span></a>
+      <a href="#cars" data-v="cars">车辆</a>
+    </nav>
+  </div>
+</header>
+<div id="banner" hidden></div>
+<main>
+  <div class="toolbar" id="toolbar"></div>
+  <div id="content"><div class="card empty">正在读取数据…</div></div>
+</main>
+<input type="file" id="file" accept="image/*,application/pdf" hidden>
+<datalist id="namelist"></datalist>
+
+<!-- 租单 -->
+<dialog id="dlg-rental"><form id="form-rental">
+  <div class="dh"><h2 id="r-title">新租单</h2><button class="btn ghost" type="button" data-close>关闭</button></div>
+  <div class="db">
+    <label class="f"><span>谁租的 <b>*</b></span><input type="text" id="r-name" list="namelist" required placeholder="例如：王导" autocomplete="off"></label>
+    <div class="f"><span>从哪儿来的</span><div class="chips" id="r-source"></div>
+      <input type="text" id="r-sourceNote" placeholder="介绍人 / 哪个群（可不填）" aria-label="来源备注"></div>
+    <div class="two">
+      <label class="f"><span>微信号</span><input type="text" id="r-wechat" autocomplete="off" autocapitalize="off"></label>
+      <label class="f"><span>电话</span><input type="tel" id="r-phone" placeholder="+33 6 …" autocomplete="off"></label>
+    </div>
+    <div class="f"><span>哪辆车</span><div class="chips" id="r-vehicle"></div><span class="small" id="r-nocar" hidden>没选车的话，这一单不会出现在日历里，罚单也对不到它。</span></div>
+    <div class="f"><span>取车</span><div class="dt"><input type="date" id="r-sd" required aria-label="取车日期"><select id="r-st" aria-label="取车时间"></select></div></div>
+    <div class="f"><span>租几天（点一下自动算还车日期）</span><div class="chips" id="r-dur"></div></div>
+    <div class="f"><span>还车</span><div class="dt"><input type="date" id="r-ed" required aria-label="还车日期"><select id="r-et" aria-label="还车时间"></select></div></div>
+    <div class="note warn" id="r-conflict" hidden></div>
+    <div class="f"><span>租金（天数可以直接改，只影响价钱）</span>
+      <div class="calc"><span>每天 €</span><input type="number" id="r-rate" min="0" step="0.01" inputmode="decimal" aria-label="每天多少欧元"><span>×</span><input type="number" id="r-days" min="1" step="1" inputmode="numeric" aria-label="天数" style="width:68px"><span>天 =</span><span class="total num" id="r-total"></span></div>
+      <div class="muted small" id="r-totalsub"></div></div>
+    <div class="f"><span>已经收了多少</span>
+      <div class="calc"><span>€</span><input type="number" id="r-paid" min="0" step="0.01" inputmode="decimal" aria-label="已收金额"><button class="btn sm" type="button" id="r-payall">全部收齐</button><span class="pill" id="r-due"></span></div></div>
+    <fieldset id="r-fines-box" hidden><legend>这一单的罚单</legend><div id="r-fines" class="tags"></div></fieldset>
+    <details class="more" id="r-more"><summary>其他费用、押金、备注</summary><div class="in">
+      <div class="f"><span>其他费用（超公里、油费、清洁、罚单…）</span><div id="r-extras" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div><button class="btn sm" type="button" id="r-addextra">＋ 加一项</button></div></div>
+      <div class="two">
+        <label class="f"><span>押金 €</span><input type="number" id="r-deposit" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="f"><span>押金状态</span><select id="r-depositStatus"><option value="none">没收押金</option><option value="held">已收，未退</option><option value="returned">已退还</option></select></label>
+      </div>
+      <label class="f"><span>备注</span><textarea id="r-note" rows="2"></textarea></label>
+    </div></details>
+  </div>
+  <div class="df"><button class="btn danger" type="button" id="r-delete">删除</button><span class="sp"></span><button class="btn" type="button" data-close>取消</button><button class="btn primary" type="submit">保存</button></div>
+</form></dialog>
+
+<!-- 罚单 -->
+<dialog id="dlg-fine"><form id="form-fine">
+  <div class="dh"><h2 id="f-title">罚单</h2><button class="btn ghost" type="button" data-close>关闭</button></div>
+  <div class="db">
+    <img id="f-img" class="fineimg" alt="罚单照片" hidden>
+    <div class="note" id="f-ai" hidden></div>
+    <div class="note" id="f-match"></div>
+    <div class="two">
+      <label class="f"><span>车牌 <b>*</b></span><input type="text" id="f-plate" required placeholder="AB-123-CD" autocomplete="off" autocapitalize="characters"></label>
+      <label class="f"><span>金额 €</span><input type="number" id="f-amount" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="f"><span>违章日期 <b>*</b></span><input type="date" id="f-date" required></label>
+      <label class="f"><span>违章时间</span><input type="time" id="f-time"></label>
+    </div>
+    <label class="f"><span>违章内容</span><input type="text" id="f-offence" placeholder="例如：超速 / 违停"></label>
+    <label class="f"><span>处理进度</span><select id="f-status"><option value="todo">待联系客户</option><option value="notified">已通知客户</option><option value="designated">已指认驾驶人</option><option value="paid">客户已付</option><option value="ours">车行自己承担</option></select></label>
+    <details class="more"><summary>地点、编号、手动指定是谁</summary><div class="in">
+      <label class="f"><span>地点</span><input type="text" id="f-place"></label>
+      <div class="two">
+        <label class="f"><span>罚单编号</span><input type="text" id="f-no" autocomplete="off"></label>
+        <label class="f"><span>开具日期</span><input type="date" id="f-noticeDate"></label>
+      </div>
+      <div class="two" style="grid-template-columns:1fr 1fr 1fr">
+        <label class="f"><span>扣几分</span><input type="number" id="f-points" min="0" step="1" inputmode="numeric"></label>
+        <label class="f"><span>早付金额 €</span><input type="number" id="f-reduced" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="f"><span>逾期金额 €</span><input type="number" id="f-major" min="0" step="0.01" inputmode="decimal"></label>
+      </div>
+      <label class="f"><span>归到哪一单</span><select id="f-rental"></select></label>
+      <label class="f"><span>备注</span><input type="text" id="f-note"></label>
+    </div></details>
+  </div>
+  <div class="df"><button class="btn danger" type="button" id="f-delete">删除</button><span class="sp"></span><button class="btn" type="button" data-close>取消</button><button class="btn primary" type="submit" id="f-save">保存</button></div>
+</form></dialog>
+
+<!-- 车辆 -->
+<dialog id="dlg-car" style="width:min(460px,calc(100vw - 20px))"><form id="form-car">
+  <div class="dh"><h2 id="c-title">添加车辆</h2><button class="btn ghost" type="button" data-close>关闭</button></div>
+  <div class="db">
+    <label class="f"><span>车牌 <b>*</b></span><input type="text" id="c-plate" required placeholder="AB-123-CD" autocomplete="off"></label>
+    <label class="f"><span>车型</span><input type="text" id="c-model" placeholder="例如：奔驰 V-Class 7 座"></label>
+    <label class="f"><span>备注</span><input type="text" id="c-note"></label>
+  </div>
+  <div class="df"><button class="btn danger" type="button" id="c-delete">删除车辆</button><span class="sp"></span><button class="btn" type="button" data-close>取消</button><button class="btn primary" type="submit">保存</button></div>
+</form></dialog>
+
+<dialog id="dlg-confirm" style="width:min(420px,calc(100vw - 20px))"><form method="dialog">
+  <div class="db"><div id="cf-text"></div><textarea id="cf-copy" rows="6" readonly hidden></textarea></div>
+  <div class="df"><span class="sp"></span><button class="btn" value="no" id="cf-no">取消</button><button class="btn primary" value="yes" id="cf-yes">确定</button></div>
+</form></dialog>
+<div id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="backend.js"></script>
+<script>
+"use strict";
+/* ---------- 小工具 ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style") el.style.cssText = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(9)) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  return el;
+}
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => ymd(new Date());
+const nowStr = () => { const d = new Date(); return ymd(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+function fmtD(s) { if (!s) return "—"; const [y, m, d] = s.slice(0, 10).split("-").map(Number); return (y !== new Date().getFullYear() ? y + "年" : "") + m + "月" + d + "日"; }
+function fmtDT(s) { if (!s) return "—"; return fmtD(s) + (s.length > 10 ? " " + s.slice(11, 16) : ""); }
+const eurF = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const eur = n => eurF.format(Number(n) || 0);
+const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : 0; };
+const normPlate = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const rid = () => Math.random().toString(36).slice(2, 10);
+function lev(a, b) { // 编辑距离，用来容忍识别错一个字符
+  if (Math.abs(a.length - b.length) > 1) return 9;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp[a.length][b.length];
+}
+let toastT;
+function toast(msg) { const t = $("#toast"), ds = [...document.querySelectorAll("dialog[open]")]; (ds.find(d => d.id === "dlg-confirm") || ds[0] || document.body).append(t); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3800); }
+function ask(text, yes) { // 页面内确认框
+  return new Promise(res => {
+    const d = $("#dlg-confirm"); $("#cf-text").textContent = text; $("#cf-copy").hidden = true; $("#cf-no").hidden = false; $("#cf-yes").textContent = yes || "确定";
+    d.onclose = () => res(d.returnValue === "yes"); d.returnValue = "no"; d.showModal();
+  });
+}
+async function copyText(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg || "已复制，可以直接粘贴到微信"); }
+  catch (e) { const d = $("#dlg-confirm"); $("#cf-text").textContent = "长按或全选下面的文字复制："; const ta = $("#cf-copy"); ta.hidden = false; ta.value = text; $("#cf-no").hidden = true; $("#cf-yes").textContent = "好"; d.onclose = null; d.showModal(); ta.select(); }
+}
+const plateEl = p => h("span", { class: "plate" }, h("span", null, p || "?"));
+
+/* ---------- 数据 ---------- */
+const S = { vehicles: [], rentals: [], fines: [], loaded: {}, view: "overview", month: today().slice(0, 7), q: "", filter: "all", fq: "open" };
+let downloads = null; let db = null, sample = null, assets = null, canImages = false, maxImages = 1, aiDone; const aiReady = new Promise(r => aiDone = r);
+const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+const assetSrc = (img, id) => { const f = window.claude && window.claude.assetUrl; if (f) f(id).then(u => { img.src = u; }).catch(() => { }); else img.src = "/_blob/" + id; }; // 独立网站版由 backend.js 提供照片地址
+const vehicleById = id => S.vehicles.find(v => v.id === id);
+const rentalById = id => S.rentals.find(r => r.id === id);
+const r2 = n => Math.round(n * 100) / 100;
+const billOf = r => { // 新格式：日租金 × 天数 + 其他费用；旧格式：逐项账单
+  let total, paid;
+  if (r.dailyRate == null && r.items) { total = r.items.reduce((s, i) => s + num(i.amount), 0); paid = r.items.reduce((s, i) => s + (i.paid ? num(i.amount) : 0), 0); }
+  else { total = num(r.days) * num(r.dailyRate) + (r.extras || []).reduce((s, x) => s + num(x.amount), 0); paid = num(r.paidAmount); }
+  return { total: r2(total), paid: r2(paid), due: r2(total - paid) };
+};
+function contactBtns(r) {
+  const a = [];
+  if (r.wechat) a.push(h("button", { class: "btn sm", type: "button", onclick: e => { e.stopPropagation(); copyText(r.wechat, "微信号已复制，到微信里粘贴搜索"); } }, "复制微信号"));
+  if (r.phone) a.push(h("a", { class: "btn sm", href: "tel:" + r.phone.replace(/[^\d+]/g, ""), onclick: e => e.stopPropagation() }, "打电话"));
+  return a.length ? h("div", { class: "acts2" }, a) : null;
+}
+const rowDiv = (cls, fn, ...kids) => h("div", { class: cls, role: "button", tabindex: "0", onclick: fn, onkeydown: e => { if (e.key === "Enter" && e.target === e.currentTarget) fn(); } }, ...kids);
+function payPill(r) { const b = billOf(r); if (!b.total) return h("span", { class: "pill plain" }, "没填价格"); if (b.due <= 0) return h("span", { class: "pill ok" }, "已收齐 " + eur(b.total)); if (b.paid > 0) return h("span", { class: "pill warn" }, "还欠 " + eur(b.due) + " / " + eur(b.total)); return h("span", { class: "pill bad" }, "未付 " + eur(b.total)); }
+function phase(r) { const n = nowStr(); return n < r.start ? "soon" : n > r.end ? "done" : "live"; }
+const phaseName = { soon: "未开始", live: "用车中", done: "已还车" };
+function contactOf(r) { const a = []; if (r.wechat) a.push("微信 " + r.wechat); if (r.phone) a.push("电话 " + r.phone); if (r.contact) a.push(r.contact); return a.join(" · ") || "没留联系方式"; }
+
+/* 罚单对人：车牌 → 车 → 违章时刻落在哪一单的租期里 */
+function findVehicle(plate) {
+  const n = normPlate(plate); if (!n) return null;
+  const v = S.vehicles.find(x => normPlate(x.plate) === n); if (v) return { v, exact: true };
+  const near = S.vehicles.filter(x => lev(normPlate(x.plate), n) <= 1);
+  return near.length === 1 ? { v: near[0], exact: false } : null;
+}
+function matchFine(f) {
+  if (f.rentalId === "-") return { kind: "none" };
+  if (f.rentalId) { const r = rentalById(f.rentalId); if (r) return { kind: "manual", rental: r, vehicle: vehicleById(r.vehicleId) }; }
+  if (!normPlate(f.plate) || !f.date) return { kind: "incomplete" };
+  const fv = findVehicle(f.plate); if (!fv) return { kind: "novehicle" };
+  const mine = S.rentals.filter(r => r.vehicleId === fv.v.id && r.start && r.end);
+  const sameDay = mine.filter(r => r.start.slice(0, 10) <= f.date && f.date <= r.end.slice(0, 10));
+  const at = f.time ? f.date + "T" + f.time : null;
+  const hit = at ? mine.filter(r => r.start <= at && at <= r.end) : sameDay;
+  const base = { vehicle: fv.v, exact: fv.exact };
+  if (hit.length === 1) return { kind: "hit", rental: hit[0], ...base };
+  if (hit.length > 1) return { kind: "multi", list: hit, ...base };
+  if (sameDay.length) return { kind: "near", list: sameDay, ...base };
+  return { kind: "norental", ...base };
+}
+const fineRental = f => { const m = matchFine(f); return (m.kind === "hit" || m.kind === "manual") ? m.rental : null; };
+const FSTAT = { todo: ["待联系客户", "bad"], notified: ["已通知客户", "warn"], designated: ["已指认驾驶人", ""], paid: ["客户已付", "ok"], ours: ["车行自己承担", "plain"] };
+function fineMessage(f, r) {
+  const v = vehicleById(r.vehicleId);
+  return "您好 " + r.name + "，您在 " + fmtDT(r.start) + " 至 " + fmtDT(r.end) + " 租用的车辆（车牌 " + ((v && v.plate) || f.plate) + "）收到一张罚单：\n" +
+    "· 违章时间：" + fmtD(f.date) + (f.time ? " " + f.time : "") + "\n" + (f.place ? "· 地点：" + f.place + "\n" : "") + (f.offence ? "· 内容：" + f.offence + "\n" : "") +
+    (f.amount ? "· 金额：" + eur(f.amount) + (f.amountReduced && f.noticeDate ? "（" + fmtD(plusDays(f.noticeDate, 15)) + " 前付只要 " + eur(f.amountReduced) + (f.amountMajor ? "，逾期涨到 " + eur(f.amountMajor) : "") + "）" : "") + "\n" : "") + (f.points ? "· 扣分：" + f.points + " 分\n" : "") + (f.noticeNo ? "· 罚单编号：" + f.noticeNo + "\n" : "") + "麻烦您尽快处理，谢谢！";
+}
+function plusDays(s, n) { const d = new Date(s + "T12:00"); d.setDate(d.getDate() + n); return ymd(d); }
+function deadline(f) { return f.noticeDate ? plusDays(f.noticeDate, 45) : null; }
+function payTerms(f) { // 法国罚单：15 天内早付减免，45 天后加罚
+  const a = []; if (f.points) a.push("扣 " + f.points + " 分");
+  if (f.noticeDate) { if (f.amountReduced) a.push(fmtD(plusDays(f.noticeDate, 15)) + " 前付只要 " + eur(f.amountReduced) + "（网上付可到 " + fmtD(plusDays(f.noticeDate, 30)) + "）"); a.push(fmtD(plusDays(f.noticeDate, 45)) + " 后不付不申诉" + (f.amountMajor ? "涨到 " + eur(f.amountMajor) : "会加罚")); }
+  return a;
+}
+
+/* ---------- 渲染 ---------- */
+function setView(v) { S.view = ["overview", "calendar", "rentals", "fines", "cars"].includes(v) ? v : "overview"; for (const a of document.querySelectorAll("#nav a")) a.classList.toggle("on", a.dataset.v === S.view); renderToolbar(); render(); }
+function renderToolbar() {
+  const t = $("#toolbar"); t.replaceChildren(); t.hidden = false;
+  if (S.view === "rentals") {
+    const q = h("input", { type: "search", id: "q", class: "grow", placeholder: "搜姓名、微信、电话、车牌…", value: S.q, oninput: e => { S.q = e.target.value; render(); } });
+    const sel = h("select", { id: "flt", style: "width:auto", onchange: e => { S.filter = e.target.value; render(); } },
+      [["all", "全部"], ["live", "用车中"], ["soon", "未开始"], ["due", "还没付清"], ["done", "已还车"]].map(([v, l]) => h("option", { value: v, selected: S.filter === v }, l)));
+    t.append(q, sel);
+    if (downloads) t.append(h("button", { class: "btn", type: "button", onclick: exportCsv }, "导出表格"));
+  } else if (S.view === "calendar") {
+    t.append(h("button", { class: "btn", type: "button", onclick: () => shiftMonth(-1) }, "‹ 上月"), h("h2", { id: "mlabel", style: "font-size:17px;min-width:110px;text-align:center" }),
+      h("button", { class: "btn", type: "button", onclick: () => shiftMonth(1) }, "下月 ›"), h("button", { class: "btn ghost", type: "button", onclick: () => { S.month = today().slice(0, 7); render(); } }, "回到本月"));
+  } else if (S.view === "fines") {
+    t.append(h("select", { id: "fflt", style: "width:auto", onchange: e => { S.fq = e.target.value; render(); } },
+      [["open", "还没处理完的"], ["all", "全部罚单"]].map(([v, l]) => h("option", { value: v, selected: S.fq === v }, l))));
+  } else if (S.view === "cars") {
+    t.append(h("button", { class: "btn primary", type: "button", onclick: () => openCar() }, "＋ 添加车辆"));
+  } else t.hidden = true;
+}
+function shiftMonth(d) { const [y, m] = S.month.split("-").map(Number); const n = new Date(y, m - 1 + d, 1); S.month = ymd(n).slice(0, 7); render(); }
+
+function render() {
+  const c = $("#content");
+  const open = S.fines.filter(f => (f.status || "todo") === "todo").length;
+  const nb = $("#nav-fines"); nb.hidden = !open; nb.textContent = open;
+  if (!db && S.loaded.nodb) { c.replaceChildren(h("div", { class: "card empty" }, "连不上数据存储。请在 Claude 里登录后打开这个页面。")); return; }
+  if (!(S.loaded.vehicles && S.loaded.rentals && S.loaded.fines) && !S.vehicles.length && !S.rentals.length && !S.fines.length) {
+    c.replaceChildren(h("div", { class: "card empty" }, S.loaded.slow ? "数据暂时读不到，网络恢复后会自动出现。" : "正在读取数据…")); return;
+  }
+  c.replaceChildren(({ overview: vOverview, calendar: vCalendar, rentals: vRentals, fines: vFines, cars: vCars })[S.view]());
+  for (const w of c.querySelectorAll(".gwrap")) { const t = w.querySelector(".days .td"); if (t) w.scrollLeft += t.getBoundingClientRect().left - w.getBoundingClientRect().left - w.querySelector(".lab").offsetWidth - 40; } // 窄屏时把今天滚到眼前
+}
+
+function gantt(startYmd, days) {
+  const rs = new Date(startYmd + "T00:00"), span = days * 864e5, re = new Date(rs.getTime() + span), td = today();
+  const g = h("div", { class: "g", style: "--n:" + days + ";--gw:" + (128 + days * 38) + "px" });
+  const hd = h("div", { class: "days" });
+  for (let i = 0; i < days; i++) { const d = new Date(rs.getFullYear(), rs.getMonth(), rs.getDate() + i); const wd = d.getDay(); hd.append(h("div", { class: (ymd(d) === td ? "td" : (wd === 0 || wd === 6) ? "we" : "") }, h("b", null, d.getDate()), "日一二三四五六"[wd])); }
+  g.append(h("div", { class: "lab hd" }, "车辆"), hd);
+  const rows = S.vehicles.slice().sort((a, b) => (a.plate || "").localeCompare(b.plate || "")).map(v => ({ v, rs: S.rentals.filter(r => r.vehicleId === v.id) }));
+  const loose = S.rentals.filter(r => !vehicleById(r.vehicleId)); if (loose.length) rows.push({ v: null, rs: loose });
+  const now = new Date();
+  for (const row of rows) {
+    const tr = h("div", { class: "track" });
+    if (now >= rs && now < re) tr.append(h("div", { class: "now", style: "left:" + ((now - rs) / span * 100) + "%" }));
+    for (const r of row.rs) {
+      if (!r.start || !r.end) continue; const s = new Date(r.start), e = new Date(r.end); if (e <= rs || s >= re) continue;
+      const l = Math.max(0, (s - rs) / span * 100), w = Math.min(100, (e - rs) / span * 100) - l;
+      const b = billOf(r);
+      tr.append(h("button", { class: "bar" + (b.due > 0 ? " unpaid" : "") + (phase(r) === "done" ? " past" : ""), type: "button", style: "left:" + l + "%;width:" + w + "%", title: r.name + "  " + fmtDT(r.start) + " → " + fmtDT(r.end), onclick: () => openRental(r) }, r.name));
+    }
+    if (row.v) for (const f of S.fines) {
+      const fv = findVehicle(f.plate); if (!fv || fv.v.id !== row.v.id || !f.date) continue; const t = new Date(f.date + "T" + (f.time || "12:00")); if (t < rs || t >= re) continue;
+      tr.append(h("span", { class: "fdot", style: "left:" + ((t - rs) / span * 100) + "%", title: "罚单 " + fmtD(f.date) + " " + (f.offence || "") }));
+    }
+    g.append(h("div", { class: "lab" }, row.v ? [plateEl(row.v.plate), h("span", null, row.v.model || "")] : "未指定车辆"), tr);
+  }
+  return h("div", null, h("div", { class: "gwrap" }, g), h("div", { class: "legend" },
+    h("span", null, h("i", { style: "background:var(--accent)" }), "已付清"), h("span", null, h("i", { style: "background:var(--warn-soft);box-shadow:inset 0 0 0 1.5px var(--warn)" }), "还有钱没收"),
+    h("span", null, h("i", { style: "background:var(--bad);width:10px;border-radius:50%" }), "当天有罚单"), h("span", null, h("i", { style: "background:var(--bad);width:2px" }), "现在")));
+}
+
+function guide() {
+  return h("div", { class: "card" }, h("h2", null, "三步开始用"), h("div", { class: "steps" },
+    h("div", { class: "step" }, h("b", null, "1. 录入车辆"), h("span", { class: "muted small" }, "把车行每辆车的车牌填进来。罚单就是靠车牌对上人的。"), h("button", { class: "btn primary", type: "button", onclick: () => openCar() }, "添加车辆")),
+    h("div", { class: "step" }, h("b", null, "2. 每租一单记一笔"), h("span", { class: "muted small" }, "谁租的、从哪儿来的、微信电话、租几天、每天多少钱、收了多少。"), h("button", { class: "btn", type: "button", onclick: () => openRental() }, "新租单")),
+    h("div", { class: "step" }, h("b", null, "3. 收到罚单就拍照上传"), h("span", { class: "muted small" }, "自动读出车牌和违章时间，告诉你当时是谁在开、怎么联系他。"), h("button", { class: "btn", type: "button", onclick: () => $("#file").click() }, "上传罚单"))));
+}
+
+function vOverview() {
+  const box = h("div", { style: "display:flex;flex-direction:column;gap:16px" });
+  if (!S.vehicles.length && !S.rentals.length) { box.append(guide()); return box; }
+  const td = today(), live = S.rentals.filter(r => phase(r) === "live");
+  const due = S.rentals.filter(r => billOf(r).due > 0), dueSum = due.reduce((s, r) => s + billOf(r).due, 0);
+  const todo = S.fines.filter(f => (f.status || "todo") === "todo");
+  const dep = S.rentals.filter(r => r.depositStatus === "held" && phase(r) === "done");
+  box.append(h("div", { class: "tiles" },
+    h("div", { class: "tile acc" }, h("span", { class: "k" }, "现在在外面的车"), h("span", { class: "v num" }, live.length, h("small", null, " / " + S.vehicles.length + " 辆"))),
+    h("div", { class: "tile " + (dueSum ? "warn" : "ok") }, h("span", { class: "k" }, "还没收到的钱"), h("span", { class: "v num" }, eur(dueSum), h("small", null, due.length ? " · " + due.length + " 单" : ""))),
+    h("div", { class: "tile " + (todo.length ? "bad" : "ok") }, h("span", { class: "k" }, "要联系客户的罚单"), h("span", { class: "v num" }, todo.length, h("small", null, " 张"))),
+    h("div", { class: "tile " + (dep.length ? "warn" : "ok") }, h("span", { class: "k" }, "已还车、押金没退"), h("span", { class: "v num" }, dep.length, h("small", null, " 单")))));
+  const tasks = [];
+  for (const f of todo) { const r = fineRental(f); tasks.push(h("button", { class: "row task", type: "button", onclick: () => openFine(f) }, h("span", { class: "pill bad" }, "罚单"), h("div", null, h("div", { class: "name" }, r ? "联系 " + r.name + "：" + contactOf(r) : "这张罚单还没对上人"), h("div", { class: "muted small" }, (f.plate || "") + " · " + fmtD(f.date) + (f.time ? " " + f.time : "") + " · " + (f.offence || "违章") + (f.amount ? " · " + eur(f.amount) : ""))), h("span", { class: "btn sm" }, "查看"))); }
+  for (const r of S.rentals) { if (r.start.slice(0, 10) === td && phase(r) === "soon") tasks.push(taskRow(r, "今天取车", "", fmtDT(r.start) + " 取车")); if (r.end.slice(0, 10) === td && phase(r) === "live") tasks.push(taskRow(r, "今天还车", "", fmtDT(r.end) + " 还车")); }
+  for (const r of due.filter(r => phase(r) === "done")) tasks.push(taskRow(r, "欠款", "warn", "已还车，还欠 " + eur(billOf(r).due)));
+  for (const r of dep) tasks.push(taskRow(r, "押金", "warn", "押金 " + eur(r.deposit) + " 还没退"));
+  box.append(h("div", { class: "card" }, h("h2", null, "现在要处理的事", h("span", { class: "sub" }, tasks.length ? tasks.length + " 件" : "")), tasks.length ? h("div", { class: "list" }, tasks) : h("div", { class: "empty" }, "没有要处理的事。")));
+  const st = new Date(); st.setDate(st.getDate() - 2);
+  box.append(h("div", { class: "card" }, h("h2", null, "这两周的用车", h("a", { href: "#calendar", class: "sub" }, "看整月")), S.vehicles.length ? gantt(ymd(st), 16) : h("div", { class: "empty" }, "先添加车辆，才能看到每辆车的用车情况。")));
+  return box;
+}
+function taskRow(r, tag, cls, text) { const v = vehicleById(r.vehicleId); return h("button", { class: "row task", type: "button", onclick: () => openRental(r) }, h("span", { class: "pill " + cls }, tag), h("div", null, h("div", { class: "name" }, r.name + " · " + text), h("div", { class: "muted small" }, (v ? v.plate + " · " : "") + contactOf(r))), h("span", { class: "btn sm" }, "打开")); }
+
+function vCalendar() {
+  const [y, m] = S.month.split("-").map(Number); const ml = $("#mlabel"); if (ml) ml.textContent = y + "年" + m + "月";
+  if (!S.vehicles.length) return h("div", { class: "card empty" }, "还没有车辆。到“车辆”里添加后，这里会显示每辆车哪些天被谁租走。");
+  return h("div", { class: "card" }, gantt(S.month + "-01", new Date(y, m, 0).getDate()));
+}
+
+function rentalRow(r) {
+  const v = vehicleById(r.vehicleId), ph = phase(r), nf = S.fines.filter(f => { const x = fineRental(f); return x && x.id === r.id; }).length;
+  return rowDiv("row", () => openRental(r),
+    h("div", null, h("div", { class: "name" }, r.name), h("div", { class: "small muted" }, "来自" + (r.source || "?") + (r.sourceNote ? "（" + r.sourceNote + "）" : ""))),
+    h("div", null, h("div", { class: "tags" }, v ? plateEl(v.plate) : h("span", { class: "pill plain" }, "车未定"), h("span", { class: "pill " + (ph === "live" ? "ok" : "plain") }, phaseName[ph])), h("div", { class: "small num", style: "margin-top:4px" }, fmtDT(r.start) + " → " + fmtDT(r.end) + (r.days ? "（" + r.days + " 天）" : ""))),
+    h("div", { class: "tags" }, payPill(r), r.depositStatus === "held" ? h("span", { class: "pill plain" }, "押金 " + eur(r.deposit)) : null, nf ? h("span", { class: "pill bad" }, nf + " 张罚单") : null),
+    h("div", { class: "small" }, contactOf(r), contactBtns(r)));
+}
+function vRentals() {
+  if (!S.rentals.length) return h("div", { class: "card empty" }, "还没有租单。点右上角“＋ 新租单”登记第一单。");
+  const q = S.q.trim().toLowerCase(), qp = normPlate(q);
+  let list = S.rentals.filter(r => {
+    if (S.filter === "due" ? billOf(r).due <= 0 : (S.filter !== "all" && phase(r) !== S.filter)) return false;
+    if (!q) return true; const v = vehicleById(r.vehicleId);
+    return [r.name, r.wechat, r.phone, r.sourceNote, r.source, r.note].some(x => x && String(x).toLowerCase().includes(q)) || (qp && v && normPlate(v.plate).includes(qp));
+  }).sort((a, b) => b.start.localeCompare(a.start));
+  const b = list.reduce((s, r) => { const x = billOf(r); s.t += x.total; s.d += x.due; return s; }, { t: 0, d: 0 });
+  return h("div", { class: "card" }, h("h2", null, list.length + " 单", h("span", { class: "sub num" }, "合计 " + eur(b.t) + (b.d > 0 ? "，其中 " + eur(b.d) + " 还没收" : "，全部收齐"))), list.length ? h("div", { class: "list" }, list.map(rentalRow)) : h("div", { class: "empty" }, "没有符合条件的租单。"));
+}
+
+function fineRow(f) {
+  const m = matchFine(f), r = (m.kind === "hit" || m.kind === "manual") ? m.rental : null, st = FSTAT[f.status || "todo"], dl = deadline(f);
+  const img = f.assetId ? h("img", { class: "thumb", alt: "", loading: "lazy", onerror: e => e.target.style.visibility = "hidden" }) : h("div", { class: "thumb" }); if (f.assetId) assetSrc(img, f.assetId);
+  const who = r ? [h("div", { class: "name" }, r.name), h("div", { class: "small" }, contactOf(r))]
+    : [h("div", { class: "name" }, m.kind === "novehicle" ? "车牌不在车行名单里" : m.kind === "none" ? "不属于任何租单" : m.kind === "norental" ? "那天没有租出记录" : "还没对上人"), h("div", { class: "small muted" }, "点开处理")];
+  return h("button", { class: "row fine", type: "button", onclick: () => openFine(f) }, img,
+    h("div", null, h("div", { class: "tags" }, plateEl(f.plate)), h("div", { class: "small num", style: "margin-top:4px" }, fmtD(f.date) + (f.time ? " " + f.time : ""))),
+    h("div", null, h("div", null, (f.offence || "违章") + (f.amount ? " · " + eur(f.amount) : "")), h("div", { class: "tags", style: "margin-top:4px" }, h("span", { class: "pill " + st[1] }, st[0]), dl && (f.status || "todo") !== "paid" ? h("span", { class: "pill " + (dl < today() ? "bad" : "plain") }, "期限约 " + fmtD(dl)) : null)),
+    h("div", null, who));
+}
+function vFines() {
+  const box = h("div", { style: "display:flex;flex-direction:column;gap:16px" });
+  const drop = h("div", { class: "drop" }, h("h2", null, "上传罚单照片"), h("div", { class: "muted" }, "拍照、截图或 PDF 都可以。读出车牌和时间后，告诉你是哪位客户、哪一单、怎么联系。"),
+    h("div", { class: "tags", style: "justify-content:center" }, h("button", { class: "btn primary", type: "button", onclick: () => $("#file").click() }, "选择照片"), h("button", { class: "btn", type: "button", onclick: () => openFine() }, "手动录入")));
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) fineFromFile(f); });
+  box.append(drop);
+  const list = S.fines.filter(f => S.fq === "all" || !["paid", "ours"].includes(f.status || "todo")).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  box.append(h("div", { class: "card" }, h("h2", null, "罚单", h("span", { class: "sub" }, list.length + " 张")), list.length ? h("div", { class: "list" }, list.map(fineRow)) : h("div", { class: "empty" }, S.fines.length ? "罚单都处理完了。" : "还没有罚单。")));
+  return box;
+}
+
+function vCars() {
+  if (!S.vehicles.length) return h("div", { class: "card empty" }, "还没有车辆。点上面“＋ 添加车辆”，把每辆车的车牌填进来。");
+  return h("div", { class: "card" }, h("div", { class: "list" }, S.vehicles.slice().sort((a, b) => (a.plate || "").localeCompare(b.plate || "")).map(v => {
+    const mine = S.rentals.filter(r => r.vehicleId === v.id), cur = mine.find(r => phase(r) === "live"), next = mine.filter(r => phase(r) === "soon").sort((a, b) => a.start.localeCompare(b.start))[0];
+    const nf = S.fines.filter(f => { const x = findVehicle(f.plate); return x && x.v.id === v.id; }).length;
+    return h("button", { class: "row", type: "button", onclick: () => openCar(v) }, h("div", { class: "tags" }, plateEl(v.plate)), h("div", null, h("div", { class: "name" }, v.model || "未填车型"), h("div", { class: "small muted" }, v.note || "")),
+      h("div", { class: "tags" }, cur ? h("span", { class: "pill ok" }, "出租中") : h("span", { class: "pill plain" }, "在库"), nf ? h("span", { class: "pill bad" }, nf + " 张罚单") : null),
+      h("div", { class: "small" }, cur ? cur.name + " 在用，" + fmtDT(cur.end) + " 还车" : next ? "下一单：" + next.name + "，" + fmtDT(next.start) + " 取车" : "共租出 " + mine.length + " 次"));
+  })));
+}
+
+/* ---------- 导出 ---------- */
+async function exportCsv() {
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';
+  const rows = [["客户", "来源", "来源备注", "微信", "电话", "车牌", "取车", "还车", "天数", "日租金", "其他费用", "合计", "已收", "还欠", "押金", "押金状态", "罚单数", "备注"]];
+  for (const r of S.rentals.slice().sort((a, b) => a.start.localeCompare(b.start))) { const b = billOf(r), v = vehicleById(r.vehicleId);
+    rows.push([r.name, r.source, r.sourceNote, r.wechat, r.phone, v ? v.plate : "", r.start.replace("T", " "), r.end.replace("T", " "), r.days || "", r.dailyRate || "", (r.extras || []).map(x => x.label + " " + x.amount).join("；"), b.total, b.paid, b.due, r.deposit || "", ({ held: "已收未退", returned: "已退" })[r.depositStatus] || "", S.fines.filter(f => { const x = fineRental(f); return x && x.id === r.id; }).length, r.note]); }
+  rows.push([], ["罚单：车牌", "违章日期", "时间", "内容", "地点", "金额", "扣分", "编号", "开具日期", "客户", "进度", "备注"]);
+  for (const f of S.fines) { const r = fineRental(f); rows.push([f.plate, f.date, f.time, f.offence, f.place, f.amount || "", f.points || "", f.noticeNo, f.noticeDate, r ? r.name : "", FSTAT[f.status || "todo"][0], f.note]); }
+  const csv = "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n");
+  try { await downloads.save({ filename: "租车记录-" + today() + ".csv", data: new Blob([csv], { type: "text/csv" }) }); toast("已导出，可以用 Excel 打开"); }
+  catch (e) { try { await downloads.save({ filename: "租车记录-" + today() + ".csv", data: csv }); toast("已导出，可以用 Excel 打开"); } catch (e2) { toast("没有导出成功，请再试一次。"); } }
+}
+
+/* ---------- 租单弹窗 ---------- */
+let curRental = null, extras = [], rSource = "微信", rVehicle = "";
+const TIMES = Array.from({ length: 48 }, (_, i) => pad(i >> 1) + ":" + (i % 2 ? "30" : "00"));
+function chips(box, opts, val, on) { box.replaceChildren(...opts.map(([v, l]) => h("button", { type: "button", class: v === val ? "on" : "", "aria-pressed": String(v === val), onclick: () => on(v) }, l))); }
+function fillTime(sel, val) { const o = TIMES.includes(val) ? TIMES : [...TIMES, val].sort(); sel.replaceChildren(...o.map(t => h("option", { selected: t === val }, t))); }
+function drawSource() { chips($("#r-source"), ["微信", "电话", "朋友介绍", "老客户", "上门", "其他"].map(x => [x, x]), rSource, v => { rSource = v; drawSource(); }); }
+function drawVehicles() { $("#r-nocar").hidden = !!rVehicle; chips($("#r-vehicle"), [...S.vehicles.map(v => [v.id, v.plate + (v.model ? " " + v.model : "")]), ["", "先不定"]], rVehicle, v => { rVehicle = v; drawVehicles(); checkConflict(); }); }
+const rStart = () => $("#r-sd").value + "T" + $("#r-st").value, rEnd = () => $("#r-ed").value + "T" + $("#r-et").value;
+function drawDur() { chips($("#r-dur"), [1, 2, 3, 4, 5, 7, 10, 14].map(n => [n, n + " 天"]), num($("#r-days").value), setDays); }
+function setDays(n) { // 按天数推出还车时间
+  const s = new Date(rStart()); if (isNaN(s)) return;
+  $("#r-ed").value = ymd(new Date(s.getFullYear(), s.getMonth(), s.getDate() + n)); fillTime($("#r-et"), $("#r-st").value); $("#r-days").value = n; afterDates();
+}
+function autoDays() { const s = new Date(rStart()), e = new Date(rEnd()); if (isNaN(s) || isNaN(e) || e <= s) return; $("#r-days").value = Math.max(1, Math.ceil((e - s) / 864e5 - 1 / 24)); } // 每 24 小时算一天，超出 1 小时内不多算
+function afterDates() { drawDur(); checkConflict(); drawTotal(); }
+function formBill() { const rent = num($("#r-days").value) * num($("#r-rate").value), ex = extras.reduce((s, x) => s + num(x.amount), 0), total = r2(rent + ex), paid = num($("#r-paid").value); return { rent, ex, total, paid, due: r2(total - paid) }; }
+function drawTotal() {
+  const b = formBill(); $("#r-total").textContent = eur(b.rent); $("#r-totalsub").textContent = b.ex ? "加上其他费用 " + eur(b.ex) + "，一共 " + eur(b.total) : "";
+  const p = $("#r-due"); p.className = "pill " + (!b.total ? "plain" : b.due <= 0 ? "ok" : b.paid > 0 ? "warn" : "bad"); p.textContent = !b.total ? "还没填价格" : b.due <= 0 ? "已收齐" : "还欠 " + eur(b.due);
+}
+function drawExtras() {
+  $("#r-extras").replaceChildren(...extras.map((x, i) => h("div", { class: "xrow" },
+    h("input", { type: "text", id: "x-l-" + x.id, value: x.label, placeholder: "费用名称", "aria-label": "费用名称", oninput: e => x.label = e.target.value }),
+    h("input", { type: "number", id: "x-a-" + x.id, value: x.amount, min: "0", step: "0.01", inputmode: "decimal", placeholder: "€", "aria-label": "金额", oninput: e => { x.amount = e.target.value; drawTotal(); } }),
+    h("button", { class: "btn ghost sm", type: "button", onclick: () => { extras.splice(i, 1); drawExtras(); } }, "删除"))));
+  drawTotal();
+}
+function checkConflict() {
+  const s = rStart(), e = rEnd(), box = $("#r-conflict"); let msg = "";
+  if (s.length === 16 && e.length === 16 && e <= s) msg = "还车时间要晚于取车时间。";
+  else if (rVehicle && s.length === 16 && e.length === 16) { const c = S.rentals.find(r => r.vehicleId === rVehicle && (!curRental || r.id !== curRental.id) && r.start < e && s < r.end); if (c) msg = "这辆车在这段时间已经租给 " + c.name + "（" + fmtDT(c.start) + " → " + fmtDT(c.end) + "）。"; }
+  box.hidden = !msg; box.textContent = msg; return msg;
+}
+function openRental(r) {
+  curRental = r || null; const d = r || {}, legacy = d.dailyRate == null && d.items;
+  $("#r-title").textContent = r ? r.name + " 的租单" : "新租单";
+  $("#r-name").value = d.name || ""; rSource = d.source || "微信"; drawSource(); $("#r-sourceNote").value = d.sourceNote || "";
+  $("#r-wechat").value = d.wechat || ""; $("#r-phone").value = d.phone || "";
+  rVehicle = vehicleById(d.vehicleId) ? d.vehicleId : (!r && S.vehicles.length === 1 ? S.vehicles[0].id : ""); drawVehicles();
+  const st = d.start || today() + "T09:00"; $("#r-sd").value = st.slice(0, 10); fillTime($("#r-st"), st.slice(11, 16));
+  if (d.end) { $("#r-ed").value = d.end.slice(0, 10); fillTime($("#r-et"), d.end.slice(11, 16)); $("#r-days").value = d.days || ""; if (!d.days) autoDays(); }
+  else setDays(1);
+  $("#r-rate").value = d.dailyRate || "";
+  extras = legacy ? d.items.map(i => ({ id: i.id || rid(), label: i.label, amount: i.amount, ...(i.fineId ? { fineId: i.fineId } : {}) })) : (d.extras || []).map(x => ({ ...x }));
+  $("#r-paid").value = (legacy ? billOf(d).paid : d.paidAmount) || "";
+  $("#r-deposit").value = d.deposit || ""; $("#r-depositStatus").value = d.depositStatus || "none"; $("#r-note").value = d.note || "";
+  $("#r-more").open = !!(extras.length || d.deposit || d.note);
+  drawExtras(); afterDates(); $("#r-delete").hidden = !r;
+  const fs = r ? S.fines.filter(f => { const x = fineRental(f); return x && x.id === r.id; }) : [];
+  $("#r-fines-box").hidden = !fs.length;
+  $("#r-fines").replaceChildren(...fs.map(f => h("button", { class: "btn sm", type: "button", onclick: () => { $("#dlg-rental").close(); openFine(f); } }, fmtD(f.date) + " " + (f.offence || "罚单") + (f.amount ? " " + eur(f.amount) : "") + " · " + FSTAT[f.status || "todo"][0])));
+  $("#namelist").replaceChildren(...[...new Set(S.rentals.map(x => x.name))].map(n => h("option", { value: n })));
+  $("#dlg-rental").showModal(); $("#dlg-rental .db").scrollTop = 0;
+}
+$("#r-name").addEventListener("change", e => { // 老客户：自动带出联系方式和上次的日租金
+  const p = S.rentals.filter(r => r.name === e.target.value.trim()).sort((a, b) => b.start.localeCompare(a.start))[0]; if (!p || curRental) return;
+  for (const [id, k] of [["r-wechat", "wechat"], ["r-phone", "phone"], ["r-sourceNote", "sourceNote"], ["r-rate", "dailyRate"]]) if (!$("#" + id).value && p[k]) $("#" + id).value = p[k];
+  rSource = "老客户"; drawSource(); drawTotal();
+});
+for (const id of ["r-sd", "r-st"]) $("#" + id).addEventListener("change", () => setDays(num($("#r-days").value) || 1)); // 改取车时间：保持天数，顺延还车
+for (const id of ["r-ed", "r-et"]) $("#" + id).addEventListener("change", () => { autoDays(); afterDates(); });
+$("#r-days").addEventListener("input", () => { drawDur(); drawTotal(); });
+$("#r-rate").addEventListener("input", drawTotal); $("#r-paid").addEventListener("input", drawTotal);
+$("#r-addextra").onclick = () => { extras.push({ id: rid(), label: "", amount: "" }); drawExtras(); };
+$("#r-payall").onclick = () => { $("#r-paid").value = formBill().total || ""; drawTotal(); };
+$("#form-rental").addEventListener("submit", async e => {
+  e.preventDefault(); if (!db) return toast("现在不能保存：没连上数据存储");
+  const sb = e.submitter || $("#form-rental button[type=submit]"); if (sb.disabled) return;
+  const s = rStart(), en = rEnd(); if (en <= s) { checkConflict(); $("#r-conflict").scrollIntoView({ block: "center" }); return; }
+  const data = { name: $("#r-name").value.trim(), source: rSource, sourceNote: $("#r-sourceNote").value.trim(), wechat: $("#r-wechat").value.trim(), phone: $("#r-phone").value.trim(),
+    vehicleId: rVehicle, start: s, end: en, days: Math.max(1, Math.round(num($("#r-days").value)) || 1), dailyRate: num($("#r-rate").value),
+    extras: extras.filter(x => x.label || num(x.amount)).map(x => ({ id: x.id, label: x.label || "其他费用", amount: num(x.amount), ...(x.fineId ? { fineId: x.fineId } : {}) })), paidAmount: num($("#r-paid").value),
+    deposit: num($("#r-deposit").value), depositStatus: $("#r-depositStatus").value, note: $("#r-note").value.trim(), createdAt: (curRental && curRental.createdAt) || nowStr() };
+  sb.disabled = true;
+  try { const ref = curRental ? db.doc("rentals/" + curRental.id) : db.collection("rentals").doc(); await ref.set(data); $("#dlg-rental").close(); toast("已保存"); }
+  catch (err) { toast(saveErr(err)); } finally { sb.disabled = false; }
+});
+$("#r-delete").onclick = async () => { if (!curRental || !await ask("删除 " + curRental.name + " 的这一单？删除后找不回来。", "删除")) return; try { await db.doc("rentals/" + curRental.id).delete(); $("#dlg-rental").close(); toast("已删除"); } catch (e) { toast(saveErr(e)); } };
+const saveErr = e => e && e.code === "invalid_argument" ? "没有保存：你的账号对这个页面只有查看权限。" : e && e.code === "quota_exceeded" ? "没有保存：存储空间满了，请删掉一些旧记录。" : "没有保存，网络可能有问题，请再点一次。";
+
+/* ---------- 罚单弹窗 ---------- */
+let curFine = null, fineBlob = null, aiCtl = null, imgUrl = null;
+const fineForm = () => ({ plate: $("#f-plate").value.trim().toUpperCase(), date: $("#f-date").value, time: $("#f-time").value, amount: num($("#f-amount").value), offence: $("#f-offence").value.trim(), place: $("#f-place").value.trim(), noticeNo: $("#f-no").value.trim(), noticeDate: $("#f-noticeDate").value, points: num($("#f-points").value), amountReduced: num($("#f-reduced").value), amountMajor: num($("#f-major").value), rentalId: $("#f-rental").value, status: $("#f-status").value, note: $("#f-note").value.trim() });
+function drawRentalSelect(keep) {
+  const f = fineForm(), fv = findVehicle(f.plate), sel = $("#f-rental"), val = keep != null ? keep : sel.value;
+  const list = S.rentals.slice().sort((a, b) => (fv ? (b.vehicleId === fv.v.id) - (a.vehicleId === fv.v.id) : 0) || b.start.localeCompare(a.start));
+  sel.replaceChildren(h("option", { value: "" }, "自动按车牌和时间对"), ...list.map(r => { const v = vehicleById(r.vehicleId); return h("option", { value: r.id, selected: r.id === val }, r.name + " · " + (v ? v.plate : "无车") + " · " + fmtD(r.start) + "→" + fmtD(r.end)); }), h("option", { value: "-", selected: val === "-" }, "不属于任何租单"));
+}
+function drawMatch() {
+  const f = fineForm(), m = matchFine(f), box = $("#f-match"); box.className = "note"; box.replaceChildren();
+  const when = fmtD(f.date) + (f.time ? " " + f.time : "");
+  const pick = r => h("button", { class: "btn sm", type: "button", onclick: () => { drawRentalSelect(r.id); drawMatch(); } }, "是 " + r.name + "（" + fmtDT(r.start) + " → " + fmtDT(r.end) + "）");
+  if (m.kind === "hit" || m.kind === "manual") {
+    const r = m.rental; box.classList.add("ok");
+    box.append(h("h3", null, "这张罚单是 " + r.name + " 的"),
+      h("div", null, when + " 违章时，", m.vehicle ? plateEl(m.vehicle.plate) : "这辆车", " 正租给 " + r.name + "，租期 " + fmtDT(r.start) + " → " + fmtDT(r.end) + "。"),
+      h("div", { style: "margin-top:4px" }, h("b", null, "联系他："), contactOf(r), r.source ? "（" + r.source + "来的" + (r.sourceNote ? "，" + r.sourceNote : "") + "）" : ""),
+      m.kind === "hit" && m.exact === false ? h("div", { class: "small", style: "margin-top:4px" }, "注意：罚单车牌和车行的 " + m.vehicle.plate + " 差一个字符，请对一下照片。") : "",
+      m.kind === "manual" ? h("div", { class: "small muted", style: "margin-top:4px" }, "这是手动指定的归属。") : "",
+      h("div", { class: "acts" }, h("button", { class: "btn sm primary", type: "button", onclick: () => copyText(fineMessage(f, r)) }, "复制发给他的通知"),
+        r.wechat ? h("button", { class: "btn sm", type: "button", onclick: () => copyText(r.wechat, "微信号已复制，到微信里粘贴搜索") }, "复制微信号") : null,
+        r.phone ? h("a", { class: "btn sm", href: "tel:" + r.phone.replace(/[^\d+]/g, "") }, "打电话") : null,
+        curFine && !curFine.billed && f.amount ? h("button", { class: "btn sm", type: "button", onclick: () => billFine(r) }, "把 " + eur(f.amount) + " 记到他的账单上") : null,
+        curFine && curFine.billed ? h("span", { class: "pill plain" }, "已记到账单") : null));
+  } else if (m.kind === "multi") { box.classList.add("warn"); box.append(h("h3", null, "当天这辆车有 " + m.list.length + " 单，请选是谁"), h("div", { class: "muted small" }, f.time ? "" : "罚单上没有时间，取还车当天分不出来。填上违章时间可以自动判断。"), h("div", { class: "acts" }, m.list.map(pick))); }
+  else if (m.kind === "near") { box.classList.add("warn"); box.append(h("h3", null, "违章时间不在租期内，但当天有租单"), h("div", null, when + " 不在任何租期里。可能是提前取车或晚还车，请确认："), h("div", { class: "acts" }, m.list.map(pick))); }
+  else if (m.kind === "norental") { box.classList.add("warn"); box.append(h("h3", null, "那天这辆车没有租出记录"), h("div", null, plateEl(m.vehicle.plate), " 在 " + when + " 没有租单。可能是车行自己用车，或者那一单没登记。可以在下面“手动指定是谁”里选。")); }
+  else if (m.kind === "novehicle") { box.classList.add("bad"); box.append(h("h3", null, "车牌 " + f.plate + " 不在车行名单里"), h("div", null, "请对照照片检查车牌有没有识别错；如果是新车，先到“车辆”里添加。")); }
+  else if (m.kind === "none") box.append(h("div", null, "已标为不属于任何租单。"));
+  else box.append(h("div", null, "填好车牌和违章日期后，这里会显示当时是谁在开车。"));
+  const dup = S.fines.find(x => (!curFine || x.id !== curFine.id) && ((f.noticeNo && x.noticeNo === f.noticeNo) || (normPlate(f.plate) && normPlate(x.plate) === normPlate(f.plate) && x.date === f.date && f.date && (x.time || "") === (f.time || ""))));
+  if (dup) box.append(h("div", { class: "small", style: "margin-top:6px;color:var(--bad);font-weight:500" }, "注意：这张罚单好像已经录过了（" + fmtD(dup.date) + " " + (dup.plate || "") + "）。重复的话请点取消。"));
+  const pt = payTerms(f); if (pt.length) box.append(h("div", { class: "small", style: "margin-top:6px" }, pt.join("；") + "。日期按罚单开具日推算，以罚单上写的为准。"));
+  if (f.points) box.append(h("div", { class: "small muted", style: "margin-top:2px" }, "这张要扣分：直接付款等于车主认罚，分会扣在车主头上。要让客户承担，需在 antai.gouv.fr 上指认驾驶人（要他的驾照信息）。"));
+}
+async function billFine(r) {
+  const f = fineForm(), legacy = r.dailyRate == null && r.items, line = { id: rid(), label: "罚单 " + fmtD(f.date) + (f.noticeNo ? " " + f.noticeNo : ""), amount: f.amount, fineId: curFine.id };
+  const cp = legacy ? { ...r, items: [...r.items, { ...line, paid: false }] } : { ...r, extras: [...(r.extras || []), line] }; delete cp.id;
+  try { await db.doc("rentals/" + r.id).set(cp); await db.doc("fines/" + curFine.id).update({ billed: true }); curFine = { ...curFine, billed: true }; drawMatch(); toast("已记到 " + r.name + " 的账单，算在还欠的钱里"); } catch (e) { toast(saveErr(e)); }
+}
+function openFine(f, blob) {
+  curFine = f || null; fineBlob = blob || null; const d = f || {};
+  $("#f-title").textContent = f ? "罚单 · " + (f.plate || "") : "新罚单";
+  $("#f-plate").value = d.plate || ""; $("#f-date").value = d.date || ""; $("#f-time").value = d.time || ""; $("#f-amount").value = d.amount || ""; $("#f-offence").value = d.offence || ""; $("#f-place").value = d.place || "";
+  $("#f-no").value = d.noticeNo || ""; $("#f-noticeDate").value = d.noticeDate || ""; $("#f-status").value = d.status || "todo"; $("#f-note").value = d.note || "";
+  $("#f-points").value = d.points || ""; $("#f-reduced").value = d.amountReduced || ""; $("#f-major").value = d.amountMajor || "";
+  drawRentalSelect(d.rentalId || "");
+  const img = $("#f-img"); if (imgUrl) { URL.revokeObjectURL(imgUrl); imgUrl = null; }
+  if (blob) { imgUrl = URL.createObjectURL(blob); img.src = imgUrl; img.hidden = false; } else if (d.assetId) { assetSrc(img, d.assetId); img.hidden = false; img.onerror = () => img.hidden = true; } else img.hidden = true;
+  $("#f-ai").hidden = true; $("#f-delete").hidden = !f; drawMatch(); $("#dlg-fine").showModal();
+}
+for (const id of ["f-plate", "f-date", "f-time", "f-amount", "f-no", "f-noticeDate", "f-offence", "f-place", "f-points", "f-reduced", "f-major"]) $("#" + id).addEventListener("input", () => { if (id === "f-plate") drawRentalSelect(); drawMatch(); });
+$("#f-rental").addEventListener("change", drawMatch);
+$("#dlg-fine").addEventListener("close", () => { if (aiCtl) aiCtl.abort(); });
+
+async function toJpegs(file) { // 照片压到合适大小；PDF 取前两页转成图片
+  const out = [];
+  const draw = (src, w, h0) => new Promise((res, rej) => { const k = Math.min(1, 2200 / Math.max(w, h0)), c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h0 * k); c.getContext("2d").drawImage(src, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/jpeg", 0.88); });
+  if (file.type === "application/pdf" || /\.pdf$/i.test(file.name || "")) {
+    if (!window.pdfjsLib) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"; s.onload = res; s.onerror = rej; document.head.append(s); });
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    for (let p = 1; p <= Math.min(2, pdf.numPages); p++) { const page = await pdf.getPage(p), vp = page.getViewport({ scale: 2 }), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; out.push(await draw(c, c.width, c.height)); }
+  } else { const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file)); out.push(await draw(bmp, bmp.width, bmp.height)); }
+  return out;
+}
+async function halves(blob) { // 上、下两半各自放大，小字更清楚
+  const bmp = await createImageBitmap(blob), out = [], hh = Math.round(bmp.height * 0.56);
+  for (const y of [0, bmp.height - hh]) { const c = document.createElement("canvas"); c.width = bmp.width; c.height = hh; c.getContext("2d").drawImage(bmp, 0, y, bmp.width, hh, 0, 0, bmp.width, hh); out.push(await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/jpeg", 0.88))); }
+  return out;
+}
+const PROMPT = `图片是同一张交通罚单的照片（如果有多张图，它们是同一张照片的全图和上半部、下半部的放大，合起来看；纸上可能有手写的字和圈，忽略它们）。它是一张交通罚单或停车罚单（多数是法国的 avis de contravention、avis de paiement du forfait post-stationnement，也可能是意大利、瑞士等其他欧洲国家的）。请读出上面的信息，只回复一个 JSON 对象，不要任何其他文字：
+{"plate": 车牌号（法国罚单在“Identification du véhicule · Immatriculation”一行，例如 "AB-123-CD"；不要和罚单编号、条形码数字混淆）,
+ "date": 违章发生的日期 "YYYY-MM-DD"（法国罚单在“Date / heure de constatation”一行；注意欧洲单据的日期写法是 日/月/年）,
+ "time": 违章发生的时间 "HH:MM"（24 小时制）,
+ "place": 违章地点，照抄原文的街道门牌和城市（不要行驶方向）,
+ "offence": 用中文一句话说明违章内容（例如“超速，限速30实测41”、“违规停车”、“闯红灯”），后面括号里附原文关键词（只要两三个词，例如 excès de vitesse，不要整句照抄）,
+ "amount": 正常应付金额的数字，单位欧元（法国罚单取 amende forfaitaire，不取 minorée 或 majorée）,
+ "amountReduced": 早付减免后的金额数字（minorée，例如“15 jours … ramené à”那一行），没有填 null,
+ "amountMajor": 逾期加罚后的金额数字（majorée），没有填 null,
+ "points": 扣几分的数字（retrait de N point(s)），不扣分填 0,
+ "noticeNo": 罚单编号（Numéro de l'avis de contravention，通常在左上角）,
+ "noticeDate": 罚单开具日期 "YYYY-MM-DD"（Date de l'avis de contravention，通常在右上角，不是违章日期）,
+ "unclear": [看不清或拿不准的字段名]}
+看不清、或单据上没有的字段填 null，不要猜。如果图片根本不是罚单，回复 {"notFine": true}。`;
+async function fineFromFile(file) {
+  let blobs; try { blobs = await toJpegs(file); } catch (e) { toast("这个文件打不开。请换成 JPG、PNG 照片或截图再试。"); return; }
+  openFine(null, blobs[0]);
+  const ai = $("#f-ai"); ai.hidden = false; ai.className = "note";
+  ai.textContent = "正在准备识别…"; await Promise.race([aiReady, new Promise(r => setTimeout(r, 12000))]);
+  if (!$("#dlg-fine").open) return;
+  if (!sample || !canImages) { ai.textContent = "这里暂时用不了自动识别，请对照照片手动填写。车牌和日期填好后一样会自动对出是谁。"; return; }
+  ai.textContent = "正在读取罚单上的车牌、时间和金额，大约需要十几秒…"; aiCtl = new AbortController();
+  try {
+    let imgs = blobs;
+    if (blobs.length === 1 && maxImages >= 2) { try { const hv = await halves(blobs[0]); imgs = maxImages >= 3 ? [blobs[0], ...hv] : hv; } catch (er) { } }
+    const r = await sample.json(PROMPT, { images: imgs.slice(0, maxImages), signal: aiCtl.signal, cache: false });
+    if (!r || typeof r !== "object" || r.notFine) { ai.className = "note warn"; ai.textContent = "这张图看起来不像罚单。可以关闭后换一张，或者手动填写。"; return; }
+    const str = v => (typeof v === "string" || typeof v === "number") ? String(v).trim() : "";
+    const set = (id, v, re) => { v = str(v); if (v && (!re || re.test(v)) && !$("#" + id).value) $("#" + id).value = v; };
+    set("f-plate", str(r.plate).toUpperCase()); set("f-date", r.date, /^\d{4}-\d{2}-\d{2}$/); set("f-time", str(r.time).slice(0, 5), /^\d{2}:\d{2}$/); set("f-place", r.place); set("f-offence", r.offence);
+    for (const [id, k] of [["f-amount", "amount"], ["f-reduced", "amountReduced"], ["f-major", "amountMajor"], ["f-points", "points"]]) if (typeof r[k] === "number" && r[k] > 0 && !$("#" + id).value) $("#" + id).value = r[k]; set("f-no", r.noticeNo); set("f-noticeDate", r.noticeDate, /^\d{4}-\d{2}-\d{2}$/);
+    if (!$("#f-plate").value && !$("#f-date").value) { ai.className = "note warn"; ai.textContent = "没能读出车牌和日期。请对照照片手动填写，或关闭后换一张更清楚的照片。"; return; }
+    const names = { plate: "车牌", date: "日期", time: "时间", place: "地点", offence: "内容", amount: "金额", noticeNo: "编号", noticeDate: "开具日期" };
+    const un = Array.isArray(r.unclear) ? r.unclear.map(k => names[k]).filter(Boolean) : [];
+    ai.className = "note" + (un.length ? " warn" : ""); ai.textContent = un.length ? "已读出，但这几项不太确定，请对照照片核对：" + un.join("、") + "。" : "已读出罚单内容。保存前请对照照片看一眼车牌和日期。";
+    drawRentalSelect(); drawMatch();
+  } catch (e) {
+    if (e && e.code === "cancelled") return; ai.className = "note warn";
+    ai.textContent = e && e.code === "not_granted" ? "你没有允许页面使用 Claude 识别，请对照照片手动填写。" : e && e.code === "rate_limited" ? "识别次数用得太快了，过一会儿再试，或者先手动填写。" : e && e.code === "refused" ? "这张图没法识别，请手动填写。" : "这次没读出来。可以手动填写，或关闭后重新上传一张更清楚的照片。";
+  }
+}
+$("#file").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) fineFromFile(f); });
+$("#form-fine").addEventListener("submit", async e => {
+  e.preventDefault(); if (!db) return toast("现在不能保存：没连上数据存储");
+  const btn = $("#f-save"); btn.disabled = true; let warn = "";
+  try {
+    const data = { ...fineForm(), assetId: (curFine && curFine.assetId) || "", billed: !!(curFine && curFine.billed), createdAt: (curFine && curFine.createdAt) || nowStr() };
+    if (fineBlob) { if (assets) { try { data.assetId = (await assets.upload(fineBlob, { type: "image/jpeg" })).id; } catch (er) { warn = "，但照片没存上"; } } else warn = demo ? "" : "，照片没有存（你的账号不能上传文件）"; }
+    const ref = curFine ? db.doc("fines/" + curFine.id) : db.collection("fines").doc(); await ref.set(data); fineBlob = null; $("#dlg-fine").close(); toast(demo ? "已保存（演示模式，关掉页面就没了）" : "罚单已保存" + warn); if (S.view !== "fines") location.hash = "#fines";
+  } catch (err) { toast(saveErr(err)); } finally { btn.disabled = false; }
+});
+$("#f-delete").onclick = async () => { if (!curFine || !await ask("删除这张罚单和它的照片？", "删除")) return; try { await db.doc("fines/" + curFine.id).delete(); if (curFine.assetId && assets) assets.delete(curFine.assetId).catch(() => { }); $("#dlg-fine").close(); toast("已删除"); } catch (e) { toast(saveErr(e)); } };
+
+/* ---------- 车辆弹窗 ---------- */
+let curCar = null;
+function openCar(v) { curCar = v || null; $("#c-title").textContent = v ? "车辆 · " + v.plate : "添加车辆"; $("#c-plate").value = (v && v.plate) || ""; $("#c-model").value = (v && v.model) || ""; $("#c-note").value = (v && v.note) || ""; $("#c-delete").hidden = !v; $("#dlg-car").showModal(); }
+$("#form-car").addEventListener("submit", async e => {
+  e.preventDefault(); if (!db) return toast("现在不能保存：没连上数据存储");
+  const plate = $("#c-plate").value.trim().toUpperCase();
+  if (S.vehicles.some(v => normPlate(v.plate) === normPlate(plate) && (!curCar || v.id !== curCar.id))) return toast("这个车牌已经在名单里了");
+  const sb = $("#form-car button[type=submit]"); if (sb.disabled) return; sb.disabled = true;
+  try { const ref = curCar ? db.doc("vehicles/" + curCar.id) : db.collection("vehicles").doc(); await ref.set({ plate, model: $("#c-model").value.trim(), note: $("#c-note").value.trim() }); $("#dlg-car").close(); toast("已保存"); } catch (err) { toast(saveErr(err)); } finally { sb.disabled = false; }
+});
+$("#c-delete").onclick = async () => { if (!curCar) return; const n = S.rentals.filter(r => r.vehicleId === curCar.id).length; if (!await ask("删除车辆 " + curCar.plate + "？" + (n ? "它名下的 " + n + " 张租单会保留，但会显示成未指定车辆，罚单也对不上了。" : ""), "删除")) return; try { await db.doc("vehicles/" + curCar.id).delete(); $("#dlg-car").close(); toast("已删除"); } catch (e) { toast(saveErr(e)); } };
+
+/* ---------- 演示模式：没有权限看真实数据的访客，用示例数据试用，改动只留在本次打开 ---------- */
+let demo = false;
+function memDb(store) {
+  const subs = {}, snap = n => ({ docs: Object.entries(store[n] || {}).map(([id, v]) => ({ id, data: () => v })), metadata: { fromCache: false } });
+  const fire = n => (subs[n] || []).forEach(f => f(snap(n)));
+  const ref = (n, id) => ({ id, set: async v => { (store[n] = store[n] || {})[id] = v; fire(n); }, update: async v => { Object.assign(store[n][id], v); fire(n); }, delete: async () => { delete store[n][id]; fire(n); } });
+  return { doc: q => { const [n, id] = q.split("/"); return ref(n, id); }, collection: n => ({ doc: id => ref(n, id || "d" + rid()), onSnapshot: f => { (subs[n] = subs[n] || []).push(f); setTimeout(() => f(snap(n)), 0); return () => { }; } }) };
+}
+function demoData() {
+  const d = o => plusDays(today(), o);
+  return {
+    vehicles: { v1: { plate: "GH-482-KL", model: "奔驰 V-Class 7座", note: "" }, v2: { plate: "FT-915-ZA", model: "丰田 Proace 9座", note: "" }, v3: { plate: "AB-123-CD", model: "奔驰 Vito", note: "" } },
+    rentals: {
+      r1: { name: "王导（示例）", source: "微信", sourceNote: "李姐介绍", wechat: "wang_guide", phone: "+33 6 12 34 56 78", vehicleId: "v1", start: d(-3) + "T09:00", end: d(2) + "T09:00", days: 5, dailyRate: 180, extras: [], paidAmount: 500, deposit: 500, depositStatus: "held", note: "" },
+      r2: { name: "陈先生（示例）", source: "电话", sourceNote: "", wechat: "", phone: "+33 7 00 00 00 00", vehicleId: "v2", start: d(-9) + "T10:00", end: d(-5) + "T10:00", days: 4, dailyRate: 150, extras: [], paidAmount: 0, deposit: 300, depositStatus: "held", note: "" },
+      r3: { name: "欧亚旅行社（示例）", source: "老客户", sourceNote: "", wechat: "ouya_travel", phone: "", vehicleId: "v2", start: d(1) + "T08:00", end: d(8) + "T08:00", days: 7, dailyRate: 140, extras: [], paidAmount: 980, deposit: 0, depositStatus: "none", note: "" },
+      r4: { name: "张导（示例）", source: "朋友介绍", sourceNote: "", wechat: "zhang88", phone: "", vehicleId: "v3", start: d(-2) + "T09:00", end: d(4) + "T18:00", days: 7, dailyRate: 160, extras: [], paidAmount: 1120, deposit: 0, depositStatus: "none", note: "" }
+    },
+    fines: { f1: { plate: "GH-482-KL", date: d(-1), time: "19:39", amount: 135, amountReduced: 90, amountMajor: 375, points: 1, offence: "超速，限速30实测41（excès de vitesse）", place: "12 avenue de l'Exemple, Paris", noticeNo: "0000000000", noticeDate: d(0), status: "todo", rentalId: "", note: "", assetId: "" } }
+  };
+}
+
+/* ---------- 启动 ---------- */
+for (const f of document.querySelectorAll("dialog form")) f.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); e.target.blur(); } });
+for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
+$("#btn-new-rental").onclick = () => openRental();
+$("#btn-new-fine").onclick = () => $("#file").click();
+window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
+setView(location.hash.slice(1));
+(async () => {
+  const slow = setTimeout(() => { S.loaded.slow = true; render(); }, 10000);
+  db = await use("db");
+  if (db) { try { const u = await use("user"); if (u && await u.can("data.write") === false) demo = true; } catch (e) { } } else demo = true;
+  if (demo) { db = memDb(demoData()); const b = $("#banner"); b.hidden = false; b.textContent = "演示模式：这里是示例数据，可以随便点、随便改，不会保存，也看不到车行的真实资料。"; }
+  for (const name of ["vehicles", "rentals", "fines"]) {
+    db.collection(name).onSnapshot(snap => {
+      S[name] = snap.docs.map(d => { const x = { ...d.data(), id: d.id }; if (name === "rentals") { x.name = String(x.name || "（没写名字）"); x.start = String(x.start || ""); x.end = String(x.end || ""); } return x; });
+      if (!snap.metadata.fromCache) { S.loaded[name] = true; if (S.loaded.vehicles && S.loaded.rentals && S.loaded.fines) { clearTimeout(slow); if (!demo) $("#banner").hidden = true; } }
+      render();
+    }, () => { S.loaded[name] = true; clearTimeout(slow); const b = $("#banner"); b.hidden = false; b.textContent = "和数据存储的连接断了，现在看到的可能不是最新的。"; render(); });
+  }
+  use("assets").then(a => assets = a);
+  if (!demo) use("downloads").then(d => { downloads = d; if (d && S.view === "rentals") renderToolbar(); });
+  sample = await use("sample");
+  if (sample) { const lim = await sample.limits().catch(() => null); canImages = !!(lim && lim.images); if (canImages) maxImages = lim.images.maxCount || 1; }
+  aiDone();
+})();
+</script>
+</body>
+</html>

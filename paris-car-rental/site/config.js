@@ -1,0 +1,7 @@
+/* 把 Supabase 项目的两个值填在这里（Project Settings → API）。
+   这两个值本来就是公开的，可以放在网页里；真正保护数据的是登录和数据库里的权限规则。
+   留空 = 网站只显示演示数据。 */
+window.APP_CONFIG = {
+  supabaseUrl: "",
+  supabaseKey: ""
+};

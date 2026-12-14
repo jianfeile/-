@@ -368,6 +368,7 @@ const plateEl = p => h("span", { class: "plate" }, h("span", null, p || "?"));
 const S = { vehicles: [], rentals: [], fines: [], loaded: {}, view: "overview", month: today().slice(0, 7), q: "", filter: "all", fq: "open" };
 let downloads = null; let db = null, sample = null, assets = null, canImages = false, maxImages = 1, aiDone; const aiReady = new Promise(r => aiDone = r);
 const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+const assetSrc = (img, id) => { const f = window.claude && window.claude.assetUrl; if (f) f(id).then(u => { img.src = u; }).catch(() => { }); else img.src = "/_blob/" + id; }; // 独立网站版由 backend.js 提供照片地址
 const vehicleById = id => S.vehicles.find(v => v.id === id);
 const rentalById = id => S.rentals.find(r => r.id === id);
 const r2 = n => Math.round(n * 100) / 100;
@@ -549,7 +550,7 @@ function vRentals() {
 
 function fineRow(f) {
   const m = matchFine(f), r = (m.kind === "hit" || m.kind === "manual") ? m.rental : null, st = FSTAT[f.status || "todo"], dl = deadline(f);
-  const img = f.assetId ? h("img", { class: "thumb", src: "/_blob/" + f.assetId, alt: "", loading: "lazy", onerror: e => e.target.style.visibility = "hidden" }) : h("div", { class: "thumb" });
+  const img = f.assetId ? h("img", { class: "thumb", alt: "", loading: "lazy", onerror: e => e.target.style.visibility = "hidden" }) : h("div", { class: "thumb" }); if (f.assetId) assetSrc(img, f.assetId);
   const who = r ? [h("div", { class: "name" }, r.name), h("div", { class: "small" }, contactOf(r))]
     : [h("div", { class: "name" }, m.kind === "novehicle" ? "车牌不在车行名单里" : m.kind === "none" ? "不属于任何租单" : m.kind === "norental" ? "那天没有租出记录" : "还没对上人"), h("div", { class: "small muted" }, "点开处理")];
   return h("button", { class: "row fine", type: "button", onclick: () => openFine(f) }, img,
@@ -722,7 +723,7 @@ function openFine(f, blob) {
   $("#f-points").value = d.points || ""; $("#f-reduced").value = d.amountReduced || ""; $("#f-major").value = d.amountMajor || "";
   drawRentalSelect(d.rentalId || "");
   const img = $("#f-img"); if (imgUrl) { URL.revokeObjectURL(imgUrl); imgUrl = null; }
-  if (blob) { imgUrl = URL.createObjectURL(blob); img.src = imgUrl; img.hidden = false; } else if (d.assetId) { img.src = "/_blob/" + d.assetId; img.hidden = false; img.onerror = () => img.hidden = true; } else img.hidden = true;
+  if (blob) { imgUrl = URL.createObjectURL(blob); img.src = imgUrl; img.hidden = false; } else if (d.assetId) { assetSrc(img, d.assetId); img.hidden = false; img.onerror = () => img.hidden = true; } else img.hidden = true;
   $("#f-ai").hidden = true; $("#f-delete").hidden = !f; drawMatch(); $("#dlg-fine").showModal();
 }
 for (const id of ["f-plate", "f-date", "f-time", "f-amount", "f-no", "f-noticeDate", "f-offence", "f-place", "f-points", "f-reduced", "f-major"]) $("#" + id).addEventListener("input", () => { if (id === "f-plate") drawRentalSelect(); drawMatch(); });

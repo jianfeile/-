@@ -150,7 +150,8 @@
   };
   var user = { can: async function () { return true; } };
 
-  var caps = { db: db, assets: assets, sample: sample, downloads: downloads, user: user };
+  var caps = { db: db, assets: assets, downloads: downloads, user: user };
+  if (cfg.fineReader) caps.sample = sample; // 不开自动识别（零成本模式）时，页面会提示手动填车牌和日期，照样自动对出是谁
   window.claude = { use: function (name) { return ready.then(function () { if (!caps[name]) throw new Error("no capability: " + name); return caps[name]; }); }, assetUrl: assetUrl };
 
   /* ---------- 启动：已经登录过就直接进，否则显示登录 ---------- */

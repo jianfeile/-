@@ -3,5 +3,8 @@
    留空 = 网站只显示演示数据。 */
 window.APP_CONFIG = {
   supabaseUrl: "",
-  supabaseKey: ""
+  supabaseKey: "",
+  // 罚单照片自动识别。false = 不花钱：上传照片后手动填车牌和日期，系统照样自动对出是谁的罚单。
+  // true = 需要先部署 read-fine 函数并配置 Claude API 密钥（按张计费，每张约几分钱）。
+  fineReader: false
 };

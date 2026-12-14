@@ -100,6 +100,15 @@ async function waitStatus(page, re, timeout = 25000) {
   while (Date.now() - t0 < timeout) { const t = await statusText(page); if (re.test(t)) return t; await sleep(250); }
   return statusText(page);
 }
+const idbCounts = (page) => page.evaluate(() => new Promise((res, rej) => {
+  const r = indexedDB.open('trame-emargement');
+  r.onerror = () => rej(r.error);
+  r.onsuccess = () => {
+    const d = r.result; const names = [...d.objectStoreNames]; const out = {}; let left = names.length;
+    if (!left) { d.close(); res(out); return; }
+    for (const n of names) { const q = d.transaction(n).objectStore(n).count(); q.onsuccess = () => { out[n] = q.result; if (!--left) { d.close(); res(out); } }; }
+  };
+}));
 async function exportEvents(since = 0) { return (await api('GET', `/api/export/events?since=${since}`)).json; }
 
 (async () => {
@@ -288,6 +297,10 @@ async function exportEvents(since = 0) { return (await api('GET', `/api/export/e
     check('feuille : pas de mention « hors connexion » déduite de l’horloge', !/signé hors connexion/.test(shF) && /écart de plus de 10 min/.test(shF));
     const badFmt = await api('POST', '/api/sync', { events: [mkEv(F, 1, { signedAt: '1' })] }, F.token);
     check('signedAt « 1 » refusé', badFmt.json.rejected.length === 1 && badFmt.json.accepted.length === 0, badFmt.text);
+    for (const bad of ['2027-02-30T10:00:00Z', '2027-02-03T24:00:00Z', '2027-02-03T10:60:00Z', '2027-02-03T10:00:00+25:00']) {
+      const rb = await api('POST', '/api/sync', { events: [mkEv(F, 1, { signedAt: bad })] }, F.token);
+      check('signedAt impossible refusé (pas d’arrondi silencieux) : ' + bad, rb.json.rejected.length === 1 && rb.json.accepted.length === 0, rb.text);
+    }
     const old1970 = mkEv(F, 2, { signedAt: '1970-01-01T00:00:00Z' });
     const good = mkEv(F, 2, {});
     await api('POST', '/api/sync', { events: [old1970] }, F.token);
@@ -338,6 +351,7 @@ async function exportEvents(since = 0) { return (await api('GET', `/api/export/e
     check('pavé : Échap ferme le pavé', (await hApp.page.locator('.pad').count()) === 0);
     check('pavé : le focus revient sur la ligne', await hApp.page.evaluate((id) => document.activeElement && document.activeElement.getAttribute('data-person') === id, HL[0].id));
     await signPerson(hApp, HL[0].id);
+    check('pavé : après « Valider », le focus revient sur la ligne', await hApp.page.evaluate((id) => document.activeElement && document.activeElement.getAttribute('data-person') === id, HL[0].id));
     await waitStatus(hApp.page, /Tout est synchronisé/);
     check('app : l’apprenant corrigé apparaît signé', (await hApp.page.locator(`.lbtn.signed[data-person="${HL[0].id}"]`).count()) === 1);
     const evH = (await exportEvents()).events.filter((e) => e.event.personId === HL[0].id);
@@ -381,15 +395,6 @@ async function exportEvents(since = 0) { return (await api('GET', `/api/export/e
     await rApp.ctx.close();
 
     console.log('\n[10b] Effacement des données de l’appareil');
-    const idbCounts = (page) => page.evaluate(() => new Promise((res, rej) => {
-      const r = indexedDB.open('trame-emargement');
-      r.onerror = () => rej(r.error);
-      r.onsuccess = () => {
-        const d = r.result; const names = [...d.objectStoreNames]; const out = {}; let left = names.length;
-        if (!left) { d.close(); res(out); return; }
-        for (const n of names) { const q = d.transaction(n).objectStore(n).count(); q.onsuccess = () => { out[n] = q.result; if (!--left) { d.close(); res(out); } }; }
-      };
-    }));
     const W = await createSession('Session W — effacement', 'Paris', ['Wanda Un', 'Willy Deux'], fullDay);
     const wApp = await openApp(browser, W.link, 'W');
     await wApp.page.locator('[data-slot]').first().click();
@@ -406,7 +411,7 @@ async function exportEvents(since = 0) { return (await api('GET', `/api/export/e
     await wApp.page.locator('#wipebtn').click();
     check('effacement : confirmation dans l’application (pas de boîte native)', /seront effacés de cet appareil/.test(await wApp.page.locator('#wipeconfirm').innerText()) && wApp.dialogs.length === 0);
     await wApp.page.locator('#wipeno').click();
-    check('effacement : annulation conserve la liste', (await wApp.page.locator('[data-slot]').count()) === 2);
+    check('effacement : annulation conserve la liste', (await wApp.page.locator('[data-slot]').count()) === 1 && (await wApp.page.locator('#wipebtn').count()) === 1);
     check('effacement : les données sont bien présentes avant', (await idbCounts(wApp.page)).meta > 0);
     await wApp.page.locator('#wipebtn').click();
     await wApp.page.locator('#wipeyes').click();
@@ -434,6 +439,29 @@ async function exportEvents(since = 0) { return (await api('GET', `/api/export/e
     await vApp.page.waitForSelector('#app .notice');
     check('révocation + file vide : rechargement sans liste', (await vApp.page.locator('[data-person], [data-slot]').count()) === 0);
     await vApp.ctx.close();
+
+    // Course : une signature est en cours d'écriture dans IndexedDB au moment où le 401 arrive (file mémoire encore vide).
+    const RC = await createSession('Session R — course effacement', 'Paris', ['Rita Un'], fullDay);
+    const racApp = await openApp(browser, RC.link, 'R');
+    const lkrc = (await api('GET', `/api/admin/sessions/${RC.session.id}/trainer-links`)).json.links[0];
+    await api('POST', `/api/admin/sessions/${RC.session.id}/trainer-links/${lkrc.id}/revoke`, {});
+    await racApp.page.evaluate((ids) => new Promise((res) => {
+      const o = indexedDB.open('trame-emargement');
+      o.onsuccess = () => {
+        const t = o.result.transaction('queue', 'readwrite'); const st = t.objectStore('queue');
+        const ev = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', sessionId: ids.s, slotId: ids.slot, personId: ids.p, role: 'apprenant', status: 'présent', signature: 'M0 0L10 10', signedAt: new Date().toISOString(), deviceId: 'device-race-001', appVersion: '1.0.0' };
+        st.put({ id: ev.id, event: ev, createdAt: ev.signedAt });
+        const t0 = performance.now();
+        const spin = () => { if (performance.now() - t0 < 1200) st.count().onsuccess = spin; };
+        spin(); res();
+      };
+    }), { s: RC.session.id, slot: RC.session.slots[0].id, p: RC.session.learners[0].id });
+    await racApp.page.locator('#syncbtn').click();
+    await sleep(2500);
+    const rcc = await idbCounts(racApp.page);
+    check('course : une signature en cours d’écriture n’est pas effacée par le 401 (file non vide dans IndexedDB)', rcc.queue === 1, JSON.stringify(rcc));
+    check('course : l’application ne s’efface pas et signale le lien refusé', !(await racApp.page.locator('body').innerText()).includes('Appareil effacé') && (await racApp.page.locator('.notice.err').count()) >= 1);
+    await racApp.ctx.close();
 
     console.log('\n[11] Changement de lien avec des signatures en attente');
     const J = await createSession('Session J — ancienne', 'Paris', ['Jeanne Un', 'Jules Deux'], fullDay);
@@ -569,6 +597,15 @@ async function exportEvents(since = 0) { return (await api('GET', `/api/export/e
       check('le cookie de session ouvre l’administration', viaCookie.status === 200);
       check('un cookie portant le mot de passe est refusé', (await fetch(b.base + '/api/admin/me', { headers: { Cookie: 'trame_admin=' + ADMIN } })).status === 401);
       await b.stop();
+      const c = await startAux(mkdir());
+      const bc = (await Promise.all(Array.from({ length: 40 }, (_, i) => fetch(c.base + '/api/admin/me', { headers: { Authorization: 'Bearer faux-' + i } })))).map((r) => r.status);
+      check('jeton en en-tête Authorization : essais limités comme la connexion (au plus 6 réponses 401)', bc.filter((x) => x === 401).length <= 6 && bc.filter((x) => x === 429).length >= 34, JSON.stringify(bc));
+      check('jeton en en-tête : adresse verrouillée, même le bon jeton est refusé temporairement', (await fetch(c.base + '/api/admin/me', { headers: { Authorization: 'Bearer ' + ADMIN } })).status === 429);
+      await c.stop();
+      const d = await startAux(mkdir());
+      const okMany = (await Promise.all(Array.from({ length: 30 }, () => fetch(d.base + '/api/admin/me', { headers: { Authorization: 'Bearer ' + ADMIN } })))).map((r) => r.status);
+      check('jeton valide en en-tête : jamais limité', okMany.every((x) => x === 200), JSON.stringify(okMany));
+      await d.stop();
     }
   } finally {
     await browser.close();

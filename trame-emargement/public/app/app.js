@@ -121,16 +121,34 @@
   }
 
   // Effacement complet des données de l'appareil : tous les stores IndexedDB + état mémoire + jeton.
+  // L'effacement est refusé (retourne false) si la file contient quelque chose dans IndexedDB : le contrôle se fait
+  // DANS la transaction, donc une signature en cours d'enregistrement ne peut pas être effacée par erreur.
   async function wipeDevice(message) {
     clearTimeout(retryTimer);
-    await tx(['meta', 'queue', 'done'], 'readwrite', (t) => {
-      t.objectStore('meta').clear(); t.objectStore('queue').clear(); t.objectStore('done').clear();
+    const done = await new Promise((resolve, reject) => {
+      let wiped = false;
+      const t = db.transaction(['meta', 'queue', 'done'], 'readwrite');
+      const c = t.objectStore('queue').count();
+      c.onsuccess = () => {
+        if (c.result) return;
+        t.objectStore('meta').clear(); t.objectStore('queue').clear(); t.objectStore('done').clear();
+        wiped = true;
+      };
+      t.oncomplete = () => resolve(wiped);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || new Error('transaction annulée'));
     });
+    if (!done) {
+      S.queue = (await allOf('queue')).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      S.confirmWipe = false; render();
+      return false;
+    }
     S.token = null; S.pendingToken = null; S.roster = null; S.queue = []; S.done = {}; S.lastSync = null; S.deviceId = null;
     S.view = 'slots'; S.slotId = null; S.confirmAbsent = null; S.confirmWipe = false;
     S.authError = false; S.failCount = 0; S.failed = false; S.netDown = false; S.notice = null; S.fatal = null; S.loadingRoster = false;
     S.wiped = message;
     render();
+    return true;
   }
 
   // Export local de la file (JSON) : dernier recours si le serveur refuse le lien.
@@ -186,7 +204,8 @@
     } catch (e) {
       if (e && e.status === 401) {
         // File vide : plus rien à protéger, on efface tout. Sinon on garde l'écran, on signale le problème et on propose l'export local.
-        if (!S.queue.length) { await wipeDevice(MSG_REVOKED); return; }
+        // (pas pendant qu'une signature est en cours de saisie : elle irait dans la file juste après.)
+        if (!S.queue.length && !document.body.classList.contains('padopen') && (await wipeDevice(MSG_REVOKED))) return;
         S.authError = true;
       }
       S.failCount += 1; S.failed = true; S.netDown = !(e && e.status);
@@ -264,7 +283,7 @@
     if (S.confirmWipe) {
       return h('div', { class: 'notice', id: 'wipeconfirm', role: 'alertdialog' },
         h('span', {}, 'La liste des participants et l’état des présences seront effacés de cet appareil. Les signatures déjà synchronisées restent sur le serveur.'),
-        h('button', { class: 'btn sm', type: 'button', id: 'wipeyes', onclick: () => wipeDevice('Données effacées de cet appareil. Rouvrez le lien formateur pour reprendre.') }, 'Oui, effacer'),
+        h('button', { class: 'btn sm', type: 'button', id: 'wipeyes', onclick: async () => { await wipeDevice('Données effacées de cet appareil. Rouvrez le lien formateur pour reprendre.'); } }, 'Oui, effacer'),
         h('button', { class: 'btn sm ghost', type: 'button', id: 'wipeno', onclick: () => { S.confirmWipe = false; render(); } }, 'Annuler'));
     }
     const n = S.queue.length;
@@ -338,7 +357,11 @@
     else if (!S.token) nodes = viewMessage('Lien formateur requis', 'Ouvrez le lien d’accès envoyé par l’organisme (il contient un jeton personnel).', false);
     else if (!S.roster) nodes = viewMessage('Première connexion', S.loadingRoster ? 'Chargement de la session…' : 'Une connexion est nécessaire lors de la première visite pour télécharger la liste des apprenants. Reconnectez-vous puis rechargez la page.', false);
     else nodes = S.view === 'list' ? viewList() : viewSlots();
+    // Le re-rendu reconstruit le DOM : on garde le focus clavier sur le même élément (ligne, bouton) s'il y était.
+    const ae = document.activeElement;
+    const sel = ae && $app.contains(ae) ? (ae.getAttribute('data-person') ? `[data-person="${CSS.escape(ae.getAttribute('data-person'))}"]` : ae.id ? `#${CSS.escape(ae.id)}` : ae.getAttribute('data-slot') ? `[data-slot="${CSS.escape(ae.getAttribute('data-slot'))}"]` : null) : null;
     $app.replaceChildren(...nodes);
+    if (sel) { const t = $app.querySelector(sel); if (t) t.focus(); }
     renderStatus();
   }
 
@@ -489,6 +512,7 @@
         await addEvent(slot, person, role, 'présent', png, opts.correction);
         ov.remove();
         window.removeEventListener('resize', setup);
+        restoreFocus();
         toast('Signature enregistrée.');
       } catch (e) {
         document.body.classList.add('padopen');
@@ -546,7 +570,7 @@
     initPersist();
     if (S.token) {
       if (!S.roster && navigator.onLine) {
-        try { await refreshRoster(); } catch (e) { if (e.status === 401 && !S.queue.length) { await wipeDevice(MSG_REVOKED); return; } }
+        try { await refreshRoster(); } catch (e) { if (e.status === 401 && !S.queue.length && (await wipeDevice(MSG_REVOKED))) return; }
         S.loadingRoster = false; render();
       }
       sync();

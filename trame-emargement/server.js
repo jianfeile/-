@@ -27,7 +27,14 @@ store.warnings.forEach((w) => console.warn('[avertissement]', w));
 if (ADMIN_TOKEN.length < 16) console.warn('[avertissement] ADMIN_TOKEN court (< 16 caractères) : choisissez un secret long et aléatoire.');
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const SLOT_TOLERANCE_MIN = 30;
-const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
+const ISO_RE = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(?:Z|[+-](\d{2}):(\d{2}))$/;
+// Date ISO complète ET réelle : le moteur JS « arrondit » silencieusement 30 février ou 24:00:00 au jour suivant.
+function validIso(v) {
+  const m = typeof v === 'string' ? ISO_RE.exec(v) : null;
+  if (!m || !validDate(m[1]) || +m[2] > 23 || +m[3] > 59 || +m[4] > 59) return false;
+  if (m[5] !== undefined && (+m[5] > 23 || +m[6] > 59)) return false;
+  return !Number.isNaN(Date.parse(v));
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -103,7 +110,16 @@ function isAdmin(req) {
   if (exp < Date.now()) { adminSessions.delete(sid); return false; }
   return true;
 }
-function requireAdmin(req) { if (!isAdmin(req)) throw new HttpError(401, 'Authentification administrateur requise'); }
+function requireAdmin(req) {
+  if (String(req.headers.authorization || '').startsWith('Bearer ')) {
+    // Le jeton en en-tête Authorization est soumis à la même limitation que le formulaire de connexion
+    // (sinon il pourrait être deviné sans limite sur n’importe quelle route d’administration).
+    const ip = loginGate(req);
+    if (isAdmin(req)) { loginSucceeded(ip); return; }
+    throw new HttpError(401, 'Authentification administrateur requise');
+  }
+  if (!isAdmin(req)) throw new HttpError(401, 'Authentification administrateur requise');
+}
 
 // Limitation des essais de connexion : par adresse (verrouillage progressif) et globale.
 const loginFails = new Map(); // ip -> { fails, lockedUntil }
@@ -194,7 +210,7 @@ function validateEvent(ev, session) {
       if (!Buffer.from(s.slice(22), 'base64').subarray(0, 8).equals(PNG_MAGIC)) return 'signature PNG invalide';
     } else if (!PATH_RE.test(s)) return 'signature invalide';
   } else if (ev.signature !== null && ev.signature !== undefined && ev.signature !== '') return 'une absence ne porte pas de signature';
-  if (typeof ev.signedAt !== 'string' || !ISO_RE.test(ev.signedAt) || Number.isNaN(Date.parse(ev.signedAt))) return 'signedAt invalide (date ISO 8601 complète requise)';
+  if (!validIso(ev.signedAt)) return 'signedAt invalide (date ISO 8601 complète requise)';
   if (ev.correction !== undefined && typeof ev.correction !== 'boolean') return 'correction invalide';
   if (typeof ev.deviceId !== 'string' || !/^[\w-]{8,64}$/.test(ev.deviceId)) return 'deviceId invalide';
   if (typeof ev.appVersion !== 'string' || ev.appVersion.length > 20) return 'appVersion invalide';

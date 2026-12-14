@@ -50,6 +50,17 @@ Exemple Caddy : `emargement.exemple.fr { reverse_proxy 127.0.0.1:3000 }` (certif
 
 **Sauvegardes** : tout l’état est dans `data/events.jsonl` (un seul fichier, append-only). Sauvegarder le volume `/data` (`events.jsonl` **et** `anchors.jsonl`) au moins quotidiennement (copie du fichier, instantané de volume) et conserver une copie hors de l’hébergeur ; `GET /api/verify` contrôle l’intégrité de la copie restaurée. Le fichier contient les signatures (données personnelles) : chiffrer le volume et les sauvegardes, limiter l’accès.
 
+## Données conservées sur l’appareil
+
+Tout est dans IndexedDB (base `trame-emargement`, stores `meta`, `queue`, `done`) ; ni `localStorage` ni `sessionStorage` ne sont utilisés, et le service worker ne met en cache que la coquille de l’application (jamais `/api`).
+
+- **Signatures (images) et événements en file** : conservés jusqu’à leur synchronisation ; effacés de l’appareil dès que le serveur en accuse réception.
+- **Liste des participants, session, jeton formateur, statuts de présence** : conservés sur l’appareil pour le fonctionnement hors connexion. Ils sont effacés :
+  - par le formateur, à la fin du test, avec le bouton « Effacer les données de cet appareil » (liste des demi-journées, après confirmation) ; le bouton est inactif tant que des signatures sont en attente ou qu’une synchronisation est en cours ;
+  - automatiquement quand le serveur répond 401 (lien inconnu, révoqué ou expiré) et que la file est vide.
+- **Lien révoqué ou expiré avec des signatures en attente** : rien n’est effacé, la liste reste visible et l’export JSON local est proposé ; pas d’effacement automatique dans ce cas. La file n’est vidée que par synchronisation avec un lien valide, ou en passant à un nouveau lien après export ; l’effacement s’applique ensuite normalement.
+- Un effacement vide tous les stores et supprime le jeton : recharger la page n’affiche plus rien tant que le lien formateur n’est pas rouvert. Les signatures déjà synchronisées restent sur le serveur.
+
 ## Sécurité
 
 CSP sans script ni style inline (`script-src 'self'`), échappement de tout texte saisi (noms d’apprenants compris), taille de corps limitée, jetons comparés en temps constant, service statique sans traversée de répertoire, cookie d’administration `HttpOnly` + `SameSite=Strict` (+ `Secure` derrière HTTPS).

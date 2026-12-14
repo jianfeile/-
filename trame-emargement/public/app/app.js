@@ -11,7 +11,7 @@
   const S = {
     token: null, roster: null, deviceId: null, queue: [], done: {}, lastSync: null,
     view: 'slots', slotId: null, confirmAbsent: null, syncing: false, failCount: 0, failed: false,
-    netDown: false, authError: false, pendingToken: null, persistDenied: false, persistDismissed: false, notice: null, fatal: null, loadingRoster: false, confirmWipe: false, wiped: null,
+    netDown: false, authError: false, pendingToken: null, persistDenied: false, persistDismissed: false, notice: null, fatal: null, loadingRoster: false, confirmWipe: false, wiped: null, rejExported: false, confirmRemoveRej: false,
   };
   const MSG_REVOKED = 'Ce lien formateur est révoqué ou expiré. Les données ont été effacées de cet appareil.';
   let db = null;
@@ -93,10 +93,15 @@
       });
       let data = null;
       try { data = await r.json(); } catch { /* pas de JSON */ }
-      if (!r.ok) { const e = new Error((data && data.error) || 'Erreur ' + r.status); e.status = r.status; throw e; }
+      if (!r.ok) { const e = new Error((data && data.error) || 'Erreur ' + r.status); e.status = r.status; e.code = data && typeof data.code === 'string' ? data.code : null; throw e; }
       return data;
     } finally { clearTimeout(to); }
   }
+
+  // Refus explicite de NOTRE serveur : 401 avec un corps JSON portant un code de lien. Tout autre 401
+  // (portail captif, proxy…) est traité comme un serveur injoignable, sans effacement.
+  const REFUSAL_CODES = ['lien_invalide', 'lien_revoque', 'lien_expire'];
+  const isRefusal = (e) => !!e && e.status === 401 && REFUSAL_CODES.includes(e.code);
 
   async function refreshRoster() {
     const data = await api('/api/session');
@@ -152,14 +157,27 @@
   }
 
   // Export local de la file (JSON) : dernier recours si le serveur refuse le lien.
-  function exportQueue() {
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), deviceId: S.deviceId, events: S.queue.map((q) => q.event) }, null, 1)], { type: 'application/json' });
+  function exportQueue(items) {
+    const list = Array.isArray(items) ? items : S.queue;
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), deviceId: S.deviceId, events: list.map((q) => q.event) }, null, 1)], { type: 'application/json' });
     const a = h('a', { href: URL.createObjectURL(blob), download: `signatures-en-attente-${Date.now()}.json` });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
-  // ---------- Synchronisation ----------
+  // Signatures refusées par le serveur (erreur de validation) : export, puis retrait explicite de cet appareil.
+  // Seules les entrées marquées « rejected » sont supprimées ; la vérification se fait dans la transaction.
+  async function removeRejected() {
+    await tx('queue', 'readwrite', (t) => {
+      const st = t.objectStore('queue');
+      const c = st.getAll();
+      c.onsuccess = () => { for (const q of c.result) if (q.rejected) st.delete(q.id); };
+    });
+    S.queue = S.queue.filter((q) => !q.rejected);
+    S.confirmRemoveRej = false; S.rejExported = false;
+    if (S.pendingToken && !S.queue.length) { await switchIfPending(); return; }
+    render();
+  }
   const pending = () => S.queue.filter((q) => !q.rejected);
   const rejected = () => S.queue.filter((q) => q.rejected);
 
@@ -202,7 +220,7 @@
       S.failCount = 0; S.failed = false; S.netDown = false; S.notice = null;
       clearTimeout(retryTimer);
     } catch (e) {
-      if (e && e.status === 401) {
+      if (isRefusal(e)) {
         // File vide : plus rien à protéger, on efface tout. Sinon on garde l'écran, on signale le problème et on propose l'export local.
         // (pas pendant qu'une signature est en cours de saisie : elle irait dans la file juste après.)
         if (!S.queue.length && !document.body.classList.contains('padopen') && (await wipeDevice(MSG_REVOKED))) return;
@@ -270,6 +288,19 @@
         h('button', { class: 'btn sm', type: 'button', id: 'exportq', onclick: exportQueue }, 'Exporter les signatures en attente'),
         S.pendingToken ? h('button', { class: 'btn sm', type: 'button', id: 'switchnow', onclick: async () => { exportQueue(); await switchIfPending(true); } }, 'Exporter puis passer à la nouvelle session') : null));
     }
+    const rej = rejected();
+    if (rej.length) {
+      const reasons = [...new Set(rej.map((q) => String(q.rejected)))].join(' ; ');
+      out.push(h('div', { class: 'notice err', id: 'rejbanner', role: 'alert' },
+        h('strong', {}, `${plural(rej.length, 'signature', 'signatures')} refusée(s) par le serveur`),
+        h('span', {}, `Motif : ${reasons}. Ces signatures ne seront jamais acceptées : exportez-les, puis retirez-les de cet appareil.`),
+        h('button', { class: 'btn sm', type: 'button', id: 'exportrej', onclick: () => { exportQueue(rej); S.rejExported = true; render(); } }, 'Exporter les signatures refusées'),
+        S.rejExported && !S.confirmRemoveRej ? h('button', { class: 'btn sm ghost', type: 'button', id: 'removerej', onclick: () => { S.confirmRemoveRej = true; render(); } }, 'Retirer de cet appareil') : null,
+        S.rejExported && S.confirmRemoveRej ? h('span', { id: 'removerejconfirm', role: 'alertdialog' },
+          h('span', {}, `Retirer définitivement ${plural(rej.length, 'signature refusée', 'signatures refusées')} de cet appareil ? Les signatures en attente ne sont pas touchées.`),
+          h('button', { class: 'btn sm', type: 'button', id: 'removerejyes', onclick: removeRejected }, 'Oui, retirer'),
+          h('button', { class: 'btn sm ghost', type: 'button', id: 'removerejno', onclick: () => { S.confirmRemoveRej = false; render(); } }, 'Annuler')) : null));
+    }
     if (S.notice) out.push(h('div', { class: 'notice' }, S.notice));
     return out;
   }
@@ -286,9 +317,12 @@
         h('button', { class: 'btn sm', type: 'button', id: 'wipeyes', onclick: async () => { await wipeDevice('Données effacées de cet appareil. Rouvrez le lien formateur pour reprendre.'); } }, 'Oui, effacer'),
         h('button', { class: 'btn sm ghost', type: 'button', id: 'wipeno', onclick: () => { S.confirmWipe = false; render(); } }, 'Annuler'));
     }
-    const n = S.queue.length;
-    const blocked = n > 0 || S.syncing;
-    const why = n > 0 ? `${plural(n, 'signature', 'signatures')} en attente : synchronisez d’abord` : S.syncing ? 'Synchronisation en cours : patientez' : null;
+    const n = pending().length;
+    const nr = rejected().length;
+    const blocked = n > 0 || nr > 0 || S.syncing;
+    const why = n > 0 ? `${plural(n, 'signature', 'signatures')} en attente : synchronisez d’abord`
+      : nr > 0 ? `${plural(nr, 'signature', 'signatures')} refusée(s) par le serveur : exportez-les puis retirez-les de cet appareil`
+      : S.syncing ? 'Synchronisation en cours : patientez' : null;
     return h('div', { class: 'wipe' },
       h('button', { class: 'btn ghost', type: 'button', id: 'wipebtn', disabled: blocked, onclick: () => { S.confirmWipe = true; render(); } }, 'Effacer les données de cet appareil'),
       why ? h('p', { class: 'hint', id: 'wipewhy' }, why) : null);
@@ -570,7 +604,7 @@
     initPersist();
     if (S.token) {
       if (!S.roster && navigator.onLine) {
-        try { await refreshRoster(); } catch (e) { if (e.status === 401 && !S.queue.length && (await wipeDevice(MSG_REVOKED))) return; }
+        try { await refreshRoster(); } catch (e) { if (isRefusal(e) && !S.queue.length && (await wipeDevice(MSG_REVOKED))) return; }
         S.loadingRoster = false; render();
       }
       sync();

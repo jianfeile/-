@@ -607,6 +607,115 @@ async function exportEvents(since = 0) { return (await api('GET', `/api/export/e
       check('jeton valide en en-tête : jamais limité', okMany.every((x) => x === 200), JSON.stringify(okMany));
       await d.stop();
     }
+
+    console.log('\n[15] Signatures refusées, classement des corrections, plafond global, 401 non fiables');
+    {
+      // (1) file bloquée par des signatures refusées
+      const Q = await createSession('Session Q — refusées', 'Paris', ['Quentin Un', 'Quitterie Deux'], fullDay);
+      const qApp = await openApp(browser, Q.link, 'Q');
+      await qApp.page.locator('[data-slot]').first().click();
+      await qApp.page.waitForSelector('[data-person]');
+      await qApp.page.route('**/api/sync', (route) => {
+        const evs = JSON.parse(route.request().postData()).events;
+        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ accepted: [], known: [], rejected: evs.map((e) => ({ id: e.id, reason: 'Événement invalide (test)' })) }) });
+      });
+      await signPerson(qApp, Q.session.learners[0].id);
+      await qApp.page.waitForSelector('#rejbanner', { timeout: 20000 });
+      const banner = await qApp.page.locator('#rejbanner').innerText();
+      check('refusées : bannière « 1 signature refusée(s) par le serveur » avec le motif', /1 signature refusée\(s\) par le serveur/.test(banner) && /Événement invalide \(test\)/.test(banner), banner);
+      check('refusées : retrait impossible avant l’export', (await qApp.page.locator('#removerej').count()) === 0 && (await qApp.page.locator('#exportrej').count()) === 1);
+      await qApp.page.locator('button.back').click();
+      const why1 = await qApp.page.locator('#wipewhy').innerText();
+      check('refusées : effacement bloqué, message « refusée(s) » (pas « en attente »)', await qApp.page.locator('#wipebtn').isDisabled() && /refusée\(s\) par le serveur/.test(why1) && !/en attente/.test(why1), why1);
+      await qApp.page.locator('[data-slot]').first().click();
+      await qApp.page.waitForSelector('[data-person]');
+      await qApp.ctx.setOffline(true);
+      await signPerson(qApp, Q.session.learners[1].id);
+      const [dlq] = await Promise.all([qApp.page.waitForEvent('download'), qApp.page.locator('#exportrej').click()]);
+      const dq = JSON.parse(fs.readFileSync(await dlq.path(), 'utf8'));
+      check('refusées : export JSON des seules signatures refusées', dq.events.length === 1 && dq.events[0].personId === Q.session.learners[0].id, JSON.stringify(dq.events.map((e) => e.personId)));
+      await qApp.page.locator('#removerej').click();
+      check('refusées : confirmation dans l’application (pas de boîte native)', (await qApp.page.locator('#removerejconfirm').count()) === 1 && qApp.dialogs.length === 0);
+      await qApp.page.locator('#removerejno').click();
+      check('refusées : annulation conserve tout', (await idbCounts(qApp.page)).queue === 2);
+      await qApp.page.locator('#removerej').click();
+      await qApp.page.locator('#removerejyes').click();
+      await qApp.page.waitForFunction(() => !document.getElementById('rejbanner'));
+      check('refusées : le retrait ne supprime que les refusées (la signature en attente reste)', (await idbCounts(qApp.page)).queue === 1);
+      await qApp.page.locator('button.back').click();
+      const why2 = await qApp.page.locator('#wipewhy').innerText();
+      check('en attente : effacement toujours bloqué, message « en attente »', await qApp.page.locator('#wipebtn').isDisabled() && /1 signature en attente : synchronisez d’abord/.test(why2), why2);
+      await qApp.page.unroute('**/api/sync');
+      await qApp.ctx.setOffline(false);
+      await qApp.page.locator('#syncbtn').click();
+      await waitStatus(qApp.page, /Tout est synchronisé/);
+      await qApp.page.waitForFunction(() => !document.getElementById('wipebtn').disabled);
+      check('après retrait et synchronisation : effacement possible', await qApp.page.locator('#wipebtn').isEnabled());
+      await qApp.ctx.close();
+
+      // (2) classement des corrections
+      const K = await createSession('Session K — classement', 'Abidjan', ['Kim Un', 'Kay Deux', 'Kit Trois'], fullDay);
+      const now0 = Date.now();
+      const eff = async (i) => {
+        const sh = (await api('GET', `/api/admin/sessions/${K.session.id}/slots/${K.session.slots[0].id}/sheet`)).text;
+        return sh;
+      };
+      // 0 : correction reçue d’abord avec horloge suspecte (1970) ; absence propre ensuite → l’événement propre l’emporte
+      const k0a = mkEv(K, 0, { status: 'absent', signature: null, signedAt: iso(now0 - 5000) });
+      const k0s = mkEv(K, 0, { signedAt: '1970-01-01T00:00:00Z', correction: true });
+      await api('POST', '/api/sync', { events: [k0s] }, K.token);
+      await api('POST', '/api/sync', { events: [k0a] }, K.token);
+      const ex0 = (await exportEvents()).events.filter((e) => e.event.personId === K.session.learners[0].id);
+      const hAbs = ex0.find((e) => e.event.id === k0a.id).hash; const hSus = ex0.find((e) => e.event.id === k0s.id);
+      check('classement : horloge_suspecte (même corrigé) ne prime jamais sur un événement sans drapeau', hSus.flags.includes('horloge_suspecte'));
+      const shK = await eff();
+      check('classement : la feuille retient l’événement sans drapeau', shK.includes(hAbs) && !shK.includes(hSus.hash));
+      // 1 : deux corrections ; la plus récente reçue gagne même si son heure d’appareil est plus ancienne
+      const k1a = mkEv(K, 1, { status: 'absent', signature: null, signedAt: iso(now0 - 9000) });
+      const k1b = mkEv(K, 1, { signedAt: iso(now0 - 1000), correction: true });
+      const k1c = mkEv(K, 1, { status: 'absent', signature: null, signedAt: iso(now0 - 4000), correction: true });
+      for (const e of [k1a, k1b, k1c]) await api('POST', '/api/sync', { events: [e] }, K.token);
+      const ex1 = (await exportEvents()).events.filter((e) => e.event.personId === K.session.learners[1].id);
+      const shK1 = await eff();
+      check('classement : la correction la plus récemment reçue (seq) l’emporte, pas l’heure de l’appareil', shK1.includes(ex1.find((e) => e.event.id === k1c.id).hash) && !shK1.includes(ex1.find((e) => e.event.id === k1b.id).hash), '');
+    }
+
+    {
+      // (3) plafond global : n’empêche pas un jeton valide ; (4) codes de refus
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trame-e2e-k-'));
+      const a = await startAux(dir, { TRUST_PROXY: '1' });
+      const xff = (i) => ({ 'X-Forwarded-For': '10.1.' + Math.floor(i / 250) + '.' + (i % 250) });
+      const rs = [];
+      for (let i = 0; i < 230; i += 10) rs.push(...await Promise.all(Array.from({ length: 10 }, (_, j) => fetch(a.base + '/api/admin/me', { headers: { Authorization: 'Bearer faux-' + (i + j), ...xff(i + j) } }))));
+      const c = rs.map((r) => r.status);
+      check('plafond global atteint : essais invalides refusés (429)', c.filter((x) => x === 429).length >= 20, JSON.stringify({ n401: c.filter((x) => x === 401).length, n429: c.filter((x) => x === 429).length }));
+      const okTok = await fetch(a.base + '/api/admin/me', { headers: { Authorization: 'Bearer ' + ADMIN, ...xff(900) } });
+      check('plafond global : le jeton administrateur valide passe quand même', okTok.status === 200, okTok.status);
+      const badTok = await fetch(a.base + '/api/admin/me', { headers: { Authorization: 'Bearer faux', ...xff(901) } });
+      check('plafond global : un jeton invalide reste refusé (429)', badTok.status === 429, badTok.status);
+      await a.stop();
+      const S1 = await createSession('Session S — codes 401', 'Paris', ['Sam Un'], fullDay);
+      const unk = await api('GET', '/api/session', undefined, 'f'.repeat(32));
+      check('401 formateur : corps JSON avec code lien_invalide (lien inconnu)', unk.status === 401 && unk.json && unk.json.code === 'lien_invalide', unk.text);
+      const lk = (await api('GET', `/api/admin/sessions/${S1.session.id}/trainer-links`)).json.links[0];
+      await api('POST', `/api/admin/sessions/${S1.session.id}/trainer-links/${lk.id}/revoke`, {});
+      const rv = await api('GET', '/api/session', undefined, S1.token);
+      check('401 formateur : code lien_revoque (lien révoqué)', rv.status === 401 && rv.json && rv.json.code === 'lien_revoque', rv.text);
+
+      // (4) un 401 qui ne vient pas de notre serveur n’efface rien
+      const P = await createSession('Session P — portail captif', 'Paris', ['Paul Un'], fullDay);
+      const pApp = await openApp(browser, P.link, 'P');
+      await pApp.page.route('**/api/**', (route) => route.fulfill({ status: 401, contentType: 'text/html', body: '<html>Portail captif</html>' }));
+      await pApp.page.locator('#syncbtn').click();
+      await waitStatus(pApp.page, /Serveur injoignable/);
+      check('401 non JSON (portail captif) : « Serveur injoignable », rien n’est effacé', (await pApp.page.locator('[data-slot]').count()) === 1 && (await idbCounts(pApp.page)).meta > 0 && !/refusé par le serveur/.test(await statusText(pApp.page)), await statusText(pApp.page));
+      await pApp.page.unroute('**/api/**');
+      await pApp.page.route('**/api/**', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: 'Authentification requise' }) }));
+      await pApp.page.locator('#syncbtn').click();
+      await sleep(1500);
+      check('401 JSON sans code de lien : pas d’effacement', (await pApp.page.locator('[data-slot]').count()) === 1 && (await idbCounts(pApp.page)).meta > 0);
+      await pApp.ctx.close();
+    }
   } finally {
     await browser.close();
     server.kill('SIGTERM');

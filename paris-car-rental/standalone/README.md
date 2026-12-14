@@ -3,7 +3,7 @@
 同一套租车管理页面，换成自己的后端：员工用 **邮箱 + 密码** 登录，手机浏览器打开网址就能用。
 
 ```
-员工手机/电脑 ──> 网站（site/ 里的几个静态文件，放在任何静态托管上）
+员工手机/电脑 ──> 网站（docs/ 里的几个静态文件，放在任何静态托管上）
                     │ 登录、读写数据、存罚单照片
                     ▼
                  Supabase（数据库 + 登录 + 照片存储 + 一个服务器函数）
@@ -23,7 +23,7 @@
 | `supabase.js` | Supabase 官方浏览器库（2.120.0，随站点一起发布，不依赖外部 CDN） |
 | `supabase/schema.sql` | 建表、权限规则、照片存储 |
 | `supabase/functions/read-fine/` | 服务器函数：用 Claude 读罚单照片 |
-| `build.mjs` | `node standalone/build.mjs` → 生成 `../site/`（整个文件夹就是网站） |
+| `build.mjs` | `node standalone/build.mjs` → 生成仓库根目录的 `docs/`（整个文件夹就是网站） |
 
 ## 开通步骤（一次性）
 
@@ -38,8 +38,8 @@
    - 在 console.anthropic.com 建一个 API key（按用量付费，需要先充值）。
    - Supabase → Edge Functions → Secrets，新增 `ANTHROPIC_API_KEY`，把 key 粘进去。**不要把 key 发在聊天里或写进任何文件。**
    - 部署函数：`supabase functions deploy read-fine`，然后把 `config.js` 里改成 `fineReader: "claude"`。
-6. **填配置**：Project Settings → API，把 Project URL 和 anon / publishable key 填进 `site/config.js`。
-7. **上线**：把 `site/` 文件夹放到任何静态托管（GitHub Pages、Cloudflare Pages、Netlify 等），把网址发给员工。
+6. **填配置**：Project Settings → API，把 Project URL 和 anon / publishable key 填进 `docs/config.js`。
+7. **上线**：GitHub 仓库 Settings → Pages → Deploy from a branch → 选这个分支和 `/docs` 文件夹（或把 `docs/` 放到任何静态托管），把网址发给员工。
 
 ## 权限是怎么保证的
 
@@ -56,4 +56,4 @@
 
 ## 改了页面以后
 
-改 `../index.html` 后运行 `node standalone/build.mjs`，再把 `site/` 重新上传。已填好的 `site/config.js` 不会被覆盖。
+改 `../index.html` 后运行 `node standalone/build.mjs`，提交并推送即可，Pages 会自动更新。已填好的 `docs/config.js` 不会被覆盖。

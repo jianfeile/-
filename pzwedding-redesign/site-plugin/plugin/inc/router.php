@@ -33,7 +33,18 @@ function pzw_legacy_map() {
  * @return array
  */
 function pzw_wp_query_keys() {
-	return array( 'rest_route', 'p', 'page_id', 'preview', 'preview_id', 'preview_nonce', 'elementor-preview', 'elementor_library', 'customize_changeset_uuid', 'wp_customize', 's', 'feed', 'cat', 'tag', 'm', 'attachment_id', 'post_type', 'name', 'pagename', 'doing_wp_cron', 'wc-ajax', 'robots', 'sitemap', 'tb', 'embed', 'pzw_old' );
+	return array( 'rest_route', 'p', 'page_id', 'preview', 'preview_id', 'preview_nonce', 'elementor-preview', 'elementor_library', 'customize_changeset_uuid', 'wp_customize', 'attachment_id', 'doing_wp_cron', 'wc-ajax', 'robots', 'sitemap' );
+}
+
+/**
+ * Query-string keys that would make WordPress show the previous site (search results,
+ * feeds, archives) instead of our pages. Visitors are sent to the home page; editors
+ * keep access to them.
+ *
+ * @return array
+ */
+function pzw_old_query_keys() {
+	return array( 's', 'feed', 'cat', 'tag', 'm', 'post_type', 'name', 'pagename', 'tb', 'embed', 'author', 'author_name' );
 }
 
 /**
@@ -121,18 +132,29 @@ function pzw_route() {
 		return;
 	}
 	// phpcs:disable WordPress.Security.NonceVerification
-	foreach ( pzw_wp_query_keys() as $k ) {
-		if ( isset( $_GET[ $k ] ) ) {
-			if ( 'pzw_old' === $k && ! current_user_can( 'edit_pages' ) ) {
-				continue;
+	$editor = current_user_can( 'edit_pages' );
+	if ( isset( $_GET['rest_route'] ) ) {
+		return;
+	}
+	// User-name enumeration (/?author=1), old search/feed/archive views: not for visitors.
+	if ( ! $editor ) {
+		$ours = in_array( strtolower( $path ), array( '', 'en', 'zh', 'fr', 'confidentialite', 'en/privacy', 'zh/privacy', 'mentions-legales' ), true );
+		foreach ( pzw_old_query_keys() as $k ) {
+			// On our own addresses every such key is redirected; elsewhere only the ones
+			// that reveal login names, so other plugins' URLs are left alone.
+			if ( isset( $_GET[ $k ] ) && ( $ours || in_array( $k, array( 'author', 'author_name', 'feed' ), true ) ) ) {
+				pzw_redirect( '/' );
 			}
+		}
+	}
+	foreach ( array_merge( pzw_wp_query_keys(), pzw_old_query_keys() ) as $k ) {
+		if ( isset( $_GET[ $k ] ) ) {
 			return;
 		}
 	}
-
-	// User-name enumeration: /?author=1.
-	if ( isset( $_GET['author'] ) ) {
-		pzw_redirect( '/' );
+	// Editors can still look at a page of the previous site: /accueil/?pzw_old=1.
+	if ( $editor && isset( $_GET['pzw_old'] ) ) {
+		return;
 	}
 
 	// Old language switch: /?lang=en.
@@ -175,9 +197,6 @@ function pzw_route() {
 	if ( 'fr' === $lower ) {
 		pzw_redirect( '/' );
 	}
-	if ( 'privacy' === $lower || 'fr/privacy' === $lower || 'fr/confidentialite' === $lower || 'politique-de-confidentialite' === $lower ) {
-		pzw_redirect( '/confidentialite/' );
-	}
 	if ( 'wp-sitemap.xml' === $lower || preg_match( '#^wp-sitemap-[a-z0-9-]+\.xml$#', $lower ) ) {
 		pzw_redirect( '/sitemap.xml' );
 	}
@@ -186,9 +205,20 @@ function pzw_route() {
 		pzw_sitemap_serve();
 	}
 
+	// The previous site switched language with ?lang=en|zh on every page.
+	$prefix = '';
+	if ( isset( $_GET['lang'] ) && is_string( $_GET['lang'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		$l = strtolower( substr( sanitize_key( wp_unslash( $_GET['lang'] ) ), 0, 2 ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( 'en' === $l || 'zh' === $l ) {
+			$prefix = '/' . $l;
+		}
+	}
+	if ( 'privacy' === $lower || 'fr/privacy' === $lower || 'fr/confidentialite' === $lower || 'politique-de-confidentialite' === $lower ) {
+		pzw_redirect( '' !== $prefix ? $prefix . '/privacy/' : '/confidentialite/' );
+	}
 	foreach ( pzw_legacy_map() as $re => $target ) {
 		if ( preg_match( $re, $lower ) ) {
-			pzw_redirect( $target );
+			pzw_redirect( $prefix . $target );
 		}
 	}
 }
@@ -214,7 +244,8 @@ function pzw_maybe_404() {
 	}
 	pzw_render_404( $lang );
 }
-add_action( 'template_redirect', 'pzw_maybe_404', 0 );
+// After core's own fixes for a 404 (old slugs, /login, /admin: priorities 10 and 1000).
+add_action( 'template_redirect', 'pzw_maybe_404', 1001 );
 
 /**
  * WordPress must not "correct" /en/ or /zh/ by guessing a similar slug.

@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       PZ Wedding — Site
- * Description:       Pages publiques de PZ Wedding (accueil en français, anglais et chinois, confidentialité, mentions légales), demandes de devis enregistrées dans WordPress, redirections des anciennes adresses. Désactiver l'extension rétablit le site tel qu'il était avant son installation.
+ * Description:       Pages publiques de PZ Wedding (accueil en français, anglais et chinois, confidentialité, mentions légales), demandes de devis enregistrées dans WordPress, redirections des anciennes adresses. Désactiver l'extension rétablit le site précédent (demandes conservées) ; la supprimer efface les demandes.
  * Version:           1.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4

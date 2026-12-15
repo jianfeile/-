@@ -18,13 +18,13 @@ defined( 'ABSPATH' ) || exit;
  */
 function pzw_sitemap_xml() {
 	$meta  = pzw_meta();
-	$mod   = gmdate( 'Y-m-d', (int) filemtime( PZW_DIR . 'pages/meta.json' ) );
+	$mod   = isset( $meta['built'] ) ? $meta['built'] : gmdate( 'Y-m-d' );
 	$sets  = array( pzw_urls( 'home' ), pzw_urls( 'privacy' ) );
 	$xml   = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 	$xml  .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
 	foreach ( $sets as $urls ) {
 		foreach ( $urls as $u ) {
-			$xml .= "\t<url>\n\t\t<loc>" . esc_url( $u ) . "</loc>\n\t\t<lastmod>" . $mod . "</lastmod>\n";
+			$xml .= "\t<url>\n\t\t<loc>" . esc_url( $u ) . "</loc>\n\t\t<lastmod>" . esc_html( $mod ) . "</lastmod>\n";
 			foreach ( $urls as $l => $alt ) {
 				$xml .= "\t\t" . '<xhtml:link rel="alternate" hreflang="' . esc_attr( $meta['langs'][ $l ]['html_lang'] ) . '" href="' . esc_url( $alt ) . '"/>' . "\n";
 			}
@@ -99,7 +99,8 @@ add_action(
 	'admin_init',
 	function () {
 		$state = get_option( 'pzw_sitemap_state' );
-		$built = (string) filemtime( PZW_DIR . 'pages/meta.json' ) . '|' . home_url( '/' );
+		$meta  = pzw_meta();
+		$built = ( isset( $meta['css'] ) ? $meta['css'] : '' ) . '|' . home_url( '/' );
 		if ( ! is_array( $state ) || ( isset( $state['built'] ) && $state['built'] === $built ) ) {
 			return;
 		}
@@ -114,3 +115,13 @@ add_action(
 
 // The core sitemap lists user archives and the old pages: switch it off, ours replaces it.
 add_filter( 'wp_sitemaps_enabled', '__return_false' );
+
+// ...and tell crawlers where ours is (core's own "Sitemap:" line went with its sitemap).
+add_filter(
+	'robots_txt',
+	function ( $output, $public ) {
+		return $public ? rtrim( (string) $output ) . "\n\nSitemap: " . home_url( '/sitemap.xml' ) . "\n" : $output;
+	},
+	10,
+	2
+);

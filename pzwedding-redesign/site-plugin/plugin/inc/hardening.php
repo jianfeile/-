@@ -14,7 +14,8 @@ add_filter(
 		if ( null !== $result || is_user_logged_in() ) {
 			return $result;
 		}
-		if ( preg_match( '#^/wp/v2/users(/|$)#', (string) $request->get_route() ) ) {
+		// WordPress matches REST routes case-insensitively: so must this.
+		if ( preg_match( '#^/wp/v2/users(/|$)#i', (string) $request->get_route() ) ) {
 			return new WP_Error( 'rest_forbidden', 'Authentication required.', array( 'status' => 401 ) );
 		}
 		return $result;
@@ -42,3 +43,22 @@ add_filter(
 
 // Version number in feeds and markup helps nobody.
 add_filter( 'the_generator', '__return_empty_string' );
+
+/*
+ * Pages of the previous site that are neither replaced nor redirected stay reachable
+ * (other plugins may depend on their URLs) but leave the search index while this
+ * plugin provides the public site.
+ */
+add_filter(
+	'wp_robots',
+	function ( $robots ) {
+		if ( is_admin() || is_user_logged_in() ) {
+			return $robots;
+		}
+		unset( $robots['index'], $robots['max-image-preview'] );
+		$robots['noindex'] = true;
+		$robots['follow']  = true;
+		return $robots;
+	},
+	99
+);

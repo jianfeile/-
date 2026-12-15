@@ -24,7 +24,8 @@ const PZW_OG_LOCALE = array(
 function pzw_meta() {
 	static $meta = null;
 	if ( null === $meta ) {
-		$raw  = file_get_contents( PZW_DIR . 'pages/meta.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$file = PZW_DIR . 'pages/meta.php';
+		$raw  = is_readable( $file ) ? require $file : '';
 		$meta = json_decode( (string) $raw, true );
 		if ( ! is_array( $meta ) ) {
 			$meta = array();
@@ -40,7 +41,18 @@ function pzw_meta() {
  */
 function pzw_build_ok() {
 	$m = pzw_meta();
-	return ! empty( $m['langs']['fr'] ) && is_readable( PZW_DIR . 'pages/home-fr.html' );
+	return ! empty( $m['langs']['fr'] ) && is_readable( PZW_DIR . 'pages/home-fr.php' );
+}
+
+/**
+ * A generated fragment (pages/<name>.php returns its markup as a string).
+ *
+ * @param string $name File name without extension.
+ * @return string
+ */
+function pzw_fragment( $name ) {
+	$file = PZW_DIR . 'pages/' . $name . '.php';
+	return is_readable( $file ) ? (string) require $file : '';
 }
 
 /**
@@ -140,23 +152,31 @@ function pzw_head( $a ) {
 	if ( ! empty( $a['canonical'] ) ) {
 		$h[] = '<meta property="og:url" content="' . esc_url( $a['canonical'] ) . '">';
 	}
-	$h[] = '<meta property="og:image" content="' . esc_url( $assets . 'img/share.jpg' ) . '">';
+	$h[] = '<meta property="og:image" content="' . esc_url( $assets . $meta['brand']['share'] ) . '">';
 	$h[] = '<meta property="og:image:type" content="image/jpeg">';
 	$h[] = '<meta property="og:image:width" content="1200">';
 	$h[] = '<meta property="og:image:height" content="630">';
 	$h[] = '<meta property="og:image:alt" content="' . esc_attr( $lm['share_alt'] ) . '">';
 	$h[] = '<meta name="twitter:card" content="summary_large_image">';
 
-	// Icons: reuse the site icon chosen in WordPress, if any.
+	// Icons: the site icon chosen in WordPress, otherwise the monogram shipped with the plugin.
 	if ( has_site_icon() ) {
-		$h[] = '<link rel="icon" href="' . esc_url( get_site_icon_url( 32 ) ) . '" sizes="32x32">';
-		$h[] = '<link rel="icon" href="' . esc_url( get_site_icon_url( 192 ) ) . '" sizes="192x192">';
-		$h[] = '<link rel="apple-touch-icon" href="' . esc_url( get_site_icon_url( 180 ) ) . '">';
+		$icons = array( get_site_icon_url( 32 ), get_site_icon_url( 192 ), get_site_icon_url( 180 ) );
+	} else {
+		$icons = array( $assets . $meta['brand']['icon32'], $assets . $meta['brand']['icon192'], $assets . $meta['brand']['icon180'] );
 	}
+	$h[] = '<link rel="icon" href="' . esc_url( $icons[0] ) . '" sizes="32x32">';
+	$h[] = '<link rel="icon" href="' . esc_url( $icons[1] ) . '" sizes="192x192">';
+	$h[] = '<link rel="apple-touch-icon" href="' . esc_url( $icons[2] ) . '">';
 
-	// Critical resources.
-	$h[] = '<link rel="preload" href="' . esc_url( $assets . 'fonts/bodoni-moda.woff2' ) . '" as="font" type="font/woff2" crossorigin>';
-	$h[] = '<link rel="preload" href="' . esc_url( $assets . 'fonts/figtree.woff2' ) . '" as="font" type="font/woff2" crossorigin>';
+	// Critical resources: the fonts the first screen is set in, per language.
+	$fonts = 'zh' === $a['lang'] ? array( 'noto', 'figtree' ) : array( 'bodoni', 'figtree' );
+	if ( 'zh' !== $a['lang'] && ! empty( $a['home'] ) ) {
+		$fonts[] = 'bodoni_i';
+	}
+	foreach ( $fonts as $f ) {
+		$h[] = '<link rel="preload" href="' . esc_url( $assets . $meta['fonts'][ $f ] ) . '" as="font" type="font/woff2" crossorigin>';
+	}
 	if ( ! empty( $a['home'] ) && ! empty( $meta['hero']['files'] ) ) {
 		$set = array();
 		foreach ( $meta['hero']['files'] as $f ) {
@@ -194,7 +214,6 @@ function pzw_head( $a ) {
 function pzw_schema( $lang, $url ) {
 	$meta   = pzw_meta();
 	$lm     = $meta['langs'][ $lang ];
-	$assets = pzw_assets();
 	$root   = home_url( '/' );
 	$biz    = array(
 		'@type'              => 'LocalBusiness',
@@ -202,10 +221,8 @@ function pzw_schema( $lang, $url ) {
 		'name'               => 'PZ Wedding',
 		'description'        => $lm['site_desc'],
 		'url'                => $root,
-		'image'              => $assets . 'img/share.jpg',
 		'telephone'          => PZW_PHONE,
 		'email'              => PZW_EMAIL,
-		'priceRange'         => '€€',
 		'address'            => array(
 			'@type'           => 'PostalAddress',
 			'streetAddress'   => '8 rue Ledru-Rollin',
@@ -217,7 +234,7 @@ function pzw_schema( $lang, $url ) {
 			'@type' => 'City',
 			'name'  => 'Paris',
 		),
-		'availableLanguage'  => array( 'fr', 'en', 'zh' ),
+		'knowsLanguage'      => array( 'fr', 'en', 'zh' ),
 		'makesOffer'         => array(
 			'@type'         => 'Offer',
 			'name'          => $lm['offer'],
@@ -407,7 +424,7 @@ function pzw_render_home( $lang ) {
 	$meta = pzw_meta();
 	$lm   = $meta['langs'][ $lang ];
 	$urls = pzw_urls( 'home' );
-	$body = pzw_fill( (string) file_get_contents( PZW_DIR . 'pages/home-' . $lang . '.html' ), $lang ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	$body = pzw_fill( pzw_fragment( 'home-' . $lang ), $lang );
 	pzw_send(
 		array(
 			'lang'       => $lang,
@@ -434,7 +451,7 @@ function pzw_render_home( $lang ) {
  * @param int    $status  HTTP status.
  */
 function pzw_render_doc( $lang, $content, $head, $urls, $status = 200 ) {
-	$shell = (string) file_get_contents( PZW_DIR . 'pages/doc-' . $lang . '.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	$shell = pzw_fragment( 'doc-' . $lang );
 	$body  = pzw_fill(
 		$shell,
 		$lang,
@@ -472,7 +489,12 @@ function pzw_render_privacy( $lang ) {
 	if ( '' !== pzw_opt( 'pixel' ) ) {
 		$tools[] = 'Meta Pixel (Meta Platforms Ireland Ltd)';
 	}
-	$sep      = 'zh' === $lang ? '、' : ', ';
+	// The notification e-mail is a second copy of each request: say where it goes.
+	$notify  = pzw_opt( 'notify_email' );
+	$gmail   = (bool) preg_match( '/@(gmail|googlemail)\.com$/i', $notify );
+	$mailbox = '' !== $notify ? str_replace( '{{PROVIDER}}', $gmail ? $p['gmail'] : '', $p['mailbox'] ) : '';
+	$abroad  = $gmail ? $p['abroad_two'] : $p['abroad_one'];
+	$sep     = 'zh' === $lang ? '、' : ', ';
 	$trackers = $tools ? str_replace( '{{LIST}}', esc_html( implode( $sep, $tools ) ), $p['trackers'] ) : $p['notrackers'];
 
 	$content = '<h1>' . esc_html( $p['h1'] ) . '</h1>' . strtr(
@@ -481,6 +503,8 @@ function pzw_render_privacy( $lang ) {
 			'{{CONTROLLER}}' => $controller,
 			'{{HOST}}'       => $host,
 			'{{TRACKERS}}'   => $trackers,
+			'{{MAILBOX}}'    => $mailbox,
+			'{{ABROAD}}'     => $abroad,
 			'{{UPDATED}}'    => esc_html( pzw_date( pzw_policy_time(), $lang ) ),
 		)
 	);
@@ -524,26 +548,43 @@ function pzw_date( $time, $lang ) {
 }
 
 /**
- * When the policy last changed: build time, or the last settings change if later.
+ * When the policy last changed: the date kept by hand in src/privacy.json, or the
+ * last change of a setting the policy prints, if later.
  *
  * @return int Unix time.
  */
 function pzw_policy_time() {
-	$t = (int) filemtime( PZW_DIR . 'pages/meta.json' );
+	$meta = pzw_meta();
+	$t    = isset( $meta['policy_updated'] ) ? (int) strtotime( $meta['policy_updated'] . ' 12:00:00 UTC' ) : 0;
 	return max( $t, (int) get_option( 'pzw_settings_time', 0 ) );
 }
 
-add_action(
-	'update_option_' . PZW_OPTION,
-	function () {
-		update_option( 'pzw_settings_time', time(), false );
+/**
+ * Remember when a setting that appears in the privacy policy changed.
+ *
+ * @param mixed $old Previous value.
+ * @param mixed $new New value.
+ */
+function pzw_settings_changed( $old, $new ) {
+	$old = is_array( $old ) ? $old : array();
+	$new = is_array( $new ) ? $new : array();
+	foreach ( array( 'ga4', 'pixel', 'company', 'form', 'host', 'notify_email' ) as $k ) {
+		$a = isset( $old[ $k ] ) ? $old[ $k ] : pzw_defaults()[ $k ];
+		$b = isset( $new[ $k ] ) ? $new[ $k ] : pzw_defaults()[ $k ];
+		if ( $a !== $b ) {
+			update_option( 'pzw_settings_time', time(), false );
+			return;
+		}
 	}
-);
+}
+add_action( 'update_option_' . PZW_OPTION, 'pzw_settings_changed', 10, 2 );
 add_action(
 	'add_option_' . PZW_OPTION,
-	function () {
-		update_option( 'pzw_settings_time', time(), false );
-	}
+	function ( $name, $value ) {
+		pzw_settings_changed( array(), $value );
+	},
+	10,
+	2
 );
 
 /**
@@ -555,7 +596,7 @@ function pzw_render_legal() {
 	$rows = array(
 		'Dénomination' => $o['company'] . ( '' !== $o['form'] ? ', ' . $o['form'] : '' ) . ( '' !== $o['capital'] ? ' au capital de ' . $o['capital'] : '' ),
 		'Siège social' => $seat,
-		'SIREN'        => trim( chunk_split( $o['siren'], 3, ' ' ) ) . ( '' !== $o['rcs'] ? ' — RCS ' . $o['rcs'] : '' ),
+		'SIREN'        => trim( chunk_split( $o['siren'], 3, ' ' ) ) . ( '' !== $o['rcs'] ? ' — RCS ' . $o['rcs'] . ' ' . trim( chunk_split( $o['siren'], 3, ' ' ) ) : '' ),
 	);
 	if ( '' !== $o['vat'] ) {
 		$rows['TVA intracommunautaire'] = $o['vat'];
@@ -571,7 +612,8 @@ function pzw_render_legal() {
 	$content = '<h1>Mentions légales</h1>'
 		. '<h2>Éditeur du site</h2><dl>' . $dl . '</dl>'
 		. '<h2>Hébergement</h2><p>' . esc_html( $o['host'] ) . '</p>'
-		. '<h2>Propriété intellectuelle</h2><p>Les textes et la mise en page de ce site appartiennent à leur éditeur. Les photographies d\'ambiance proviennent de la banque d\'images Unsplash et sont utilisées conformément à sa licence ; elles ne représentent pas des prestations réalisées par PZ Wedding.</p>'
+		. ( '' !== $o['mediator'] ? '<h2>Médiation de la consommation</h2><p>' . esc_html( $o['mediator'] ) . '</p>' : '' )
+		. '<h2>Propriété intellectuelle</h2><p>Les textes et la mise en page de ce site appartiennent à leur éditeur. Les photographies d’ambiance proviennent de la banque d’images Unsplash et sont utilisées conformément à sa licence ; elles ne représentent pas des prestations réalisées par PZ Wedding.</p>'
 		. '<h2>Données personnelles</h2><p>Voir la <a href="' . esc_url( home_url( '/confidentialite/' ) ) . '">politique de confidentialité</a>.</p>';
 	$url     = home_url( '/mentions-legales/' );
 	pzw_render_doc(

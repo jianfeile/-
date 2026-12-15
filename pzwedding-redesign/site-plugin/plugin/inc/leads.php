@@ -10,7 +10,8 @@ defined( 'ABSPATH' ) || exit;
 const PZW_LEAD            = 'pzw_lead';
 const PZW_RETENTION_YEARS = 3;
 const PZW_RATE_PER_IP     = 5;   // Per hour.
-const PZW_RATE_GLOBAL     = 60;  // Per hour, all visitors together.
+const PZW_RATE_GLOBAL     = 60;  // Per hour, all visitors together: above it, requests are kept but marked suspect.
+const PZW_RATE_SUSPECT    = 200; // Per hour: suspect requests stored before the rest is dropped.
 
 /**
  * Services offered in the form.
@@ -82,40 +83,59 @@ add_action(
 );
 
 /**
- * Visitor IP: behind Cloudflare the socket address is Cloudflare's.
+ * Visitor address used for rate limiting. Behind Cloudflare the socket address is
+ * Cloudflare's, so its header is preferred. IPv6 visitors are grouped by /64, the
+ * block a single connection normally owns.
  *
  * @return string
  */
 function pzw_client_ip() {
+	$ip = '0.0.0.0';
 	foreach ( array( 'HTTP_CF_CONNECTING_IP', 'REMOTE_ADDR' ) as $k ) {
 		if ( ! empty( $_SERVER[ $k ] ) ) {
-			$ip = trim( (string) wp_unslash( $_SERVER[ $k ] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-				return $ip;
+			$v = trim( (string) wp_unslash( $_SERVER[ $k ] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			if ( filter_var( $v, FILTER_VALIDATE_IP ) ) {
+				$ip = $v;
+				break;
 			}
 		}
 	}
-	return '0.0.0.0';
+	if ( false !== strpos( $ip, ':' ) ) {
+		$bin = @inet_pton( $ip ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		if ( false !== $bin && 16 === strlen( $bin ) ) {
+			$ip = bin2hex( substr( $bin, 0, 8 ) ) . '::/64';
+		}
+	}
+	return $ip;
 }
 
 /**
- * Count an event in a one-hour window. Returns the count including this event.
+ * Count an event in a fixed one-hour window (the window starts with its first event
+ * and is not extended by later ones). Returns the count including this event.
  *
  * @param string $key Transient key.
  * @return int
  */
 function pzw_hit( $key ) {
-	$n = (int) get_transient( $key );
-	set_transient( $key, $n + 1, HOUR_IN_SECONDS );
-	return $n + 1;
+	$now = time();
+	$w   = get_transient( $key );
+	if ( ! is_array( $w ) || ! isset( $w['n'], $w['t'] ) || $now - (int) $w['t'] >= HOUR_IN_SECONDS ) {
+		$w = array(
+			'n' => 0,
+			't' => $now,
+		);
+	}
+	++$w['n'];
+	set_transient( $key, $w, max( 1, (int) $w['t'] + HOUR_IN_SECONDS - $now ) );
+	return (int) $w['n'];
 }
 
 /**
- * A string field from the JSON body: scalar only, trimmed, length-limited.
+ * A string field from the JSON body: scalar only, plain text, trimmed, length-limited.
  *
- * @param array  $p    Params.
- * @param string $k    Key.
- * @param int    $max  Max characters.
+ * @param array  $p     Params.
+ * @param string $k     Key.
+ * @param int    $max   Max characters.
  * @param bool   $multi Keep line breaks.
  * @return string|null Null when too long.
  */
@@ -123,9 +143,13 @@ function pzw_field( $p, $k, $max, $multi = false ) {
 	if ( ! isset( $p[ $k ] ) || ! is_scalar( $p[ $k ] ) ) {
 		return '';
 	}
-	$v = (string) $p[ $k ];
-	$v = wp_check_invalid_utf8( $v, true );
+	$v = wp_check_invalid_utf8( (string) $p[ $k ], true );
+	// Control characters (a NUL byte makes mail() throw) never belong in these fields.
+	$v = (string) preg_replace( $multi ? '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/' : '/[\x00-\x1F\x7F]/', ' ', $v );
+	// sanitize_text_field() would eat "%de" in "50%de remise": shield the percent sign.
+	$v = str_replace( '%', "\u{E000}", $v );
 	$v = $multi ? sanitize_textarea_field( $v ) : sanitize_text_field( $v );
+	$v = str_replace( "\u{E000}", '%', $v );
 	if ( mb_strlen( $v ) > $max ) {
 		return null;
 	}
@@ -169,9 +193,17 @@ function pzw_lead_create( $request ) {
 	$ok  = new WP_REST_Response( array( 'ok' => true ), 200 );
 	$ok->header( 'Cache-Control', 'no-store' );
 
-	// Honeypot: a field people never see. Bots get a normal-looking answer.
-	if ( ! empty( $p['website'] ) ) {
-		return $ok;
+	// A form on another website must not be able to post here through its visitors' browsers.
+	$origin = $request->get_header( 'origin' );
+	if ( $origin ) {
+		$oh = wp_parse_url( $origin, PHP_URL_HOST );
+		$hh = wp_parse_url( home_url(), PHP_URL_HOST );
+		$strip = function ( $h ) {
+			return preg_replace( '/^www\./', '', strtolower( (string) $h ) );
+		};
+		if ( $strip( $oh ) !== $strip( $hh ) ) {
+			return $bad( 'origin', 403 );
+		}
 	}
 
 	$name    = pzw_field( $p, 'name', 120 );
@@ -210,9 +242,9 @@ function pzw_lead_create( $request ) {
 		$lang = 'fr';
 	}
 
-	// Rate limits. Only a keyed hash of the address is kept, for one hour.
+	// Per-visitor limit. Only a keyed hash of the address is kept, for about an hour.
 	$ip_key = 'pzw_r_' . substr( hash_hmac( 'sha256', pzw_client_ip(), wp_salt( 'nonce' ) ), 0, 32 );
-	if ( pzw_hit( $ip_key ) > PZW_RATE_PER_IP || pzw_hit( 'pzw_r_all' ) > PZW_RATE_GLOBAL ) {
+	if ( pzw_hit( $ip_key ) > PZW_RATE_PER_IP ) {
 		$r = $bad( 'rate', 429 );
 		$r->header( 'Retry-After', (string) HOUR_IN_SECONDS );
 		return $r;
@@ -224,22 +256,44 @@ function pzw_lead_create( $request ) {
 		return $ok;
 	}
 
-	$id = wp_insert_post(
-		array(
-			'post_type'    => PZW_LEAD,
-			'post_status'  => 'private',
-			'post_title'   => $name . ' — ' . pzw_services()[ $service ],
-			'post_content' => '',
-			'post_author'  => 0,
-			'meta_input'   => array(
-				'_pzw_name'    => $name,
-				'_pzw_contact' => $contact,
-				'_pzw_service' => $service,
-				'_pzw_date'    => $date,
-				'_pzw_guests'  => $guests,
-				'_pzw_msg'     => $msg,
-				'_pzw_lang'    => $lang,
-			),
+	/*
+	 * Two signs of automation. Neither rejects the request, because a real customer
+	 * must never be told "sent" while nothing was kept: the request is stored, marked
+	 * as suspect, and simply not e-mailed.
+	 *  - the hidden field was filled in;
+	 *  - the site-wide hourly volume is far above anything normal (flood).
+	 */
+	$suspect = '';
+	if ( ! empty( $p['pzw_hp'] ) ) {
+		$suspect = 'champ caché rempli';
+	} elseif ( pzw_hit( 'pzw_r_all' ) > PZW_RATE_GLOBAL ) {
+		$suspect = 'volume inhabituel';
+	}
+	if ( '' !== $suspect && pzw_hit( 'pzw_r_sus' ) > PZW_RATE_SUSPECT ) {
+		return $ok; // Flood of junk: stop filling the database.
+	}
+
+	$summary = implode( "\n", array_filter( array( $contact, $date, $msg ) ) );
+	$id      = wp_insert_post(
+		wp_slash(
+			array(
+				'post_type'    => PZW_LEAD,
+				'post_status'  => 'private',
+				'post_title'   => $name . ' — ' . pzw_services()[ $service ],
+				// Plain-text copy so the admin search finds a request by e-mail, phone or message.
+				'post_content' => $summary,
+				'post_author'  => 0,
+				'meta_input'   => array(
+					'_pzw_name'    => $name,
+					'_pzw_contact' => $contact,
+					'_pzw_service' => $service,
+					'_pzw_date'    => $date,
+					'_pzw_guests'  => $guests,
+					'_pzw_msg'     => $msg,
+					'_pzw_lang'    => $lang,
+					'_pzw_suspect' => $suspect,
+				),
+			)
 		),
 		true
 	);
@@ -248,7 +302,14 @@ function pzw_lead_create( $request ) {
 	}
 	set_transient( $dup_key, 1, 10 * MINUTE_IN_SECONDS );
 
-	pzw_lead_notify( (int) $id );
+	if ( '' === $suspect ) {
+		try {
+			pzw_lead_notify( (int) $id );
+		} catch ( \Throwable $e ) {
+			// The request is stored: a mail problem must not turn that into an error for the visitor.
+			error_log( 'pz-wedding-site: notification failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+		}
+	}
 	return $ok;
 }
 
@@ -260,7 +321,7 @@ function pzw_lead_create( $request ) {
  */
 function pzw_lead_data( $id ) {
 	$d = array();
-	foreach ( array( 'name', 'contact', 'service', 'date', 'guests', 'msg', 'lang' ) as $k ) {
+	foreach ( array( 'name', 'contact', 'service', 'date', 'guests', 'msg', 'lang', 'suspect' ) as $k ) {
 		$d[ $k ] = (string) get_post_meta( $id, '_pzw_' . $k, true );
 	}
 	$services           = pzw_services();
@@ -284,7 +345,10 @@ function pzw_lead_notify( $id ) {
 	if ( '' === $to || ! is_email( $to ) ) {
 		return;
 	}
-	$d     = pzw_lead_data( $id );
+	$d = pzw_lead_data( $id );
+	foreach ( array( 'name', 'contact', 'msg' ) as $k ) {
+		$d[ $k ] = wp_specialchars_decode( $d[ $k ], ENT_QUOTES ); // Plain-text mail: no HTML entities.
+	}
 	$lines = array(
 		'Nouvelle demande reçue sur ' . wp_parse_url( home_url(), PHP_URL_HOST ),
 		'',
@@ -305,7 +369,7 @@ function pzw_lead_notify( $id ) {
 		$headers[] = 'Reply-To: ' . sanitize_email( $d['contact'] );
 	}
 	$subject = '[PZ Wedding] Demande de devis — ' . $d['name'] . ' (' . $d['service_label'] . ')';
-	wp_mail( $to, wp_specialchars_decode( $subject ), implode( "\n", $lines ), $headers );
+	wp_mail( $to, $subject, implode( "\n", $lines ), $headers );
 }
 
 /* ------------------------------------------------------------------ admin */
@@ -332,6 +396,9 @@ add_action(
 		$d = pzw_lead_data( $id );
 		switch ( $col ) {
 			case 'pzw_contact':
+				if ( '' !== $d['suspect'] ) {
+					echo '<strong>Suspect</strong> (' . esc_html( $d['suspect'] ) . ')<br>';
+				}
 				if ( is_email( $d['contact'] ) ) {
 					echo '<a href="' . esc_url( 'mailto:' . $d['contact'] ) . '">' . esc_html( $d['contact'] ) . '</a>';
 				} else {
@@ -379,6 +446,9 @@ function pzw_lead_box( $post ) {
 		'Langue de la page' => $d['lang_label'],
 		'Reçue le'          => get_the_date( 'j F Y, H:i', $post ),
 	);
+	if ( '' !== $d['suspect'] ) {
+		$rows['Contrôle anti-robot'] = 'Suspect : ' . $d['suspect'] . '. Aucun e-mail de notification n\'a été envoyé.';
+	}
 	echo '<table class="form-table" role="presentation">';
 	foreach ( $rows as $k => $v ) {
 		echo '<tr><th scope="row">' . esc_html( $k ) . '</th><td>' . esc_html( $v ) . '</td></tr>';
@@ -414,6 +484,17 @@ add_action(
 				'post_type'      => PZW_LEAD,
 				'post_status'    => 'private',
 				'date_query'     => array( array( 'after' => '7 days ago' ) ),
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+					'relation' => 'OR',
+					array(
+						'key'     => '_pzw_suspect',
+						'compare' => 'NOT EXISTS',
+					),
+					array(
+						'key'   => '_pzw_suspect',
+						'value' => '',
+					),
+				),
 				'fields'         => 'ids',
 				'posts_per_page' => 1,
 				'no_found_rows'  => false,

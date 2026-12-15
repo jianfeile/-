@@ -28,7 +28,7 @@ function pzw_fields() {
 			'title'  => 'Contact',
 			'intro'  => '',
 			'fields' => array(
-				'notify_email' => array( 'E-mail de notification', 'Chaque demande de devis y est envoyée. Laisser vide pour ne recevoir aucun e-mail : les demandes restent visibles dans le menu « Demandes ».', 'email' ),
+				'notify_email' => array( 'E-mail de notification', 'Le contenu complet de chaque demande de devis est envoyé à cette adresse (pensez à supprimer ces e-mails au bout de trois ans, comme l\'indique la politique de confidentialité). Laisser vide pour ne recevoir aucun e-mail : les demandes restent visibles dans le menu « Demandes ».', 'email' ),
 				'instagram'    => array( 'Compte Instagram', 'Adresse complète, par exemple https://www.instagram.com/votrecompte/. Laisser vide pour ne rien afficher.', 'url' ),
 			),
 		),
@@ -37,14 +37,15 @@ function pzw_fields() {
 			'intro'  => 'La page /mentions-legales/ et son lien en pied de page apparaissent dès que les quatre champs marqués * sont remplis.',
 			'fields' => array(
 				'company'   => array( 'Dénomination sociale *', 'Nom de la société tel qu\'il figure au registre.', 'text' ),
-				'form'      => array( 'Forme juridique', 'Par exemple SAS, SARL, EI.', 'text' ),
-				'capital'   => array( 'Capital social', 'Par exemple 1 000 €.', 'text' ),
+				'form'      => array( 'Forme juridique', 'Par exemple SAS, SARL, EI. Obligatoire pour une société.', 'text' ),
+				'capital'   => array( 'Capital social', 'Par exemple 1 000 €. Obligatoire pour une société.', 'text' ),
 				'seat'      => array( 'Siège social', 'Si différent de 8 rue Ledru-Rollin, 94200 Ivry-sur-Seine.', 'text' ),
 				'siren'     => array( 'SIREN *', '9 chiffres.', 'text' ),
-				'rcs'       => array( 'Ville du RCS', 'Par exemple Créteil.', 'text' ),
-				'vat'       => array( 'N° de TVA intracommunautaire', '', 'text' ),
+				'rcs'       => array( 'Ville du RCS', 'Par exemple Créteil. Obligatoire pour une société immatriculée au RCS.', 'text' ),
+				'vat'       => array( 'N° de TVA intracommunautaire', 'Obligatoire si l\'entreprise est assujettie à la TVA.', 'text' ),
 				'director'  => array( 'Directeur de la publication *', 'Nom et prénom.', 'text' ),
 				'host'      => array( 'Hébergeur *', 'Nom, adresse et téléphone de l\'hébergeur du site.', 'text' ),
+				'mediator'  => array( 'Médiateur de la consommation', 'Nom, adresse et site du médiateur auquel l\'entreprise a adhéré. Affiché tel quel.', 'text' ),
 			),
 		),
 	);
@@ -70,6 +71,7 @@ function pzw_defaults() {
 		'vat'          => '',
 		'director'     => '',
 		'host'         => '',
+		'mediator'     => '',
 	);
 }
 
@@ -216,7 +218,9 @@ function pzw_settings_page() {
 	?>
 	<div class="wrap">
 		<h1>PZ Wedding</h1>
-		<p>Les pages publiques (accueil en trois langues, confidentialité, mentions légales) sont fournies par cette extension. Désactiver l'extension rétablit le site précédent ; les demandes et ces réglages sont conservés.</p>
+		<p>Les pages publiques (accueil en trois langues, confidentialité, mentions légales) sont fournies par cette extension.</p>
+		<p><strong>Désactiver</strong> l'extension rétablit le site précédent. Les demandes et ces réglages sont conservés, mais les demandes ne sont plus visibles ni supprimées au bout de trois ans tant que l'extension est désactivée : réactivez-la, ou supprimez-la si le retour en arrière est définitif.<br>
+		<strong>Supprimer</strong> l'extension efface définitivement toutes les demandes et ces réglages (exportez-les d'abord : Outils → Exporter → Demandes de devis). Pour une mise à jour, téléversez le nouveau fichier zip et choisissez « Remplacer la version actuelle », sans supprimer l'extension.</p>
 		<?php
 		$sm = get_option( 'pzw_sitemap_state', array() );
 		if ( ! empty( $sm['error'] ) ) {
@@ -249,3 +253,16 @@ function pzw_settings_page() {
 	</div>
 	<?php
 }
+
+/**
+ * A French site must publish who is behind it: remind the administrators until it does.
+ */
+add_action(
+	'admin_notices',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) || pzw_legal_ready() ) {
+			return;
+		}
+		echo '<div class="notice notice-warning"><p><strong>PZ Wedding :</strong> les mentions légales ne sont pas encore publiées. Renseignez la dénomination sociale, le SIREN, le directeur de la publication et l\'hébergeur dans <a href="' . esc_url( admin_url( 'options-general.php?page=pzw' ) ) . '">Réglages → PZ Wedding</a> (obligation légale pour un site professionnel).</p></div>';
+	}
+);

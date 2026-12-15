@@ -1,0 +1,251 @@
+<?php
+/**
+ * Settings: Réglages → PZ Wedding.
+ *
+ * @package PZ_Wedding_Site
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+const PZW_OPTION = 'pzw_settings';
+
+/**
+ * Field definitions: key => [ label, help, type ].
+ *
+ * @return array
+ */
+function pzw_fields() {
+	return array(
+		'measure' => array(
+			'title'  => 'Mesure d\'audience et publicité',
+			'intro'  => 'Ces outils ne sont chargés qu\'après accord du visiteur. Tant que les deux champs sont vides, aucun bandeau cookies n\'est affiché.',
+			'fields' => array(
+				'ga4'   => array( 'Identifiant Google Analytics 4', 'Format G-XXXXXXXXXX.', 'text' ),
+				'pixel' => array( 'Identifiant du pixel Meta', 'Uniquement des chiffres.', 'text' ),
+			),
+		),
+		'contact' => array(
+			'title'  => 'Contact',
+			'intro'  => '',
+			'fields' => array(
+				'notify_email' => array( 'E-mail de notification', 'Chaque demande de devis y est envoyée. Laisser vide pour ne recevoir aucun e-mail : les demandes restent visibles dans le menu « Demandes ».', 'email' ),
+				'instagram'    => array( 'Compte Instagram', 'Adresse complète, par exemple https://www.instagram.com/votrecompte/. Laisser vide pour ne rien afficher.', 'url' ),
+			),
+		),
+		'legal'   => array(
+			'title'  => 'Mentions légales',
+			'intro'  => 'La page /mentions-legales/ et son lien en pied de page apparaissent dès que les quatre champs marqués * sont remplis.',
+			'fields' => array(
+				'company'   => array( 'Dénomination sociale *', 'Nom de la société tel qu\'il figure au registre.', 'text' ),
+				'form'      => array( 'Forme juridique', 'Par exemple SAS, SARL, EI.', 'text' ),
+				'capital'   => array( 'Capital social', 'Par exemple 1 000 €.', 'text' ),
+				'seat'      => array( 'Siège social', 'Si différent de 8 rue Ledru-Rollin, 94200 Ivry-sur-Seine.', 'text' ),
+				'siren'     => array( 'SIREN *', '9 chiffres.', 'text' ),
+				'rcs'       => array( 'Ville du RCS', 'Par exemple Créteil.', 'text' ),
+				'vat'       => array( 'N° de TVA intracommunautaire', '', 'text' ),
+				'director'  => array( 'Directeur de la publication *', 'Nom et prénom.', 'text' ),
+				'host'      => array( 'Hébergeur *', 'Nom, adresse et téléphone de l\'hébergeur du site.', 'text' ),
+			),
+		),
+	);
+}
+
+/**
+ * Defaults.
+ *
+ * @return array
+ */
+function pzw_defaults() {
+	return array(
+		'ga4'          => '',
+		'pixel'        => '',
+		'notify_email' => 'pz.studio.paris@gmail.com',
+		'instagram'    => '',
+		'company'      => '',
+		'form'         => '',
+		'capital'      => '',
+		'seat'         => '',
+		'siren'        => '',
+		'rcs'          => '',
+		'vat'          => '',
+		'director'     => '',
+		'host'         => '',
+	);
+}
+
+/**
+ * Read one setting (or all).
+ *
+ * @param string|null $key Key.
+ * @return mixed
+ */
+function pzw_opt( $key = null ) {
+	static $cache = null;
+	if ( null === $cache || null === $key ) {
+		$saved = get_option( PZW_OPTION, array() );
+		$cache = array_merge( pzw_defaults(), is_array( $saved ) ? array_intersect_key( $saved, pzw_defaults() ) : array() );
+	}
+	if ( null === $key ) {
+		return $cache;
+	}
+	return isset( $cache[ $key ] ) ? $cache[ $key ] : '';
+}
+
+/**
+ * Are the legally required company details complete?
+ *
+ * @return bool
+ */
+function pzw_legal_ready() {
+	foreach ( array( 'company', 'siren', 'director', 'host' ) as $k ) {
+		if ( '' === pzw_opt( $k ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Sanitize the whole option on save. Invalid values are rejected (previous value kept) with a notice.
+ *
+ * @param mixed $in Raw input.
+ * @return array
+ */
+function pzw_sanitize_settings( $in ) {
+	$old = array_merge( pzw_defaults(), (array) get_option( PZW_OPTION, array() ) );
+	$in  = is_array( $in ) ? $in : array();
+	$out = $old;
+	$err = function ( $key, $msg ) {
+		if ( function_exists( 'add_settings_error' ) ) {
+			add_settings_error( PZW_OPTION, 'pzw_' . $key, $msg );
+		}
+	};
+
+	foreach ( array_keys( pzw_defaults() ) as $k ) {
+		if ( ! array_key_exists( $k, $in ) ) {
+			continue;
+		}
+		$v = trim( sanitize_text_field( wp_unslash( (string) $in[ $k ] ) ) );
+		switch ( $k ) {
+			case 'ga4':
+				$v = strtoupper( $v );
+				if ( '' !== $v && ! preg_match( '/^G-[A-Z0-9]{4,20}$/', $v ) ) {
+					$err( $k, 'Identifiant Google Analytics non reconnu : il doit ressembler à G-XXXXXXXXXX. La valeur précédente est conservée.' );
+					continue 2;
+				}
+				break;
+			case 'pixel':
+				if ( '' !== $v && ! preg_match( '/^\d{8,20}$/', $v ) ) {
+					$err( $k, 'Identifiant du pixel Meta non reconnu : il ne contient que des chiffres. La valeur précédente est conservée.' );
+					continue 2;
+				}
+				break;
+			case 'notify_email':
+				if ( '' !== $v && ! is_email( $v ) ) {
+					$err( $k, 'Adresse e-mail de notification invalide. La valeur précédente est conservée.' );
+					continue 2;
+				}
+				break;
+			case 'instagram':
+				if ( '' !== $v ) {
+					$v     = esc_url_raw( $v, array( 'https' ) );
+					$parts = wp_parse_url( $v );
+					$host  = isset( $parts['host'] ) ? strtolower( $parts['host'] ) : '';
+					$path  = isset( $parts['path'] ) ? $parts['path'] : '';
+					if ( ! in_array( $host, array( 'instagram.com', 'www.instagram.com' ), true ) || ! preg_match( '#^/[A-Za-z0-9._]{1,30}/?$#', $path ) ) {
+						$err( $k, 'Adresse Instagram non reconnue : indiquez https://www.instagram.com/votrecompte/. La valeur précédente est conservée.' );
+						continue 2;
+					}
+					$v = 'https://www.instagram.com/' . trim( $path, '/' ) . '/';
+				}
+				break;
+			case 'siren':
+				$v = preg_replace( '/\s+/', '', $v );
+				if ( '' !== $v && ! preg_match( '/^\d{9}$/', $v ) ) {
+					$err( $k, 'Le SIREN doit contenir 9 chiffres. La valeur précédente est conservée.' );
+					continue 2;
+				}
+				break;
+			default:
+				$v = mb_substr( $v, 0, 300 );
+		}
+		$out[ $k ] = $v;
+	}
+	return array_intersect_key( $out, pzw_defaults() );
+}
+
+add_action(
+	'admin_init',
+	function () {
+		register_setting(
+			'pzw',
+			PZW_OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => 'pzw_sanitize_settings',
+				'default'           => array(),
+				'show_in_rest'      => false,
+			)
+		);
+	}
+);
+
+add_action(
+	'admin_menu',
+	function () {
+		add_options_page( 'PZ Wedding', 'PZ Wedding', 'manage_options', 'pzw', 'pzw_settings_page' );
+	}
+);
+
+add_filter(
+	'plugin_action_links_' . plugin_basename( PZW_FILE ),
+	function ( $links ) {
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=pzw' ) ) . '">Réglages</a>' );
+		return $links;
+	}
+);
+
+/**
+ * Render the settings screen.
+ */
+function pzw_settings_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$o = pzw_opt( null );
+	?>
+	<div class="wrap">
+		<h1>PZ Wedding</h1>
+		<p>Les pages publiques (accueil en trois langues, confidentialité, mentions légales) sont fournies par cette extension. Désactiver l'extension rétablit le site précédent ; les demandes et ces réglages sont conservés.</p>
+		<?php
+		$sm = get_option( 'pzw_sitemap_state', array() );
+		if ( ! empty( $sm['error'] ) ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html( $sm['error'] ) . '</p></div>';
+		}
+		?>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'pzw' ); ?>
+			<?php foreach ( pzw_fields() as $group ) : ?>
+				<h2><?php echo esc_html( $group['title'] ); ?></h2>
+				<?php if ( $group['intro'] ) : ?>
+					<p><?php echo esc_html( $group['intro'] ); ?></p>
+				<?php endif; ?>
+				<table class="form-table" role="presentation">
+					<?php foreach ( $group['fields'] as $key => $f ) : ?>
+						<tr>
+							<th scope="row"><label for="pzw_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $f[0] ); ?></label></th>
+							<td>
+								<input class="regular-text" type="<?php echo esc_attr( $f[2] ); ?>" id="pzw_<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( PZW_OPTION . '[' . $key . ']' ); ?>" value="<?php echo esc_attr( $o[ $key ] ); ?>" autocomplete="off">
+								<?php if ( $f[1] ) : ?>
+									<p class="description"><?php echo esc_html( $f[1] ); ?></p>
+								<?php endif; ?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</table>
+			<?php endforeach; ?>
+			<?php submit_button(); ?>
+		</form>
+	</div>
+	<?php
+}

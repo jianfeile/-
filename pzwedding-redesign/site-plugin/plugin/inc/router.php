@@ -1,0 +1,225 @@
+<?php
+/**
+ * Routing: which requests the plugin answers itself, and where old addresses go.
+ *
+ * Everything is decided from the request path, before WordPress runs its main
+ * query, so the theme and the other plugins' front-end code never load for
+ * these pages.
+ *
+ * @package PZ_Wedding_Site
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Old addresses of the previous site => anchor on the new page.
+ *
+ * @return array regex => target path (relative to home)
+ */
+function pzw_legacy_map() {
+	return array(
+		'#^(accueil|mariage-en-croisiere|hello-world)$#'                 => '/',
+		'#^(programme-forfait|a-propos-programme-forfait(-m)?)$#'        => '/#offres',
+		'#^(galeries?(-m|-mobile)?|images|videos)$#'                     => '/#lieux',
+		'#^robes?-de-mariee(-m|-mobile)?$#'                              => '/#robes',
+		'#^contact(-m|-mobile)?$#'                                       => '/#contact',
+		'#^(author/.+|feed|comments/feed|category/.+|tag/.+|\d{4}(/\d{2}){0,2})$#' => '/',
+	);
+}
+
+/**
+ * Query-string keys that mean "this request is for WordPress, not for us".
+ *
+ * @return array
+ */
+function pzw_wp_query_keys() {
+	return array( 'rest_route', 'p', 'page_id', 'preview', 'preview_id', 'preview_nonce', 'elementor-preview', 'elementor_library', 'customize_changeset_uuid', 'wp_customize', 's', 'feed', 'cat', 'tag', 'm', 'attachment_id', 'post_type', 'name', 'pagename', 'doing_wp_cron', 'wc-ajax', 'robots', 'sitemap', 'tb', 'embed', 'pzw_old' );
+}
+
+/**
+ * Request path relative to the site home, without leading/trailing slashes info lost:
+ * returns array( path without leading slash, has trailing slash ).
+ *
+ * @return array|null
+ */
+function pzw_request_path() {
+	if ( empty( $_SERVER['REQUEST_URI'] ) ) {
+		return null;
+	}
+	$uri  = wp_unslash( $_SERVER['REQUEST_URI'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only compared against fixed patterns.
+	$path = wp_parse_url( 'http://x' . ( '/' === substr( $uri, 0, 1 ) ? '' : '/' ) . $uri, PHP_URL_PATH );
+	if ( ! is_string( $path ) ) {
+		return null;
+	}
+	$path = rawurldecode( $path );
+	$base = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+	if ( '' !== $base && '/' !== $base ) {
+		if ( 0 !== strpos( $path, $base ) ) {
+			return null;
+		}
+		$path = '/' . substr( $path, strlen( $base ) );
+	}
+	if ( false !== strpos( $path, '//' ) ) {
+		return null;
+	}
+	// The previous site also answered under /index.php/slug.
+	$path = preg_replace( '#^/index\.php(/|$)#', '/', $path );
+	return array( trim( $path, '/' ), '/' === substr( $path, -1 ) );
+}
+
+/**
+ * 301/302 to a path of this site, keeping campaign parameters.
+ *
+ * @param string $target Path, may contain a #fragment.
+ * @param int    $status Status.
+ */
+function pzw_redirect( $target, $status = 301 ) {
+	$frag = '';
+	$pos  = strpos( $target, '#' );
+	if ( false !== $pos ) {
+		$frag   = substr( $target, $pos );
+		$target = substr( $target, 0, $pos );
+	}
+	$keep = array();
+	foreach ( $_GET as $k => $v ) { // phpcs:ignore WordPress.Security.NonceVerification
+		if ( is_string( $v ) && preg_match( '/^(utm_[a-z_]+|gclid|gbraid|wbraid|fbclid|msclkid)$/', (string) $k ) ) {
+			$keep[ $k ] = sanitize_text_field( wp_unslash( $v ) );
+		}
+	}
+	$url = home_url( $target );
+	if ( $keep ) {
+		$url = add_query_arg( array_map( 'rawurlencode', $keep ), $url );
+	}
+	// Short cache so that deactivating the plugin really undoes the redirect.
+	header( 'Cache-Control: public, max-age=3600' );
+	wp_safe_redirect( $url . $frag, $status, 'PZ Wedding' );
+	exit;
+}
+
+/**
+ * Main router.
+ */
+function pzw_route() {
+	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) || ( defined( 'WP_INSTALLING' ) && WP_INSTALLING ) ) {
+		return;
+	}
+	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	if ( 'GET' !== $method && 'HEAD' !== $method ) {
+		return;
+	}
+	if ( ! pzw_build_ok() ) {
+		return;
+	}
+	$req = pzw_request_path();
+	if ( null === $req ) {
+		return;
+	}
+	list( $path, $slash ) = $req;
+
+	// Anything addressed to WordPress itself stays with WordPress.
+	if ( preg_match( '#^(wp-admin|wp-json|wp-content|wp-includes|wp-login\.php|wp-cron\.php|xmlrpc\.php|wp-[a-z-]+\.php)(/|$)#', $path ) ) {
+		return;
+	}
+	// phpcs:disable WordPress.Security.NonceVerification
+	foreach ( pzw_wp_query_keys() as $k ) {
+		if ( isset( $_GET[ $k ] ) ) {
+			if ( 'pzw_old' === $k && ! current_user_can( 'edit_pages' ) ) {
+				continue;
+			}
+			return;
+		}
+	}
+
+	// User-name enumeration: /?author=1.
+	if ( isset( $_GET['author'] ) ) {
+		pzw_redirect( '/' );
+	}
+
+	// Old language switch: /?lang=en.
+	if ( '' === $path && isset( $_GET['lang'] ) && is_string( $_GET['lang'] ) ) {
+		$l = strtolower( substr( sanitize_key( wp_unslash( $_GET['lang'] ) ), 0, 2 ) );
+		if ( 'en' === $l || 'zh' === $l ) {
+			pzw_redirect( '/' . $l . '/' );
+		}
+		pzw_redirect( '/' );
+	}
+	// phpcs:enable
+
+	$pages = array(
+		''                 => array( 'home', 'fr' ),
+		'en'               => array( 'home', 'en' ),
+		'zh'               => array( 'home', 'zh' ),
+		'confidentialite'  => array( 'privacy', 'fr' ),
+		'en/privacy'       => array( 'privacy', 'en' ),
+		'zh/privacy'       => array( 'privacy', 'zh' ),
+		'mentions-legales' => array( 'legal', 'fr' ),
+	);
+	$lower = strtolower( $path );
+	if ( isset( $pages[ $lower ] ) ) {
+		list( $kind, $lang ) = $pages[ $lower ];
+		if ( 'legal' === $kind && ! pzw_legal_ready() ) {
+			return; // Not published yet: regular 404.
+		}
+		if ( $lower !== $path || ( '' !== $path && ! $slash ) ) {
+			pzw_redirect( '/' . $lower . '/' );
+		}
+		if ( 'home' === $kind ) {
+			pzw_render_home( $lang );
+		} elseif ( 'privacy' === $kind ) {
+			pzw_render_privacy( $lang );
+		} else {
+			pzw_render_legal();
+		}
+	}
+
+	if ( 'fr' === $lower ) {
+		pzw_redirect( '/' );
+	}
+	if ( 'privacy' === $lower || 'fr/privacy' === $lower || 'fr/confidentialite' === $lower || 'politique-de-confidentialite' === $lower ) {
+		pzw_redirect( '/confidentialite/' );
+	}
+	if ( 'wp-sitemap.xml' === $lower || preg_match( '#^wp-sitemap-[a-z0-9-]+\.xml$#', $lower ) ) {
+		pzw_redirect( '/sitemap.xml' );
+	}
+	if ( 'sitemap.xml' === $lower ) {
+		// Only reached when no static sitemap.xml exists at the web root.
+		pzw_sitemap_serve();
+	}
+
+	foreach ( pzw_legacy_map() as $re => $target ) {
+		if ( preg_match( $re, $lower ) ) {
+			pzw_redirect( $target );
+		}
+	}
+}
+add_action( 'wp_loaded', 'pzw_route', 1 );
+
+/**
+ * Branded 404 for everything WordPress could not resolve.
+ */
+function pzw_maybe_404() {
+	if ( ! is_404() || is_admin() || is_feed() || is_robots() || ! pzw_build_ok() ) {
+		return;
+	}
+	$req  = pzw_request_path();
+	$path = $req ? strtolower( $req[0] ) : '';
+	if ( preg_match( '#\.(xml|txt|json|js|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|php)$#', $path ) ) {
+		return;
+	}
+	$lang = 'fr';
+	if ( 0 === strpos( $path, 'en/' ) ) {
+		$lang = 'en';
+	} elseif ( 0 === strpos( $path, 'zh/' ) ) {
+		$lang = 'zh';
+	}
+	pzw_render_404( $lang );
+}
+add_action( 'template_redirect', 'pzw_maybe_404', 0 );
+
+/**
+ * WordPress must not "correct" /en/ or /zh/ by guessing a similar slug.
+ */
+add_filter(
+	'do_redirect_guess_404_permalink',
+	'__return_false'
+);

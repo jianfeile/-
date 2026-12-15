@@ -1,0 +1,543 @@
+<?php
+/**
+ * Quote requests: public endpoint, storage, admin list, notification, retention.
+ *
+ * @package PZ_Wedding_Site
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+const PZW_LEAD            = 'pzw_lead';
+const PZW_RETENTION_YEARS = 3;
+const PZW_RATE_PER_IP     = 5;   // Per hour.
+const PZW_RATE_GLOBAL     = 60;  // Per hour, all visitors together.
+
+/**
+ * Services offered in the form.
+ *
+ * @return array key => French label (admin and e-mail are in French)
+ */
+function pzw_services() {
+	return array(
+		'croisiere' => 'Mariage en croisière',
+		'photo'     => 'Photos de couple à Paris',
+		'robe'      => 'Robes de mariée',
+	);
+}
+
+add_action(
+	'init',
+	function () {
+		register_post_type(
+			PZW_LEAD,
+			array(
+				'labels'              => array(
+					'name'               => 'Demandes de devis',
+					'singular_name'      => 'Demande',
+					'menu_name'          => 'Demandes',
+					'all_items'          => 'Toutes les demandes',
+					'edit_item'          => 'Demande de devis',
+					'search_items'       => 'Rechercher',
+					'not_found'          => 'Aucune demande pour le moment.',
+					'not_found_in_trash' => 'Aucune demande dans la corbeille.',
+				),
+				'public'              => false,
+				'publicly_queryable'  => false,
+				'exclude_from_search' => true,
+				'show_ui'             => true,
+				'show_in_menu'        => true,
+				'show_in_nav_menus'   => false,
+				'show_in_admin_bar'   => false,
+				'show_in_rest'        => false,
+				'has_archive'         => false,
+				'rewrite'             => false,
+				'query_var'           => false,
+				'can_export'          => true,
+				'menu_position'       => 26,
+				'menu_icon'           => 'dashicons-email-alt',
+				'supports'            => array( 'title' ),
+				'capability_type'     => 'page',
+				'map_meta_cap'        => true,
+				'capabilities'        => array( 'create_posts' => 'do_not_allow' ),
+			)
+		);
+	}
+);
+
+/* ------------------------------------------------------------------ endpoint */
+
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			'pzw/v1',
+			'/lead',
+			array(
+				'methods'             => 'POST',
+				'callback'            => 'pzw_lead_create',
+				'permission_callback' => '__return_true', // Public form.
+			)
+		);
+	}
+);
+
+/**
+ * Visitor IP: behind Cloudflare the socket address is Cloudflare's.
+ *
+ * @return string
+ */
+function pzw_client_ip() {
+	foreach ( array( 'HTTP_CF_CONNECTING_IP', 'REMOTE_ADDR' ) as $k ) {
+		if ( ! empty( $_SERVER[ $k ] ) ) {
+			$ip = trim( (string) wp_unslash( $_SERVER[ $k ] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+				return $ip;
+			}
+		}
+	}
+	return '0.0.0.0';
+}
+
+/**
+ * Count an event in a one-hour window. Returns the count including this event.
+ *
+ * @param string $key Transient key.
+ * @return int
+ */
+function pzw_hit( $key ) {
+	$n = (int) get_transient( $key );
+	set_transient( $key, $n + 1, HOUR_IN_SECONDS );
+	return $n + 1;
+}
+
+/**
+ * A string field from the JSON body: scalar only, trimmed, length-limited.
+ *
+ * @param array  $p    Params.
+ * @param string $k    Key.
+ * @param int    $max  Max characters.
+ * @param bool   $multi Keep line breaks.
+ * @return string|null Null when too long.
+ */
+function pzw_field( $p, $k, $max, $multi = false ) {
+	if ( ! isset( $p[ $k ] ) || ! is_scalar( $p[ $k ] ) ) {
+		return '';
+	}
+	$v = (string) $p[ $k ];
+	$v = wp_check_invalid_utf8( $v, true );
+	$v = $multi ? sanitize_textarea_field( $v ) : sanitize_text_field( $v );
+	if ( mb_strlen( $v ) > $max ) {
+		return null;
+	}
+	return $v;
+}
+
+/**
+ * E-mail address or phone number?
+ *
+ * @param string $v Value.
+ * @return bool
+ */
+function pzw_valid_contact( $v ) {
+	if ( is_email( $v ) ) {
+		return true;
+	}
+	return (bool) preg_match( '/^[+\d][\d\s().\-]{5,}$/', $v ) && strlen( preg_replace( '/\D/', '', $v ) ) >= 6;
+}
+
+/**
+ * POST /pzw/v1/lead
+ *
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response
+ */
+function pzw_lead_create( $request ) {
+	$p = $request->get_json_params();
+	if ( ! is_array( $p ) ) {
+		$p = $request->get_body_params();
+	}
+	$p   = is_array( $p ) ? $p : array();
+	$bad = function ( $field, $status = 400 ) {
+		return new WP_REST_Response(
+			array(
+				'ok'    => false,
+				'field' => $field,
+			),
+			$status
+		);
+	};
+	$ok  = new WP_REST_Response( array( 'ok' => true ), 200 );
+	$ok->header( 'Cache-Control', 'no-store' );
+
+	// Honeypot: a field people never see. Bots get a normal-looking answer.
+	if ( ! empty( $p['website'] ) ) {
+		return $ok;
+	}
+
+	$name    = pzw_field( $p, 'name', 120 );
+	$contact = pzw_field( $p, 'contact', 160 );
+	$service = pzw_field( $p, 'service', 20 );
+	$date    = pzw_field( $p, 'date', 10 );
+	$guests  = pzw_field( $p, 'guests', 4 );
+	$msg     = pzw_field( $p, 'msg', 2000, true );
+	$lang    = pzw_field( $p, 'lang', 2 );
+
+	if ( null === $name || '' === $name ) {
+		return $bad( 'name' );
+	}
+	if ( null === $contact || ! pzw_valid_contact( $contact ) ) {
+		return $bad( 'contact' );
+	}
+	if ( ! isset( pzw_services()[ $service ] ) ) {
+		return $bad( 'service' );
+	}
+	if ( null === $date ) {
+		return $bad( 'date' );
+	}
+	if ( '' !== $date ) {
+		$d = DateTime::createFromFormat( '!Y-m-d', $date, wp_timezone() );
+		if ( ! $d || $d->format( 'Y-m-d' ) !== $date || $d->getTimestamp() < time() - 2 * DAY_IN_SECONDS || (int) $d->format( 'Y' ) > (int) gmdate( 'Y' ) + 10 ) {
+			return $bad( 'date' );
+		}
+	}
+	if ( null === $guests || ( '' !== $guests && ( ! ctype_digit( $guests ) || (int) $guests < 1 || (int) $guests > 500 ) ) ) {
+		return $bad( 'guests' );
+	}
+	if ( null === $msg ) {
+		return $bad( 'msg' );
+	}
+	if ( ! in_array( $lang, PZW_LANGS, true ) ) {
+		$lang = 'fr';
+	}
+
+	// Rate limits. Only a keyed hash of the address is kept, for one hour.
+	$ip_key = 'pzw_r_' . substr( hash_hmac( 'sha256', pzw_client_ip(), wp_salt( 'nonce' ) ), 0, 32 );
+	if ( pzw_hit( $ip_key ) > PZW_RATE_PER_IP || pzw_hit( 'pzw_r_all' ) > PZW_RATE_GLOBAL ) {
+		$r = $bad( 'rate', 429 );
+		$r->header( 'Retry-After', (string) HOUR_IN_SECONDS );
+		return $r;
+	}
+
+	// Same request sent twice (double click, retry after a slow answer): keep one.
+	$dup_key = 'pzw_d_' . md5( wp_json_encode( array( $name, $contact, $service, $date, $guests, $msg ) ) );
+	if ( get_transient( $dup_key ) ) {
+		return $ok;
+	}
+
+	$id = wp_insert_post(
+		array(
+			'post_type'    => PZW_LEAD,
+			'post_status'  => 'private',
+			'post_title'   => $name . ' — ' . pzw_services()[ $service ],
+			'post_content' => '',
+			'post_author'  => 0,
+			'meta_input'   => array(
+				'_pzw_name'    => $name,
+				'_pzw_contact' => $contact,
+				'_pzw_service' => $service,
+				'_pzw_date'    => $date,
+				'_pzw_guests'  => $guests,
+				'_pzw_msg'     => $msg,
+				'_pzw_lang'    => $lang,
+			),
+		),
+		true
+	);
+	if ( is_wp_error( $id ) || ! $id ) {
+		return new WP_REST_Response( array( 'ok' => false ), 500 );
+	}
+	set_transient( $dup_key, 1, 10 * MINUTE_IN_SECONDS );
+
+	pzw_lead_notify( (int) $id );
+	return $ok;
+}
+
+/**
+ * The fields of a stored request.
+ *
+ * @param int $id Post ID.
+ * @return array
+ */
+function pzw_lead_data( $id ) {
+	$d = array();
+	foreach ( array( 'name', 'contact', 'service', 'date', 'guests', 'msg', 'lang' ) as $k ) {
+		$d[ $k ] = (string) get_post_meta( $id, '_pzw_' . $k, true );
+	}
+	$services           = pzw_services();
+	$d['service_label'] = isset( $services[ $d['service'] ] ) ? $services[ $d['service'] ] : $d['service'];
+	$langs              = array(
+		'fr' => 'Français',
+		'en' => 'Anglais',
+		'zh' => 'Chinois',
+	);
+	$d['lang_label']    = isset( $langs[ $d['lang'] ] ) ? $langs[ $d['lang'] ] : $d['lang'];
+	return $d;
+}
+
+/**
+ * E-mail the team about a new request.
+ *
+ * @param int $id Post ID.
+ */
+function pzw_lead_notify( $id ) {
+	$to = pzw_opt( 'notify_email' );
+	if ( '' === $to || ! is_email( $to ) ) {
+		return;
+	}
+	$d     = pzw_lead_data( $id );
+	$lines = array(
+		'Nouvelle demande reçue sur ' . wp_parse_url( home_url(), PHP_URL_HOST ),
+		'',
+		'Nom : ' . $d['name'],
+		'Contact : ' . $d['contact'],
+		'Formule : ' . $d['service_label'],
+		'Date souhaitée : ' . ( '' !== $d['date'] ? $d['date'] : '—' ),
+		'Invités : ' . ( '' !== $d['guests'] ? $d['guests'] : '—' ),
+		'Langue de la page : ' . $d['lang_label'],
+		'',
+		'Message :',
+		'' !== $d['msg'] ? $d['msg'] : '—',
+		'',
+		'Dans WordPress : ' . admin_url( 'post.php?post=' . $id . '&action=edit' ),
+	);
+	$headers = array( 'Content-Type: text/plain; charset=UTF-8' );
+	if ( is_email( $d['contact'] ) ) {
+		$headers[] = 'Reply-To: ' . sanitize_email( $d['contact'] );
+	}
+	$subject = '[PZ Wedding] Demande de devis — ' . $d['name'] . ' (' . $d['service_label'] . ')';
+	wp_mail( $to, wp_specialchars_decode( $subject ), implode( "\n", $lines ), $headers );
+}
+
+/* ------------------------------------------------------------------ admin */
+
+add_filter(
+	'manage_' . PZW_LEAD . '_posts_columns',
+	function () {
+		return array(
+			'cb'          => '<input type="checkbox">',
+			'title'       => 'Demande',
+			'pzw_contact' => 'Contact',
+			'pzw_date'    => 'Date souhaitée',
+			'pzw_guests'  => 'Invités',
+			'pzw_lang'    => 'Langue',
+			'pzw_msg'     => 'Message',
+			'date'        => 'Reçue le',
+		);
+	}
+);
+
+add_action(
+	'manage_' . PZW_LEAD . '_posts_custom_column',
+	function ( $col, $id ) {
+		$d = pzw_lead_data( $id );
+		switch ( $col ) {
+			case 'pzw_contact':
+				if ( is_email( $d['contact'] ) ) {
+					echo '<a href="' . esc_url( 'mailto:' . $d['contact'] ) . '">' . esc_html( $d['contact'] ) . '</a>';
+				} else {
+					echo esc_html( $d['contact'] );
+				}
+				break;
+			case 'pzw_date':
+				echo esc_html( '' !== $d['date'] ? $d['date'] : '—' );
+				break;
+			case 'pzw_guests':
+				echo esc_html( '' !== $d['guests'] ? $d['guests'] : '—' );
+				break;
+			case 'pzw_lang':
+				echo esc_html( $d['lang_label'] );
+				break;
+			case 'pzw_msg':
+				echo esc_html( wp_html_excerpt( $d['msg'], 140, '…' ) );
+				break;
+		}
+	},
+	10,
+	2
+);
+
+add_action(
+	'add_meta_boxes_' . PZW_LEAD,
+	function () {
+		add_meta_box( 'pzw_lead_box', 'Détail de la demande', 'pzw_lead_box', PZW_LEAD, 'normal', 'high' );
+	}
+);
+
+/**
+ * Read-only detail of a request.
+ *
+ * @param WP_Post $post Post.
+ */
+function pzw_lead_box( $post ) {
+	$d    = pzw_lead_data( $post->ID );
+	$rows = array(
+		'Nom'               => $d['name'],
+		'Contact'           => $d['contact'],
+		'Formule'           => $d['service_label'],
+		'Date souhaitée'    => '' !== $d['date'] ? $d['date'] : '—',
+		'Invités'           => '' !== $d['guests'] ? $d['guests'] : '—',
+		'Langue de la page' => $d['lang_label'],
+		'Reçue le'          => get_the_date( 'j F Y, H:i', $post ),
+	);
+	echo '<table class="form-table" role="presentation">';
+	foreach ( $rows as $k => $v ) {
+		echo '<tr><th scope="row">' . esc_html( $k ) . '</th><td>' . esc_html( $v ) . '</td></tr>';
+	}
+	echo '<tr><th scope="row">Message</th><td>' . nl2br( esc_html( '' !== $d['msg'] ? $d['msg'] : '—' ) ) . '</td></tr>';
+	echo '</table>';
+	echo '<p class="description">Cette demande sera supprimée automatiquement ' . (int) PZW_RETENTION_YEARS . ' ans après sa réception.</p>';
+}
+
+// A request is a record, not a document: no quick edit, no "view" link.
+add_filter(
+	'post_row_actions',
+	function ( $actions, $post ) {
+		if ( PZW_LEAD === $post->post_type ) {
+			unset( $actions['inline hide-if-no-js'], $actions['view'] );
+		}
+		return $actions;
+	},
+	10,
+	2
+);
+
+// Number of requests received in the last 7 days, next to the menu entry.
+add_action(
+	'admin_menu',
+	function () {
+		global $menu;
+		if ( ! is_array( $menu ) || ! current_user_can( 'edit_pages' ) ) {
+			return;
+		}
+		$q = new WP_Query(
+			array(
+				'post_type'      => PZW_LEAD,
+				'post_status'    => 'private',
+				'date_query'     => array( array( 'after' => '7 days ago' ) ),
+				'fields'         => 'ids',
+				'posts_per_page' => 1,
+				'no_found_rows'  => false,
+			)
+		);
+		if ( ! $q->found_posts ) {
+			return;
+		}
+		foreach ( $menu as $i => $item ) {
+			if ( isset( $item[2] ) && 'edit.php?post_type=' . PZW_LEAD === $item[2] ) {
+				$menu[ $i ][0] .= ' <span class="awaiting-mod" title="7 derniers jours">' . (int) $q->found_posts . '</span>'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+			}
+		}
+	},
+	99
+);
+
+/* ------------------------------------------------------------------ retention & privacy tools */
+
+add_action(
+	'pzw_daily',
+	function () {
+		$old = get_posts(
+			array(
+				'post_type'      => PZW_LEAD,
+				'post_status'    => 'any',
+				'date_query'     => array( array( 'before' => PZW_RETENTION_YEARS . ' years ago' ) ),
+				'fields'         => 'ids',
+				'posts_per_page' => 200,
+			)
+		);
+		foreach ( $old as $id ) {
+			wp_delete_post( $id, true );
+		}
+	}
+);
+
+// Make sure the job exists even if the plugin files were replaced without re-activation.
+add_action(
+	'admin_init',
+	function () {
+		if ( ! wp_next_scheduled( 'pzw_daily' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'pzw_daily' );
+		}
+	}
+);
+
+/**
+ * Requests whose contact is a given e-mail address.
+ *
+ * @param string $email E-mail.
+ * @return int[]
+ */
+function pzw_leads_by_email( $email ) {
+	return get_posts(
+		array(
+			'post_type'      => PZW_LEAD,
+			'post_status'    => 'any',
+			'fields'         => 'ids',
+			'posts_per_page' => 200,
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+				array(
+					'key'   => '_pzw_contact',
+					'value' => $email,
+				),
+			),
+		)
+	);
+}
+
+add_filter(
+	'wp_privacy_personal_data_exporters',
+	function ( $exporters ) {
+		$exporters['pz-wedding-site'] = array(
+			'exporter_friendly_name' => 'Demandes de devis PZ Wedding',
+			'callback'               => function ( $email ) {
+				$items = array();
+				foreach ( pzw_leads_by_email( $email ) as $id ) {
+					$d       = pzw_lead_data( $id );
+					$items[] = array(
+						'group_id'    => 'pzw_leads',
+						'group_label' => 'Demandes de devis',
+						'item_id'     => 'pzw-lead-' . $id,
+						'data'        => array(
+							array( 'name' => 'Nom', 'value' => $d['name'] ),
+							array( 'name' => 'Contact', 'value' => $d['contact'] ),
+							array( 'name' => 'Formule', 'value' => $d['service_label'] ),
+							array( 'name' => 'Date souhaitée', 'value' => $d['date'] ),
+							array( 'name' => 'Invités', 'value' => $d['guests'] ),
+							array( 'name' => 'Message', 'value' => $d['msg'] ),
+							array( 'name' => 'Reçue le', 'value' => get_the_date( 'Y-m-d H:i', $id ) ),
+						),
+					);
+				}
+				return array(
+					'data' => $items,
+					'done' => true,
+				);
+			},
+		);
+		return $exporters;
+	}
+);
+
+add_filter(
+	'wp_privacy_personal_data_erasers',
+	function ( $erasers ) {
+		$erasers['pz-wedding-site'] = array(
+			'eraser_friendly_name' => 'Demandes de devis PZ Wedding',
+			'callback'             => function ( $email ) {
+				$n = 0;
+				foreach ( pzw_leads_by_email( $email ) as $id ) {
+					if ( wp_delete_post( $id, true ) ) {
+						++$n;
+					}
+				}
+				return array(
+					'items_removed'  => $n > 0,
+					'items_retained' => false,
+					'messages'       => array(),
+					'done'           => true,
+				);
+			},
+		);
+		return $erasers;
+	}
+);

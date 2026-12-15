@@ -7,14 +7,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const PZW_OPTION = 'pzw_settings';
+const PZWS_OPTION = 'pzws_settings';
 
 /**
  * Field definitions: key => [ label, help, type ].
  *
  * @return array
  */
-function pzw_fields() {
+function pzws_fields() {
 	return array(
 		'measure' => array(
 			'title'  => 'Mesure d\'audience et publicité',
@@ -56,7 +56,7 @@ function pzw_fields() {
  *
  * @return array
  */
-function pzw_defaults() {
+function pzws_defaults() {
 	return array(
 		'ga4'          => '',
 		'pixel'        => '',
@@ -81,11 +81,11 @@ function pzw_defaults() {
  * @param string|null $key Key.
  * @return mixed
  */
-function pzw_opt( $key = null ) {
+function pzws_opt( $key = null ) {
 	static $cache = null;
 	if ( null === $cache || null === $key ) {
-		$saved = get_option( PZW_OPTION, array() );
-		$cache = array_merge( pzw_defaults(), is_array( $saved ) ? array_intersect_key( $saved, pzw_defaults() ) : array() );
+		$saved = get_option( PZWS_OPTION, array() );
+		$cache = array_merge( pzws_defaults(), is_array( $saved ) ? array_intersect_key( $saved, pzws_defaults() ) : array() );
 	}
 	if ( null === $key ) {
 		return $cache;
@@ -98,9 +98,9 @@ function pzw_opt( $key = null ) {
  *
  * @return bool
  */
-function pzw_legal_ready() {
+function pzws_legal_ready() {
 	foreach ( array( 'company', 'siren', 'director', 'host' ) as $k ) {
-		if ( '' === pzw_opt( $k ) ) {
+		if ( '' === pzws_opt( $k ) ) {
 			return false;
 		}
 	}
@@ -113,17 +113,17 @@ function pzw_legal_ready() {
  * @param mixed $in Raw input.
  * @return array
  */
-function pzw_sanitize_settings( $in ) {
-	$old = array_merge( pzw_defaults(), (array) get_option( PZW_OPTION, array() ) );
+function pzws_sanitize_settings( $in ) {
+	$old = array_merge( pzws_defaults(), (array) get_option( PZWS_OPTION, array() ) );
 	$in  = is_array( $in ) ? $in : array();
 	$out = $old;
 	$err = function ( $key, $msg ) {
 		if ( function_exists( 'add_settings_error' ) ) {
-			add_settings_error( PZW_OPTION, 'pzw_' . $key, $msg );
+			add_settings_error( PZWS_OPTION, 'pzws_' . $key, $msg );
 		}
 	};
 
-	foreach ( array_keys( pzw_defaults() ) as $k ) {
+	foreach ( array_keys( pzws_defaults() ) as $k ) {
 		if ( ! array_key_exists( $k, $in ) || ! is_scalar( $in[ $k ] ) ) {
 			continue;
 		}
@@ -173,18 +173,18 @@ function pzw_sanitize_settings( $in ) {
 		}
 		$out[ $k ] = $v;
 	}
-	return array_intersect_key( $out, pzw_defaults() );
+	return array_intersect_key( $out, pzws_defaults() );
 }
 
 add_action(
 	'admin_init',
 	function () {
 		register_setting(
-			'pzw',
-			PZW_OPTION,
+			'pzws',
+			PZWS_OPTION,
 			array(
 				'type'              => 'array',
-				'sanitize_callback' => 'pzw_sanitize_settings',
+				'sanitize_callback' => 'pzws_sanitize_settings',
 				'default'           => array(),
 				'show_in_rest'      => false,
 			)
@@ -195,14 +195,14 @@ add_action(
 add_action(
 	'admin_menu',
 	function () {
-		add_options_page( 'PZ Wedding', 'PZ Wedding', 'manage_options', 'pzw', 'pzw_settings_page' );
+		add_options_page( 'PZ Wedding', 'PZ Wedding', 'manage_options', 'pzws', 'pzws_settings_page' );
 	}
 );
 
 add_filter(
-	'plugin_action_links_' . plugin_basename( PZW_FILE ),
+	'plugin_action_links_' . plugin_basename( PZWS_FILE ),
 	function ( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=pzw' ) ) . '">Réglages</a>' );
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=pzws' ) ) . '">Réglages</a>' );
 		return $links;
 	}
 );
@@ -210,11 +210,11 @@ add_filter(
 /**
  * Render the settings screen.
  */
-function pzw_settings_page() {
+function pzws_settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$o = pzw_opt( null );
+	$o = pzws_opt( null );
 	?>
 	<div class="wrap">
 		<h1>PZ Wedding</h1>
@@ -222,7 +222,7 @@ function pzw_settings_page() {
 		<p><strong>Désactiver</strong> l'extension rétablit le site précédent. Les demandes et ces réglages sont conservés, mais les demandes ne sont plus visibles ni supprimées au bout de trois ans tant que l'extension est désactivée : réactivez-la, ou supprimez-la si le retour en arrière est définitif.<br>
 		<strong>Supprimer</strong> l'extension efface définitivement toutes les demandes et ces réglages (exportez-les d'abord : Outils → Exporter → Demandes de devis). Pour une mise à jour, téléversez le nouveau fichier zip et choisissez « Remplacer la version actuelle », sans supprimer l'extension.</p>
 		<?php
-		$sm = get_option( 'pzw_sitemap_state', array() );
+		$sm = get_option( 'pzws_sitemap_state', array() );
 		if ( ! empty( $sm['error'] ) ) {
 			echo '<div class="notice notice-warning inline"><p>' . esc_html( $sm['error'] ) . '</p></div>';
 		}
@@ -232,10 +232,10 @@ function pzw_settings_page() {
 			echo '<div class="notice notice-warning inline"><p>Un fichier robots.txt statique existe à la racine du site : ajoutez-y la ligne « Sitemap: ' . esc_html( home_url( '/sitemap.xml' ) ) . ' ».</p></div>';
 		}
 		?>
-		<p>Tant que l'extension est active, les autres pages WordPress (ancien site) restent accessibles mais sont servies en « noindex » aux visiteurs. Pour en garder une dans Google : filtre <code>pzw_noindex_leftover</code>.</p>
+		<p>Tant que l'extension est active, les autres pages WordPress (ancien site) restent accessibles mais sont servies en « noindex » aux visiteurs. Pour en garder une dans Google : filtre <code>pzws_noindex_leftover</code>.</p>
 		<form method="post" action="options.php">
-			<?php settings_fields( 'pzw' ); ?>
-			<?php foreach ( pzw_fields() as $group ) : ?>
+			<?php settings_fields( 'pzws' ); ?>
+			<?php foreach ( pzws_fields() as $group ) : ?>
 				<h2><?php echo esc_html( $group['title'] ); ?></h2>
 				<?php if ( $group['intro'] ) : ?>
 					<p><?php echo esc_html( $group['intro'] ); ?></p>
@@ -243,9 +243,9 @@ function pzw_settings_page() {
 				<table class="form-table" role="presentation">
 					<?php foreach ( $group['fields'] as $key => $f ) : ?>
 						<tr>
-							<th scope="row"><label for="pzw_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $f[0] ); ?></label></th>
+							<th scope="row"><label for="pzws_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $f[0] ); ?></label></th>
 							<td>
-								<input class="regular-text" type="<?php echo esc_attr( $f[2] ); ?>" id="pzw_<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( PZW_OPTION . '[' . $key . ']' ); ?>" value="<?php echo esc_attr( $o[ $key ] ); ?>" autocomplete="off">
+								<input class="regular-text" type="<?php echo esc_attr( $f[2] ); ?>" id="pzws_<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( PZWS_OPTION . '[' . $key . ']' ); ?>" value="<?php echo esc_attr( $o[ $key ] ); ?>" autocomplete="off">
 								<?php if ( $f[1] ) : ?>
 									<p class="description"><?php echo esc_html( $f[1] ); ?></p>
 								<?php endif; ?>
@@ -266,9 +266,9 @@ function pzw_settings_page() {
 add_action(
 	'admin_notices',
 	function () {
-		if ( ! current_user_can( 'manage_options' ) || pzw_legal_ready() ) {
+		if ( ! current_user_can( 'manage_options' ) || pzws_legal_ready() ) {
 			return;
 		}
-		echo '<div class="notice notice-warning"><p><strong>PZ Wedding :</strong> les mentions légales ne sont pas encore publiées. Renseignez la dénomination sociale, le SIREN, le directeur de la publication et l\'hébergeur dans <a href="' . esc_url( admin_url( 'options-general.php?page=pzw' ) ) . '">Réglages → PZ Wedding</a> (obligation légale pour un site professionnel).</p></div>';
+		echo '<div class="notice notice-warning"><p><strong>PZ Wedding :</strong> les mentions légales ne sont pas encore publiées. Renseignez la dénomination sociale, le SIREN, le directeur de la publication et l\'hébergeur dans <a href="' . esc_url( admin_url( 'options-general.php?page=pzws' ) ) . '">Réglages → PZ Wedding</a> (obligation légale pour un site professionnel).</p></div>';
 	}
 );

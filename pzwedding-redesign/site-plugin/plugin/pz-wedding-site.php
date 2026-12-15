@@ -14,35 +14,39 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PZW_VERSION', '1.0.0' );
-define( 'PZW_FILE', __FILE__ );
-define( 'PZW_DIR', plugin_dir_path( __FILE__ ) );
+if ( defined( 'PZWS_VERSION' ) ) {
+	return; // Already loaded (a second copy of the plugin in another folder).
+}
 
-require_once PZW_DIR . 'inc/settings.php';
-require_once PZW_DIR . 'inc/render.php';
-require_once PZW_DIR . 'inc/router.php';
-require_once PZW_DIR . 'inc/leads.php';
-require_once PZW_DIR . 'inc/hardening.php';
-require_once PZW_DIR . 'inc/sitemap.php';
+define( 'PZWS_VERSION', '1.0.0' );
+define( 'PZWS_FILE', __FILE__ );
+define( 'PZWS_DIR', plugin_dir_path( __FILE__ ) );
 
-register_activation_hook( __FILE__, 'pzw_activate' );
-register_deactivation_hook( __FILE__, 'pzw_deactivate' );
+require_once PZWS_DIR . 'inc/settings.php';
+require_once PZWS_DIR . 'inc/render.php';
+require_once PZWS_DIR . 'inc/router.php';
+require_once PZWS_DIR . 'inc/leads.php';
+require_once PZWS_DIR . 'inc/hardening.php';
+require_once PZWS_DIR . 'inc/sitemap.php';
+
+register_activation_hook( __FILE__, 'pzws_activate' );
+register_deactivation_hook( __FILE__, 'pzws_deactivate' );
 
 /**
  * Activation: schedule the retention job and publish the sitemap.
  */
-function pzw_activate() {
-	if ( ! wp_next_scheduled( 'pzw_daily' ) ) {
-		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'pzw_daily' );
+function pzws_activate() {
+	if ( ! wp_next_scheduled( 'pzws_daily' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'pzws_daily' );
 	}
-	pzw_sitemap_install();
+	pzws_sitemap_install();
 }
 
 /**
  * Deactivation: undo everything that lives outside the plugin folder.
  * Stored quote requests and settings are kept.
  */
-function pzw_deactivate() {
-	wp_clear_scheduled_hook( 'pzw_daily' );
-	pzw_sitemap_restore();
+function pzws_deactivate() {
+	wp_clear_scheduled_hook( 'pzws_daily' );
+	pzws_sitemap_restore();
 }

@@ -7,18 +7,18 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const PZW_LEAD            = 'pzw_lead';
-const PZW_RETENTION_YEARS = 3;
-const PZW_RATE_PER_IP     = 5;   // Per hour.
-const PZW_RATE_GLOBAL     = 60;  // Per hour, all visitors together: above it, requests are kept but marked suspect.
-const PZW_RATE_SUSPECT    = 200; // Per hour: suspect requests stored before the rest is dropped.
+const PZWS_LEAD            = 'pzws_lead';
+const PZWS_RETENTION_YEARS = 3;
+const PZWS_RATE_PER_IP     = 5;   // Per hour.
+const PZWS_RATE_GLOBAL     = 60;  // Per hour, all visitors together: above it, requests are kept but marked suspect.
+const PZWS_RATE_SUSPECT    = 200; // Per hour: suspect requests stored before the rest is dropped.
 
 /**
  * Services offered in the form.
  *
  * @return array key => French label (admin and e-mail are in French)
  */
-function pzw_services() {
+function pzws_services() {
 	return array(
 		'croisiere' => 'Mariage en croisière',
 		'photo'     => 'Photos de couple à Paris',
@@ -30,7 +30,7 @@ add_action(
 	'init',
 	function () {
 		register_post_type(
-			PZW_LEAD,
+			PZWS_LEAD,
 			array(
 				'labels'              => array(
 					'name'               => 'Demandes de devis',
@@ -71,11 +71,11 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'pzw/v1',
+			'pzws/v1',
 			'/lead',
 			array(
 				'methods'             => 'POST',
-				'callback'            => 'pzw_lead_create',
+				'callback'            => 'pzws_lead_create',
 				'permission_callback' => '__return_true', // Public form.
 			)
 		);
@@ -89,7 +89,7 @@ add_action(
  *
  * @return string
  */
-function pzw_client_ip() {
+function pzws_client_ip() {
 	$ip = '0.0.0.0';
 	foreach ( array( 'HTTP_CF_CONNECTING_IP', 'REMOTE_ADDR' ) as $k ) {
 		if ( ! empty( $_SERVER[ $k ] ) ) {
@@ -116,7 +116,7 @@ function pzw_client_ip() {
  * @param string $key Transient key.
  * @return int
  */
-function pzw_hit( $key ) {
+function pzws_hit( $key ) {
 	$now = time();
 	$w   = get_transient( $key );
 	if ( ! is_array( $w ) || ! isset( $w['n'], $w['t'] ) || $now - (int) $w['t'] >= HOUR_IN_SECONDS ) {
@@ -139,7 +139,7 @@ function pzw_hit( $key ) {
  * @param bool   $multi Keep line breaks.
  * @return string|null Null when too long.
  */
-function pzw_field( $p, $k, $max, $multi = false ) {
+function pzws_field( $p, $k, $max, $multi = false ) {
 	if ( ! isset( $p[ $k ] ) || ! is_scalar( $p[ $k ] ) ) {
 		return '';
 	}
@@ -162,7 +162,7 @@ function pzw_field( $p, $k, $max, $multi = false ) {
  * @param string $v Value.
  * @return bool
  */
-function pzw_valid_contact( $v ) {
+function pzws_valid_contact( $v ) {
 	if ( is_email( $v ) ) {
 		return true;
 	}
@@ -170,12 +170,12 @@ function pzw_valid_contact( $v ) {
 }
 
 /**
- * POST /pzw/v1/lead
+ * POST /pzws/v1/lead
  *
  * @param WP_REST_Request $request Request.
  * @return WP_REST_Response
  */
-function pzw_lead_create( $request ) {
+function pzws_lead_create( $request ) {
 	$p = $request->get_json_params();
 	if ( ! is_array( $p ) ) {
 		$p = $request->get_body_params();
@@ -206,21 +206,21 @@ function pzw_lead_create( $request ) {
 		}
 	}
 
-	$name    = pzw_field( $p, 'name', 120 );
-	$contact = pzw_field( $p, 'contact', 160 );
-	$service = pzw_field( $p, 'service', 20 );
-	$date    = pzw_field( $p, 'date', 10 );
-	$guests  = pzw_field( $p, 'guests', 4 );
-	$msg     = pzw_field( $p, 'msg', 2000, true );
-	$lang    = pzw_field( $p, 'lang', 2 );
+	$name    = pzws_field( $p, 'name', 120 );
+	$contact = pzws_field( $p, 'contact', 160 );
+	$service = pzws_field( $p, 'service', 20 );
+	$date    = pzws_field( $p, 'date', 10 );
+	$guests  = pzws_field( $p, 'guests', 4 );
+	$msg     = pzws_field( $p, 'msg', 2000, true );
+	$lang    = pzws_field( $p, 'lang', 2 );
 
 	if ( null === $name || '' === $name ) {
 		return $bad( 'name' );
 	}
-	if ( null === $contact || ! pzw_valid_contact( $contact ) ) {
+	if ( null === $contact || ! pzws_valid_contact( $contact ) ) {
 		return $bad( 'contact' );
 	}
-	if ( ! isset( pzw_services()[ $service ] ) ) {
+	if ( ! isset( pzws_services()[ $service ] ) ) {
 		return $bad( 'service' );
 	}
 	if ( null === $date ) {
@@ -238,20 +238,20 @@ function pzw_lead_create( $request ) {
 	if ( null === $msg ) {
 		return $bad( 'msg' );
 	}
-	if ( ! in_array( $lang, PZW_LANGS, true ) ) {
+	if ( ! in_array( $lang, PZWS_LANGS, true ) ) {
 		$lang = 'fr';
 	}
 
 	// Per-visitor limit. Only a keyed hash of the address is kept, for about an hour.
-	$ip_key = 'pzw_r_' . substr( hash_hmac( 'sha256', pzw_client_ip(), wp_salt( 'nonce' ) ), 0, 32 );
-	if ( pzw_hit( $ip_key ) > PZW_RATE_PER_IP ) {
+	$ip_key = 'pzws_r_' . substr( hash_hmac( 'sha256', pzws_client_ip(), wp_salt( 'nonce' ) ), 0, 32 );
+	if ( pzws_hit( $ip_key ) > PZWS_RATE_PER_IP ) {
 		$r = $bad( 'rate', 429 );
 		$r->header( 'Retry-After', (string) HOUR_IN_SECONDS );
 		return $r;
 	}
 
 	// Same request sent twice (double click, retry after a slow answer): keep one.
-	$dup_key = 'pzw_d_' . md5( wp_json_encode( array( $name, $contact, $service, $date, $guests, $msg ) ) );
+	$dup_key = 'pzws_d_' . md5( wp_json_encode( array( $name, $contact, $service, $date, $guests, $msg ) ) );
 	if ( get_transient( $dup_key ) ) {
 		return $ok;
 	}
@@ -264,18 +264,18 @@ function pzw_lead_create( $request ) {
 	 *  - the site-wide hourly volume is far above anything normal (flood).
 	 */
 	$suspect = '';
-	if ( ! empty( $p['pzw_hp'] ) ) {
+	if ( ! empty( $p['pzws_hp'] ) ) {
 		$suspect = 'champ caché rempli';
 	} else {
-		$all = pzw_hit( 'pzw_r_all' );
-		if ( $all > PZW_RATE_GLOBAL ) {
+		$all = pzws_hit( 'pzws_r_all' );
+		if ( $all > PZWS_RATE_GLOBAL ) {
 			$suspect = 'volume inhabituel';
-			if ( PZW_RATE_GLOBAL + 1 === $all ) {
-				pzw_lead_alert(); // Once per hour: these requests are stored without their own e-mail.
+			if ( PZWS_RATE_GLOBAL + 1 === $all ) {
+				pzws_lead_alert(); // Once per hour: these requests are stored without their own e-mail.
 			}
 		}
 	}
-	if ( '' !== $suspect && pzw_hit( 'pzw_r_sus' ) > PZW_RATE_SUSPECT ) {
+	if ( '' !== $suspect && pzws_hit( 'pzws_r_sus' ) > PZWS_RATE_SUSPECT ) {
 		if ( 'volume inhabituel' === $suspect ) {
 			// Nothing more is stored during a flood. Say so: the page then points to WhatsApp and e-mail.
 			$r = $bad( 'rate', 429 );
@@ -289,21 +289,21 @@ function pzw_lead_create( $request ) {
 	$id      = wp_insert_post(
 		wp_slash(
 			array(
-				'post_type'    => PZW_LEAD,
+				'post_type'    => PZWS_LEAD,
 				'post_status'  => 'private',
-				'post_title'   => $name . ' — ' . pzw_services()[ $service ],
+				'post_title'   => $name . ' — ' . pzws_services()[ $service ],
 				// Plain-text copy so the admin search finds a request by e-mail, phone or message.
 				'post_content' => $summary,
 				'post_author'  => 0,
 				'meta_input'   => array(
-					'_pzw_name'    => $name,
-					'_pzw_contact' => $contact,
-					'_pzw_service' => $service,
-					'_pzw_date'    => $date,
-					'_pzw_guests'  => $guests,
-					'_pzw_msg'     => $msg,
-					'_pzw_lang'    => $lang,
-					'_pzw_suspect' => $suspect,
+					'_pzws_name'    => $name,
+					'_pzws_contact' => $contact,
+					'_pzws_service' => $service,
+					'_pzws_date'    => $date,
+					'_pzws_guests'  => $guests,
+					'_pzws_msg'     => $msg,
+					'_pzws_lang'    => $lang,
+					'_pzws_suspect' => $suspect,
 				),
 			)
 		),
@@ -316,7 +316,7 @@ function pzw_lead_create( $request ) {
 
 	if ( '' === $suspect ) {
 		try {
-			pzw_lead_notify( (int) $id );
+			pzws_lead_notify( (int) $id );
 		} catch ( \Throwable $e ) {
 			// The request is stored: a mail problem must not turn that into an error for the visitor.
 			error_log( 'pz-wedding-site: notification failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
@@ -331,12 +331,12 @@ function pzw_lead_create( $request ) {
  * @param int $id Post ID.
  * @return array
  */
-function pzw_lead_data( $id ) {
+function pzws_lead_data( $id ) {
 	$d = array();
 	foreach ( array( 'name', 'contact', 'service', 'date', 'guests', 'msg', 'lang', 'suspect' ) as $k ) {
-		$d[ $k ] = (string) get_post_meta( $id, '_pzw_' . $k, true );
+		$d[ $k ] = (string) get_post_meta( $id, '_pzws_' . $k, true );
 	}
-	$services           = pzw_services();
+	$services           = pzws_services();
 	$d['service_label'] = isset( $services[ $d['service'] ] ) ? $services[ $d['service'] ] : $d['service'];
 	$langs              = array(
 		'fr' => 'Français',
@@ -352,12 +352,12 @@ function pzw_lead_data( $id ) {
  *
  * @param int $id Post ID.
  */
-function pzw_lead_notify( $id ) {
-	$to = pzw_opt( 'notify_email' );
+function pzws_lead_notify( $id ) {
+	$to = pzws_opt( 'notify_email' );
 	if ( '' === $to || ! is_email( $to ) ) {
 		return;
 	}
-	$d = pzw_lead_data( $id );
+	$d = pzws_lead_data( $id );
 	foreach ( array( 'name', 'contact', 'msg' ) as $k ) {
 		$d[ $k ] = wp_specialchars_decode( $d[ $k ], ENT_QUOTES ); // Plain-text mail: no HTML entities.
 	}
@@ -388,8 +388,8 @@ function pzw_lead_notify( $id ) {
  * One message when the hourly volume becomes abnormal: from then on requests are
  * stored without an individual e-mail, so somebody has to look at the list.
  */
-function pzw_lead_alert() {
-	$to = pzw_opt( 'notify_email' );
+function pzws_lead_alert() {
+	$to = pzws_opt( 'notify_email' );
 	if ( '' === $to || ! is_email( $to ) ) {
 		return;
 	}
@@ -400,12 +400,12 @@ function pzw_lead_alert() {
 			implode(
 				"\n",
 				array(
-					'Plus de ' . PZW_RATE_GLOBAL . ' demandes sont arrivées en une heure sur ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '.',
+					'Plus de ' . PZWS_RATE_GLOBAL . ' demandes sont arrivées en une heure sur ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '.',
 					'',
 					'Pendant cette heure, les demandes suivantes sont enregistrées avec la mention « Suspect : volume inhabituel » et ne sont plus envoyées une par une par e-mail.',
 					'Il peut s\'agir d\'envois automatiques, mais aussi de vraies demandes : merci de vérifier la liste.',
 					'',
-					admin_url( 'edit.php?post_type=' . PZW_LEAD ),
+					admin_url( 'edit.php?post_type=' . PZWS_LEAD ),
 				)
 			),
 			array( 'Content-Type: text/plain; charset=UTF-8' )
@@ -418,27 +418,27 @@ function pzw_lead_alert() {
 /* ------------------------------------------------------------------ admin */
 
 add_filter(
-	'manage_' . PZW_LEAD . '_posts_columns',
+	'manage_' . PZWS_LEAD . '_posts_columns',
 	function () {
 		return array(
 			'cb'          => '<input type="checkbox">',
 			'title'       => 'Demande',
-			'pzw_contact' => 'Contact',
-			'pzw_date'    => 'Date souhaitée',
-			'pzw_guests'  => 'Invités',
-			'pzw_lang'    => 'Langue',
-			'pzw_msg'     => 'Message',
+			'pzws_contact' => 'Contact',
+			'pzws_date'    => 'Date souhaitée',
+			'pzws_guests'  => 'Invités',
+			'pzws_lang'    => 'Langue',
+			'pzws_msg'     => 'Message',
 			'date'        => 'Reçue le',
 		);
 	}
 );
 
 add_action(
-	'manage_' . PZW_LEAD . '_posts_custom_column',
+	'manage_' . PZWS_LEAD . '_posts_custom_column',
 	function ( $col, $id ) {
-		$d = pzw_lead_data( $id );
+		$d = pzws_lead_data( $id );
 		switch ( $col ) {
-			case 'pzw_contact':
+			case 'pzws_contact':
 				if ( '' !== $d['suspect'] ) {
 					echo '<strong>Suspect</strong> (' . esc_html( $d['suspect'] ) . ')<br>';
 				}
@@ -448,16 +448,16 @@ add_action(
 					echo esc_html( $d['contact'] );
 				}
 				break;
-			case 'pzw_date':
+			case 'pzws_date':
 				echo esc_html( '' !== $d['date'] ? $d['date'] : '—' );
 				break;
-			case 'pzw_guests':
+			case 'pzws_guests':
 				echo esc_html( '' !== $d['guests'] ? $d['guests'] : '—' );
 				break;
-			case 'pzw_lang':
+			case 'pzws_lang':
 				echo esc_html( $d['lang_label'] );
 				break;
-			case 'pzw_msg':
+			case 'pzws_msg':
 				echo esc_html( wp_html_excerpt( $d['msg'], 140, '…' ) );
 				break;
 		}
@@ -467,9 +467,9 @@ add_action(
 );
 
 add_action(
-	'add_meta_boxes_' . PZW_LEAD,
+	'add_meta_boxes_' . PZWS_LEAD,
 	function () {
-		add_meta_box( 'pzw_lead_box', 'Détail de la demande', 'pzw_lead_box', PZW_LEAD, 'normal', 'high' );
+		add_meta_box( 'pzws_lead_box', 'Détail de la demande', 'pzws_lead_box', PZWS_LEAD, 'normal', 'high' );
 	}
 );
 
@@ -478,8 +478,8 @@ add_action(
  *
  * @param WP_Post $post Post.
  */
-function pzw_lead_box( $post ) {
-	$d    = pzw_lead_data( $post->ID );
+function pzws_lead_box( $post ) {
+	$d    = pzws_lead_data( $post->ID );
 	$rows = array(
 		'Nom'               => $d['name'],
 		'Contact'           => $d['contact'],
@@ -498,14 +498,14 @@ function pzw_lead_box( $post ) {
 	}
 	echo '<tr><th scope="row">Message</th><td>' . nl2br( esc_html( '' !== $d['msg'] ? $d['msg'] : '—' ) ) . '</td></tr>';
 	echo '</table>';
-	echo '<p class="description">Cette demande sera supprimée automatiquement ' . (int) PZW_RETENTION_YEARS . ' ans après sa réception.</p>';
+	echo '<p class="description">Cette demande sera supprimée automatiquement ' . (int) PZWS_RETENTION_YEARS . ' ans après sa réception.</p>';
 }
 
 // A request is a record, not a document: no quick edit, no "view" link.
 add_filter(
 	'post_row_actions',
 	function ( $actions, $post ) {
-		if ( PZW_LEAD === $post->post_type ) {
+		if ( PZWS_LEAD === $post->post_type ) {
 			unset( $actions['inline hide-if-no-js'], $actions['view'] );
 		}
 		return $actions;
@@ -524,18 +524,18 @@ add_action(
 		}
 		$q = new WP_Query(
 			array(
-				'post_type'      => PZW_LEAD,
+				'post_type'      => PZWS_LEAD,
 				'post_status'    => 'private',
 				'date_query'     => array( array( 'after' => '7 days ago' ) ),
 				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery
 					'relation' => 'OR',
 					array(
-						'key'     => '_pzw_suspect',
+						'key'     => '_pzws_suspect',
 						'compare' => 'NOT EXISTS',
 					),
 					// Only robots (hidden field filled in) are left out: "volume inhabituel" may be real customers.
 					array(
-						'key'     => '_pzw_suspect',
+						'key'     => '_pzws_suspect',
 						'value'   => 'champ caché rempli',
 						'compare' => '!=',
 					),
@@ -549,7 +549,7 @@ add_action(
 			return;
 		}
 		foreach ( $menu as $i => $item ) {
-			if ( isset( $item[2] ) && 'edit.php?post_type=' . PZW_LEAD === $item[2] ) {
+			if ( isset( $item[2] ) && 'edit.php?post_type=' . PZWS_LEAD === $item[2] ) {
 				$menu[ $i ][0] .= ' <span class="awaiting-mod" title="7 derniers jours">' . (int) $q->found_posts . '</span>'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 			}
 		}
@@ -560,13 +560,13 @@ add_action(
 /* ------------------------------------------------------------------ retention & privacy tools */
 
 add_action(
-	'pzw_daily',
+	'pzws_daily',
 	function () {
 		$old = get_posts(
 			array(
-				'post_type'      => PZW_LEAD,
+				'post_type'      => PZWS_LEAD,
 				'post_status'    => 'any',
-				'date_query'     => array( array( 'before' => PZW_RETENTION_YEARS . ' years ago' ) ),
+				'date_query'     => array( array( 'before' => PZWS_RETENTION_YEARS . ' years ago' ) ),
 				'fields'         => 'ids',
 				'posts_per_page' => 200,
 			)
@@ -581,8 +581,8 @@ add_action(
 add_action(
 	'admin_init',
 	function () {
-		if ( ! wp_next_scheduled( 'pzw_daily' ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'pzw_daily' );
+		if ( ! wp_next_scheduled( 'pzws_daily' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'pzws_daily' );
 		}
 	}
 );
@@ -593,16 +593,16 @@ add_action(
  * @param string $email E-mail.
  * @return int[]
  */
-function pzw_leads_by_email( $email ) {
+function pzws_leads_by_email( $email ) {
 	return get_posts(
 		array(
-			'post_type'      => PZW_LEAD,
+			'post_type'      => PZWS_LEAD,
 			'post_status'    => 'any',
 			'fields'         => 'ids',
 			'posts_per_page' => 200,
 			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery
 				array(
-					'key'   => '_pzw_contact',
+					'key'   => '_pzws_contact',
 					'value' => $email,
 				),
 			),
@@ -617,12 +617,12 @@ add_filter(
 			'exporter_friendly_name' => 'Demandes de devis PZ Wedding',
 			'callback'               => function ( $email ) {
 				$items = array();
-				foreach ( pzw_leads_by_email( $email ) as $id ) {
-					$d       = pzw_lead_data( $id );
+				foreach ( pzws_leads_by_email( $email ) as $id ) {
+					$d       = pzws_lead_data( $id );
 					$items[] = array(
-						'group_id'    => 'pzw_leads',
+						'group_id'    => 'pzws_leads',
 						'group_label' => 'Demandes de devis',
-						'item_id'     => 'pzw-lead-' . $id,
+						'item_id'     => 'pzws-lead-' . $id,
 						'data'        => array(
 							array( 'name' => 'Nom', 'value' => $d['name'] ),
 							array( 'name' => 'Contact', 'value' => $d['contact'] ),
@@ -651,7 +651,7 @@ add_filter(
 			'eraser_friendly_name' => 'Demandes de devis PZ Wedding',
 			'callback'             => function ( $email ) {
 				$n = 0;
-				foreach ( pzw_leads_by_email( $email ) as $id ) {
+				foreach ( pzws_leads_by_email( $email ) as $id ) {
 					if ( wp_delete_post( $id, true ) ) {
 						++$n;
 					}

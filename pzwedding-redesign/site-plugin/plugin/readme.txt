@@ -14,8 +14,8 @@ Public pages of pzwedding.com, served as lean standalone HTML.
 * Stores quote requests in WordPress (menu "Demandes") and e-mails a notification. Requests are deleted automatically after three years.
 * Redirects the addresses of the previous site (301) to the matching section of the new page.
 * Hides user names from anonymous visitors (REST users endpoint, author archives, feeds, oEmbed, core user sitemap).
-* Marks what remains of the previous site as noindex for anonymous visitors while it is active. To keep one page indexed, return false from the filter `pzw_noindex_leftover` (arguments: true, queried object ID).
-* Replaces the static /sitemap.xml on activation (the previous file is kept as sitemap.xml.pzw-bak and restored on deactivation).
+* Marks what remains of the previous site as noindex for anonymous visitors while it is active. To keep one page indexed, return false from the filter `pzws_noindex_leftover` (arguments: true, queried object ID).
+* Replaces the static /sitemap.xml on activation (the previous file is kept as sitemap.xml.pzws-bak and restored on deactivation).
 
 == After installing: three checks ==
 

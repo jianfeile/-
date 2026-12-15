@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return array regex => target path (relative to home)
  */
-function pzw_legacy_map() {
+function pzws_legacy_map() {
 	return array(
 		'#^(accueil|mariage-en-croisiere|hello-world)$#'                 => '/',
 		'#^(programme-forfait|a-propos-programme-forfait(-m)?)$#'        => '/#offres',
@@ -32,7 +32,7 @@ function pzw_legacy_map() {
  *
  * @return array
  */
-function pzw_wp_query_keys() {
+function pzws_wp_query_keys() {
 	// WordPress redirects or answers these itself, for everyone.
 	$keys = array( 'p', 'page_id', 'attachment_id', 'robots', 'sitemap' );
 	// Previews and the editors' tools only mean something to a signed-in user.
@@ -55,7 +55,7 @@ function pzw_wp_query_keys() {
  *
  * @return array
  */
-function pzw_old_query_keys() {
+function pzws_old_query_keys() {
 	return array( 's', 'feed', 'cat', 'tag', 'm', 'post_type', 'name', 'pagename', 'tb', 'embed', 'author', 'author_name' );
 }
 
@@ -65,7 +65,7 @@ function pzw_old_query_keys() {
  *
  * @return array|null
  */
-function pzw_request_path() {
+function pzws_request_path() {
 	if ( empty( $_SERVER['REQUEST_URI'] ) ) {
 		return null;
 	}
@@ -95,7 +95,7 @@ function pzw_request_path() {
  * @param string $target Path, may contain a #fragment.
  * @param int    $status Status.
  */
-function pzw_redirect( $target, $status = 301 ) {
+function pzws_redirect( $target, $status = 301 ) {
 	$frag = '';
 	$pos  = strpos( $target, '#' );
 	if ( false !== $pos ) {
@@ -121,7 +121,7 @@ function pzw_redirect( $target, $status = 301 ) {
 /**
  * Main router.
  */
-function pzw_route() {
+function pzws_route() {
 	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) || ( defined( 'WP_INSTALLING' ) && WP_INSTALLING ) ) {
 		return;
 	}
@@ -129,10 +129,10 @@ function pzw_route() {
 	if ( 'GET' !== $method && 'HEAD' !== $method ) {
 		return;
 	}
-	if ( ! pzw_build_ok() ) {
+	if ( ! pzws_build_ok() ) {
 		return;
 	}
-	$req = pzw_request_path();
+	$req = pzws_request_path();
 	if ( null === $req ) {
 		return;
 	}
@@ -151,22 +151,22 @@ function pzw_route() {
 	// User-name enumeration (/?author=1), old search/feed/archive views: not for visitors.
 	if ( ! $editor ) {
 		$ours = in_array( strtolower( $path ), array( '', 'en', 'zh', 'fr', 'confidentialite', 'en/privacy', 'zh/privacy', 'mentions-legales' ), true );
-		foreach ( pzw_old_query_keys() as $k ) {
+		foreach ( pzws_old_query_keys() as $k ) {
 			// On our own addresses every such key is redirected; elsewhere only the ones
 			// that reveal login names, so other plugins' URLs are left alone.
 			if ( isset( $_GET[ $k ] ) && ( $ours || in_array( $k, array( 'author', 'author_name', 'feed' ), true ) ) ) {
 				// Our own page again, without the stray parameter (and in the same language).
-				pzw_redirect( $ours && '' !== $path ? '/' . strtolower( $path ) . '/' : '/' );
+				pzws_redirect( $ours && '' !== $path ? '/' . strtolower( $path ) . '/' : '/' );
 			}
 		}
 	}
-	foreach ( array_merge( pzw_wp_query_keys(), pzw_old_query_keys() ) as $k ) {
+	foreach ( array_merge( pzws_wp_query_keys(), pzws_old_query_keys() ) as $k ) {
 		if ( isset( $_GET[ $k ] ) ) {
 			return;
 		}
 	}
-	// Editors can still look at a page of the previous site: /accueil/?pzw_old=1.
-	if ( $editor && isset( $_GET['pzw_old'] ) ) {
+	// Editors can still look at a page of the previous site: /accueil/?pzws_old=1.
+	if ( $editor && isset( $_GET['pzws_old'] ) ) {
 		return;
 	}
 
@@ -174,9 +174,9 @@ function pzw_route() {
 	if ( '' === $path && isset( $_GET['lang'] ) && is_string( $_GET['lang'] ) ) {
 		$l = strtolower( substr( sanitize_key( wp_unslash( $_GET['lang'] ) ), 0, 2 ) );
 		if ( 'en' === $l || 'zh' === $l ) {
-			pzw_redirect( '/' . $l . '/' );
+			pzws_redirect( '/' . $l . '/' );
 		}
-		pzw_redirect( '/' );
+		pzws_redirect( '/' );
 	}
 	// phpcs:enable
 
@@ -192,30 +192,30 @@ function pzw_route() {
 	$lower = strtolower( $path );
 	if ( isset( $pages[ $lower ] ) ) {
 		list( $kind, $lang ) = $pages[ $lower ];
-		if ( 'legal' === $kind && ! pzw_legal_ready() ) {
+		if ( 'legal' === $kind && ! pzws_legal_ready() ) {
 			return; // Not published yet: regular 404.
 		}
 		if ( $lower !== $path || ( '' !== $path && ! $slash ) ) {
-			pzw_redirect( '/' . $lower . '/' );
+			pzws_redirect( '/' . $lower . '/' );
 		}
 		if ( 'home' === $kind ) {
-			pzw_render_home( $lang );
+			pzws_render_home( $lang );
 		} elseif ( 'privacy' === $kind ) {
-			pzw_render_privacy( $lang );
+			pzws_render_privacy( $lang );
 		} else {
-			pzw_render_legal();
+			pzws_render_legal();
 		}
 	}
 
 	if ( 'fr' === $lower ) {
-		pzw_redirect( '/' );
+		pzws_redirect( '/' );
 	}
 	if ( 'wp-sitemap.xml' === $lower || preg_match( '#^wp-sitemap-[a-z0-9-]+\.xml$#', $lower ) ) {
-		pzw_redirect( '/sitemap.xml' );
+		pzws_redirect( '/sitemap.xml' );
 	}
 	if ( 'sitemap.xml' === $lower ) {
 		// Only reached when no static sitemap.xml exists at the web root.
-		pzw_sitemap_serve();
+		pzws_sitemap_serve();
 	}
 
 	// The previous site switched language with ?lang=en|zh on every page.
@@ -227,24 +227,24 @@ function pzw_route() {
 		}
 	}
 	if ( 'privacy' === $lower || 'fr/privacy' === $lower || 'fr/confidentialite' === $lower || 'politique-de-confidentialite' === $lower ) {
-		pzw_redirect( '' !== $prefix ? $prefix . '/privacy/' : '/confidentialite/' );
+		pzws_redirect( '' !== $prefix ? $prefix . '/privacy/' : '/confidentialite/' );
 	}
-	foreach ( pzw_legacy_map() as $re => $target ) {
+	foreach ( pzws_legacy_map() as $re => $target ) {
 		if ( preg_match( $re, $lower ) ) {
-			pzw_redirect( $prefix . $target );
+			pzws_redirect( $prefix . $target );
 		}
 	}
 }
-add_action( 'wp_loaded', 'pzw_route', 1 );
+add_action( 'wp_loaded', 'pzws_route', 1 );
 
 /**
  * Branded 404 for everything WordPress could not resolve.
  */
-function pzw_maybe_404() {
-	if ( ! is_404() || is_admin() || is_feed() || is_robots() || ! pzw_build_ok() ) {
+function pzws_maybe_404() {
+	if ( ! is_404() || is_admin() || is_feed() || is_robots() || ! pzws_build_ok() ) {
 		return;
 	}
-	$req  = pzw_request_path();
+	$req  = pzws_request_path();
 	$path = $req ? strtolower( $req[0] ) : '';
 	if ( preg_match( '#\.(xml|txt|json|js|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|php)$#', $path ) ) {
 		return;
@@ -255,10 +255,10 @@ function pzw_maybe_404() {
 	} elseif ( 0 === strpos( $path, 'zh/' ) ) {
 		$lang = 'zh';
 	}
-	pzw_render_404( $lang );
+	pzws_render_404( $lang );
 }
 // After core's own fixes for a 404 (old slugs, /login, /admin: priorities 10 and 1000).
-add_action( 'template_redirect', 'pzw_maybe_404', 1001 );
+add_action( 'template_redirect', 'pzws_maybe_404', 1001 );
 
 /**
  * WordPress must not "correct" /en/ or /zh/ by guessing a similar slug.

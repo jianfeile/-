@@ -73,16 +73,16 @@ add_filter( 'the_generator', '__return_empty_string' );
  * Pages of the previous site that are neither replaced nor redirected stay reachable
  * (other plugins may depend on their URLs) but leave the search index while this
  * plugin provides the public site. To keep one of them indexed:
- * add_filter( 'pzw_noindex_leftover', fn( $noindex, $id ) => 123 === $id ? false : $noindex, 10, 2 );
+ * add_filter( 'pzws_noindex_leftover', fn( $noindex, $id ) => 123 === $id ? false : $noindex, 10, 2 );
  */
 add_filter(
 	'wp_robots',
 	function ( $robots ) {
 		// Not when the build is incomplete: WordPress then serves the previous site, which must stay indexed.
-		if ( is_admin() || is_user_logged_in() || ! pzw_build_ok() ) {
+		if ( is_admin() || is_user_logged_in() || ! pzws_build_ok() ) {
 			return $robots;
 		}
-		if ( ! apply_filters( 'pzw_noindex_leftover', true, get_queried_object_id() ) ) {
+		if ( ! apply_filters( 'pzws_noindex_leftover', true, get_queried_object_id() ) ) {
 			return $robots;
 		}
 		unset( $robots['index'], $robots['max-image-preview'] );

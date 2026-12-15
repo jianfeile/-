@@ -16,10 +16,10 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return string
  */
-function pzw_sitemap_xml() {
-	$meta  = pzw_meta();
+function pzws_sitemap_xml() {
+	$meta  = pzws_meta();
 	$mod   = isset( $meta['built'] ) ? $meta['built'] : gmdate( 'Y-m-d' );
-	$sets  = array( pzw_urls( 'home' ), pzw_urls( 'privacy' ) );
+	$sets  = array( pzws_urls( 'home' ), pzws_urls( 'privacy' ) );
 	$xml   = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 	$xml  .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
 	foreach ( $sets as $urls ) {
@@ -37,26 +37,26 @@ function pzw_sitemap_xml() {
 /**
  * Serve the sitemap dynamically (used when there is no static file).
  */
-function pzw_sitemap_serve() {
+function pzws_sitemap_serve() {
 	status_header( 200 );
 	header( 'Content-Type: application/xml; charset=UTF-8' );
 	header( 'X-Robots-Tag: noindex' );
 	header( 'Cache-Control: public, max-age=3600' );
-	echo pzw_sitemap_xml(); // phpcs:ignore WordPress.Security.EscapeOutput
+	echo pzws_sitemap_xml(); // phpcs:ignore WordPress.Security.EscapeOutput
 	exit;
 }
 
 /**
  * Replace the static file, keeping a backup of what was there.
  */
-function pzw_sitemap_install() {
+function pzws_sitemap_install() {
 	$file  = ABSPATH . 'sitemap.xml';
-	$bak   = ABSPATH . 'sitemap.xml.pzw-bak';
+	$bak   = ABSPATH . 'sitemap.xml.pzws-bak';
 	$state = array(
 		'had_file' => false,
 		'error'    => '',
 	);
-	if ( ! pzw_build_ok() ) {
+	if ( ! pzws_build_ok() ) {
 		return;
 	}
 	if ( file_exists( $file ) ) {
@@ -64,24 +64,24 @@ function pzw_sitemap_install() {
 		// phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
 		if ( ! is_writable( $file ) || ( ! file_exists( $bak ) && ! @copy( $file, $bak ) ) ) {
 			$state['error'] = 'Le fichier sitemap.xml à la racine du site n\'a pas pu être remplacé (droits d\'écriture). Il liste encore les anciennes pages : remplacez-le à la main ou supprimez-le.';
-			update_option( 'pzw_sitemap_state', $state, false );
+			update_option( 'pzws_sitemap_state', $state, false );
 			return;
 		}
-		if ( false === @file_put_contents( $file, pzw_sitemap_xml(), LOCK_EX ) ) {
+		if ( false === @file_put_contents( $file, pzws_sitemap_xml(), LOCK_EX ) ) {
 			$state['error'] = 'Le fichier sitemap.xml à la racine du site n\'a pas pu être mis à jour.';
 		}
 		// phpcs:enable
 	}
 	// Without a static file, the router answers /sitemap.xml itself: nothing to write.
-	update_option( 'pzw_sitemap_state', $state, false );
+	update_option( 'pzws_sitemap_state', $state, false );
 }
 
 /**
  * Put the previous static file back.
  */
-function pzw_sitemap_restore() {
+function pzws_sitemap_restore() {
 	$file  = ABSPATH . 'sitemap.xml';
-	$bak   = ABSPATH . 'sitemap.xml.pzw-bak';
+	$bak   = ABSPATH . 'sitemap.xml.pzws-bak';
 	// phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
 	if ( file_exists( $bak ) ) {
 		if ( @copy( $bak, $file ) ) {
@@ -89,7 +89,7 @@ function pzw_sitemap_restore() {
 		}
 	}
 	// phpcs:enable
-	delete_option( 'pzw_sitemap_state' );
+	delete_option( 'pzws_sitemap_state' );
 }
 
 /**
@@ -98,17 +98,17 @@ function pzw_sitemap_restore() {
 add_action(
 	'admin_init',
 	function () {
-		$state = get_option( 'pzw_sitemap_state' );
-		$meta  = pzw_meta();
+		$state = get_option( 'pzws_sitemap_state' );
+		$meta  = pzws_meta();
 		$built = ( isset( $meta['css'] ) ? $meta['css'] : '' ) . '|' . home_url( '/' );
 		if ( ! is_array( $state ) || ( isset( $state['built'] ) && $state['built'] === $built ) ) {
 			return;
 		}
-		pzw_sitemap_install();
-		$state = get_option( 'pzw_sitemap_state', array() );
+		pzws_sitemap_install();
+		$state = get_option( 'pzws_sitemap_state', array() );
 		if ( is_array( $state ) ) {
 			$state['built'] = $built;
-			update_option( 'pzw_sitemap_state', $state, false );
+			update_option( 'pzws_sitemap_state', $state, false );
 		}
 	}
 );

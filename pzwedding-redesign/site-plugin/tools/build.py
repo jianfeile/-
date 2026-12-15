@@ -42,8 +42,8 @@ def write_hashed(p, data):
 def write_php(p, text):
     """Generated text is shipped as a PHP file that returns a nowdoc string: the web
     server never serves it as a page, and its content is never executed."""
-    assert 'PZW_FRAGMENT' not in text
-    write(p, "<?php\ndefined( 'ABSPATH' ) || exit;\nreturn <<<'PZW_FRAGMENT'\n" + text + "\nPZW_FRAGMENT;\n")
+    assert 'PZWS_FRAGMENT' not in text
+    write(p, "<?php\ndefined( 'ABSPATH' ) || exit;\nreturn <<<'PZWS_FRAGMENT'\n" + text + "\nPZWS_FRAGMENT;\n")
 
 # ---------------------------------------------------------------- images
 # key: (widths, webp quality, sizes attribute)

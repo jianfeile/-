@@ -7,10 +7,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const PZW_PHONE     = '+33665748232';
-const PZW_EMAIL     = 'pz.studio.paris@gmail.com';
-const PZW_LANGS     = array( 'fr', 'en', 'zh' );
-const PZW_OG_LOCALE = array(
+const PZWS_PHONE     = '+33665748232';
+const PZWS_EMAIL     = 'pz.studio.paris@gmail.com';
+const PZWS_LANGS     = array( 'fr', 'en', 'zh' );
+const PZWS_OG_LOCALE = array(
 	'fr' => 'fr_FR',
 	'en' => 'en_GB',
 	'zh' => 'zh_CN',
@@ -21,10 +21,10 @@ const PZW_OG_LOCALE = array(
  *
  * @return array
  */
-function pzw_meta() {
+function pzws_meta() {
 	static $meta = null;
 	if ( null === $meta ) {
-		$file = PZW_DIR . 'pages/meta.php';
+		$file = PZWS_DIR . 'pages/meta.php';
 		$raw  = is_readable( $file ) ? require $file : '';
 		$meta = json_decode( (string) $raw, true );
 		if ( ! is_array( $meta ) ) {
@@ -39,14 +39,14 @@ function pzw_meta() {
  *
  * @return bool
  */
-function pzw_build_ok() {
+function pzws_build_ok() {
 	static $ok = null;
 	if ( null === $ok ) {
-		$m  = pzw_meta();
+		$m  = pzws_meta();
 		$ok = ! empty( $m['langs']['fr'] );
 		// Every fragment, so an incomplete upload falls back to WordPress instead of serving empty pages.
 		foreach ( array( 'home-fr', 'home-en', 'home-zh', 'doc-fr', 'doc-en', 'doc-zh' ) as $f ) {
-			$ok = $ok && is_readable( PZW_DIR . 'pages/' . $f . '.php' );
+			$ok = $ok && is_readable( PZWS_DIR . 'pages/' . $f . '.php' );
 		}
 	}
 	return $ok;
@@ -58,8 +58,8 @@ function pzw_build_ok() {
  * @param string $name File name without extension.
  * @return string
  */
-function pzw_fragment( $name ) {
-	$file = PZW_DIR . 'pages/' . $name . '.php';
+function pzws_fragment( $name ) {
+	$file = PZWS_DIR . 'pages/' . $name . '.php';
 	return is_readable( $file ) ? (string) require $file : '';
 }
 
@@ -68,8 +68,8 @@ function pzw_fragment( $name ) {
  *
  * @return string
  */
-function pzw_assets() {
-	return plugins_url( 'assets/', PZW_FILE );
+function pzws_assets() {
+	return plugins_url( 'assets/', PZWS_FILE );
 }
 
 /**
@@ -78,7 +78,7 @@ function pzw_assets() {
  * @param string $kind home|privacy.
  * @return array lang => url
  */
-function pzw_urls( $kind = 'home' ) {
+function pzws_urls( $kind = 'home' ) {
 	if ( 'privacy' === $kind ) {
 		return array(
 			'fr' => home_url( '/confidentialite/' ),
@@ -98,8 +98,8 @@ function pzw_urls( $kind = 'home' ) {
  *
  * @return bool
  */
-function pzw_has_trackers() {
-	return '' !== pzw_opt( 'ga4' ) || '' !== pzw_opt( 'pixel' );
+function pzws_has_trackers() {
+	return '' !== pzws_opt( 'ga4' ) || '' !== pzws_opt( 'pixel' );
 }
 
 /**
@@ -108,7 +108,7 @@ function pzw_has_trackers() {
  * @param mixed $data Data.
  * @return string
  */
-function pzw_json( $data ) {
+function pzws_json( $data ) {
 	return wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 }
 
@@ -118,9 +118,9 @@ function pzw_json( $data ) {
  * @param array $a title, desc, lang, canonical, alternates (lang=>url), og_title, og_desc, index (bool), home (bool).
  * @return string
  */
-function pzw_head( $a ) {
-	$meta   = pzw_meta();
-	$assets = pzw_assets();
+function pzws_head( $a ) {
+	$meta   = pzws_meta();
+	$assets = pzws_assets();
 	$lm     = $meta['langs'][ $a['lang'] ];
 	$index  = ! empty( $a['index'] ) && '0' !== (string) get_option( 'blog_public' );
 	$h      = array();
@@ -147,11 +147,11 @@ function pzw_head( $a ) {
 	$og_desc  = isset( $a['og_desc'] ) ? $a['og_desc'] : $a['desc'];
 	$h[]      = '<meta property="og:type" content="website">';
 	$h[]      = '<meta property="og:site_name" content="PZ Wedding">';
-	$h[]      = '<meta property="og:locale" content="' . esc_attr( PZW_OG_LOCALE[ $a['lang'] ] ) . '">';
+	$h[]      = '<meta property="og:locale" content="' . esc_attr( PZWS_OG_LOCALE[ $a['lang'] ] ) . '">';
 	if ( ! empty( $a['alternates'] ) ) {
 		foreach ( array_keys( $a['alternates'] ) as $l ) {
 			if ( $l !== $a['lang'] ) {
-				$h[] = '<meta property="og:locale:alternate" content="' . esc_attr( PZW_OG_LOCALE[ $l ] ) . '">';
+				$h[] = '<meta property="og:locale:alternate" content="' . esc_attr( PZWS_OG_LOCALE[ $l ] ) . '">';
 			}
 		}
 	}
@@ -197,7 +197,7 @@ function pzw_head( $a ) {
 	$h[] = '<script>document.documentElement.className+=" js"</script>';
 
 	if ( ! empty( $a['home'] ) ) {
-		$h[] = '<script type="application/ld+json">' . pzw_json( pzw_schema( $a['lang'], $a['canonical'] ) ) . '</script>';
+		$h[] = '<script type="application/ld+json">' . pzws_json( pzws_schema( $a['lang'], $a['canonical'] ) ) . '</script>';
 	}
 
 	/**
@@ -206,7 +206,7 @@ function pzw_head( $a ) {
 	 * @param string $html Markup.
 	 * @param array  $a    Page arguments.
 	 */
-	$extra = (string) apply_filters( 'pzw_head_extra', '', $a );
+	$extra = (string) apply_filters( 'pzws_head_extra', '', $a );
 	if ( '' !== $extra ) {
 		$h[] = $extra;
 	}
@@ -220,8 +220,8 @@ function pzw_head( $a ) {
  * @param string $url  Canonical URL.
  * @return array
  */
-function pzw_schema( $lang, $url ) {
-	$meta   = pzw_meta();
+function pzws_schema( $lang, $url ) {
+	$meta   = pzws_meta();
 	$lm     = $meta['langs'][ $lang ];
 	$root   = home_url( '/' );
 	$biz    = array(
@@ -230,8 +230,8 @@ function pzw_schema( $lang, $url ) {
 		'name'               => 'PZ Wedding',
 		'description'        => $lm['site_desc'],
 		'url'                => $root,
-		'telephone'          => PZW_PHONE,
-		'email'              => PZW_EMAIL,
+		'telephone'          => PZWS_PHONE,
+		'email'              => PZWS_EMAIL,
 		'address'            => array(
 			'@type'           => 'PostalAddress',
 			'streetAddress'   => '8 rue Ledru-Rollin',
@@ -256,7 +256,7 @@ function pzw_schema( $lang, $url ) {
 			),
 		),
 	);
-	$ig = pzw_opt( 'instagram' );
+	$ig = pzws_opt( 'instagram' );
 	if ( '' !== $ig ) {
 		$biz['sameAs'] = array( $ig );
 	}
@@ -310,17 +310,17 @@ function pzw_schema( $lang, $url ) {
  * @param array  $more Extra placeholders.
  * @return string
  */
-function pzw_fill( $html, $lang, $more = array() ) {
-	$meta    = pzw_meta();
+function pzws_fill( $html, $lang, $more = array() ) {
+	$meta    = pzws_meta();
 	$lm      = $meta['langs'][ $lang ];
-	$home    = pzw_urls( 'home' );
-	$privacy = pzw_urls( 'privacy' );
+	$home    = pzws_urls( 'home' );
+	$privacy = pzws_urls( 'privacy' );
 
 	$legal = '';
-	if ( pzw_legal_ready() ) {
+	if ( pzws_legal_ready() ) {
 		$legal = '<a href="' . esc_url( home_url( '/mentions-legales/' ) ) . '"' . ( 'fr' === $lang ? '' : ' hreflang="fr"' ) . '>' . esc_html( $lm['legal_label'] ) . '</a>';
 	}
-	$ig     = pzw_opt( 'instagram' );
+	$ig     = pzws_opt( 'instagram' );
 	$ig_row = '';
 	if ( '' !== $ig ) {
 		$handle = '@' . trim( (string) wp_parse_url( $ig, PHP_URL_PATH ), '/' );
@@ -328,7 +328,7 @@ function pzw_fill( $html, $lang, $more = array() ) {
 	}
 
 	// Cookie banner and its footer button only exist when a tracker is configured.
-	if ( pzw_has_trackers() ) {
+	if ( pzws_has_trackers() ) {
 		$html = str_replace( array( '<!--CK-->', '<!--/CK-->' ), '', $html );
 	} else {
 		$html = preg_replace( '#<!--CK-->.*?<!--/CK-->#s', '', $html );
@@ -336,7 +336,7 @@ function pzw_fill( $html, $lang, $more = array() ) {
 
 	$map = array_merge(
 		array(
-			'%%A%%'             => esc_url( pzw_assets() ),
+			'%%A%%'             => esc_url( pzws_assets() ),
 			'%%URL_FR%%'        => esc_url( $home['fr'] ),
 			'%%URL_EN%%'        => esc_url( $home['en'] ),
 			'%%URL_ZH%%'        => esc_url( $home['zh'] ),
@@ -354,28 +354,28 @@ function pzw_fill( $html, $lang, $more = array() ) {
 /**
  * Wrap a body in a full document and send it.
  *
- * @param array  $head   Arguments for pzw_head().
+ * @param array  $head   Arguments for pzws_head().
  * @param string $body   Body markup (already filled).
  * @param string $class  Body class.
  * @param int    $status HTTP status.
  */
-function pzw_send( $head, $body, $class = '', $status = 200 ) {
-	$meta = pzw_meta();
+function pzws_send( $head, $body, $class = '', $status = 200 ) {
+	$meta = pzws_meta();
 	$lm   = $meta['langs'][ $head['lang'] ];
 	$cfg  = array(
 		'lang' => $head['lang'],
-		'rest' => esc_url_raw( rest_url( 'pzw/v1/lead' ) ),
-		'wa'   => ltrim( PZW_PHONE, '+' ),
-		'ga'   => pzw_opt( 'ga4' ),
-		'px'   => pzw_opt( 'pixel' ),
+		'rest' => esc_url_raw( rest_url( 'pzws/v1/lead' ) ),
+		'wa'   => ltrim( PZWS_PHONE, '+' ),
+		'ga'   => pzws_opt( 'ga4' ),
+		'px'   => pzws_opt( 'pixel' ),
 	);
 	$html = '<!doctype html>' . "\n" . '<html lang="' . esc_attr( $lm['html_lang'] ) . '">' . "\n"
-		. pzw_head( $head ) . "\n"
+		. pzws_head( $head ) . "\n"
 		. '<body' . ( $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . '>' . "\n"
 		. $body . "\n"
-		. '<script type="application/json" id="pzw-cfg">' . pzw_json( $cfg ) . '</script>' . "\n"
-		. '<script type="application/json" id="pzw-t">' . pzw_json( $lm['js'] ) . '</script>' . "\n"
-		. '<script src="' . esc_url( pzw_assets() . $meta['js'] ) . '" defer></script>' . "\n"
+		. '<script type="application/json" id="pzws-cfg">' . pzws_json( $cfg ) . '</script>' . "\n"
+		. '<script type="application/json" id="pzws-t">' . pzws_json( $lm['js'] ) . '</script>' . "\n"
+		. '<script src="' . esc_url( pzws_assets() . $meta['js'] ) . '" defer></script>' . "\n"
 		. '</body>' . "\n" . '</html>' . "\n";
 
 	if ( ! headers_sent() ) {
@@ -406,11 +406,11 @@ function pzw_send( $head, $body, $class = '', $status = 200 ) {
  * @param array  $urls     lang => url (one entry: no switcher).
  * @return string
  */
-function pzw_lang_links( $current, $urls ) {
+function pzws_lang_links( $current, $urls ) {
 	if ( count( $urls ) < 2 ) {
 		return '';
 	}
-	$meta   = pzw_meta();
+	$meta   = pzws_meta();
 	$labels = array(
 		'fr' => 'FR',
 		'en' => 'EN',
@@ -429,12 +429,12 @@ function pzw_lang_links( $current, $urls ) {
  *
  * @param string $lang Language.
  */
-function pzw_render_home( $lang ) {
-	$meta = pzw_meta();
+function pzws_render_home( $lang ) {
+	$meta = pzws_meta();
 	$lm   = $meta['langs'][ $lang ];
-	$urls = pzw_urls( 'home' );
-	$body = pzw_fill( pzw_fragment( 'home-' . $lang ), $lang );
-	pzw_send(
+	$urls = pzws_urls( 'home' );
+	$body = pzws_fill( pzws_fragment( 'home-' . $lang ), $lang );
+	pzws_send(
 		array(
 			'lang'       => $lang,
 			'title'      => $lm['title'],
@@ -459,18 +459,18 @@ function pzw_render_home( $lang ) {
  * @param array  $urls    Language alternates for the switcher.
  * @param int    $status  HTTP status.
  */
-function pzw_render_doc( $lang, $content, $head, $urls, $status = 200 ) {
-	$shell = pzw_fragment( 'doc-' . $lang );
-	$body  = pzw_fill(
+function pzws_render_doc( $lang, $content, $head, $urls, $status = 200 ) {
+	$shell = pzws_fragment( 'doc-' . $lang );
+	$body  = pzws_fill(
 		$shell,
 		$lang,
 		array(
 			'%%CONTENT%%'    => $content,
-			'%%LANG_LINKS%%' => pzw_lang_links( $lang, $urls ),
+			'%%LANG_LINKS%%' => pzws_lang_links( $lang, $urls ),
 		)
 	);
 	$head['lang'] = $lang;
-	pzw_send( $head, $body, 'doc', $status );
+	pzws_send( $head, $body, 'doc', $status );
 }
 
 /**
@@ -478,28 +478,28 @@ function pzw_render_doc( $lang, $content, $head, $urls, $status = 200 ) {
  *
  * @param string $lang Language.
  */
-function pzw_render_privacy( $lang ) {
-	$meta = pzw_meta();
+function pzws_render_privacy( $lang ) {
+	$meta = pzws_meta();
 	$p    = $meta['langs'][ $lang ]['privacy'];
-	$urls = pzw_urls( 'privacy' );
+	$urls = pzws_urls( 'privacy' );
 
-	$company    = pzw_opt( 'company' );
+	$company    = pzws_opt( 'company' );
 	$controller = 'PZ Wedding';
 	if ( '' !== $company ) {
-		$controller = esc_html( $company ) . ( '' !== pzw_opt( 'form' ) ? ' (' . esc_html( pzw_opt( 'form' ) ) . ')' : '' ) . ', PZ Wedding';
+		$controller = esc_html( $company ) . ( '' !== pzws_opt( 'form' ) ? ' (' . esc_html( pzws_opt( 'form' ) ) . ')' : '' ) . ', PZ Wedding';
 	}
-	$host = pzw_opt( 'host' );
+	$host = pzws_opt( 'host' );
 	$host = '' !== $host ? ' (' . esc_html( $host ) . ')' : '';
 
 	$tools = array();
-	if ( '' !== pzw_opt( 'ga4' ) ) {
+	if ( '' !== pzws_opt( 'ga4' ) ) {
 		$tools[] = 'Google Analytics 4 (Google Ireland Ltd)';
 	}
-	if ( '' !== pzw_opt( 'pixel' ) ) {
+	if ( '' !== pzws_opt( 'pixel' ) ) {
 		$tools[] = 'Meta Pixel (Meta Platforms Ireland Ltd)';
 	}
 	// The notification e-mail is a second copy of each request: say where it goes.
-	$notify  = pzw_opt( 'notify_email' );
+	$notify  = pzws_opt( 'notify_email' );
 	$gmail   = (bool) preg_match( '/@(gmail|googlemail)\.com$/i', $notify );
 	$mailbox = '' !== $notify ? str_replace( '{{PROVIDER}}', $gmail ? $p['gmail'] : '', $p['mailbox'] ) : '';
 	$abroad  = $gmail ? $p['abroad_two'] : $p['abroad_one'];
@@ -514,10 +514,10 @@ function pzw_render_privacy( $lang ) {
 			'{{TRACKERS}}'   => $trackers,
 			'{{MAILBOX}}'    => $mailbox,
 			'{{ABROAD}}'     => $abroad,
-			'{{UPDATED}}'    => esc_html( pzw_date( pzw_policy_time(), $lang ) ),
+			'{{UPDATED}}'    => esc_html( pzws_date( pzws_policy_time(), $lang ) ),
 		)
 	);
-	pzw_render_doc(
+	pzws_render_doc(
 		$lang,
 		$content,
 		array(
@@ -538,7 +538,7 @@ function pzw_render_privacy( $lang ) {
  * @param string $lang Language.
  * @return string
  */
-function pzw_date( $time, $lang ) {
+function pzws_date( $time, $lang ) {
 	$tz = wp_timezone();
 	$d  = (int) wp_date( 'j', $time, $tz );
 	$m  = (int) wp_date( 'n', $time, $tz );
@@ -562,10 +562,10 @@ function pzw_date( $time, $lang ) {
  *
  * @return int Unix time.
  */
-function pzw_policy_time() {
-	$meta = pzw_meta();
+function pzws_policy_time() {
+	$meta = pzws_meta();
 	$t    = isset( $meta['policy_updated'] ) ? (int) strtotime( $meta['policy_updated'] . ' 12:00:00 UTC' ) : 0;
-	return max( $t, (int) get_option( 'pzw_settings_time', 0 ) );
+	return max( $t, (int) get_option( 'pzws_settings_time', 0 ) );
 }
 
 /**
@@ -574,23 +574,23 @@ function pzw_policy_time() {
  * @param mixed $old Previous value.
  * @param mixed $new New value.
  */
-function pzw_settings_changed( $old, $new ) {
+function pzws_settings_changed( $old, $new ) {
 	$old = is_array( $old ) ? $old : array();
 	$new = is_array( $new ) ? $new : array();
 	foreach ( array( 'ga4', 'pixel', 'company', 'form', 'host', 'notify_email' ) as $k ) {
-		$a = isset( $old[ $k ] ) ? $old[ $k ] : pzw_defaults()[ $k ];
-		$b = isset( $new[ $k ] ) ? $new[ $k ] : pzw_defaults()[ $k ];
+		$a = isset( $old[ $k ] ) ? $old[ $k ] : pzws_defaults()[ $k ];
+		$b = isset( $new[ $k ] ) ? $new[ $k ] : pzws_defaults()[ $k ];
 		if ( $a !== $b ) {
-			update_option( 'pzw_settings_time', time(), false );
+			update_option( 'pzws_settings_time', time(), false );
 			return;
 		}
 	}
 }
-add_action( 'update_option_' . PZW_OPTION, 'pzw_settings_changed', 10, 2 );
+add_action( 'update_option_' . PZWS_OPTION, 'pzws_settings_changed', 10, 2 );
 add_action(
-	'add_option_' . PZW_OPTION,
+	'add_option_' . PZWS_OPTION,
 	function ( $name, $value ) {
-		pzw_settings_changed( array(), $value );
+		pzws_settings_changed( array(), $value );
 	},
 	10,
 	2
@@ -599,8 +599,8 @@ add_action(
 /**
  * Legal notice (French only; requires company details).
  */
-function pzw_render_legal() {
-	$o    = pzw_opt( null );
+function pzws_render_legal() {
+	$o    = pzws_opt( null );
 	$seat = '' !== $o['seat'] ? $o['seat'] : '8 rue Ledru-Rollin, 94200 Ivry-sur-Seine, France';
 	$rows = array(
 		'Dénomination' => $o['company'] . ( '' !== $o['form'] ? ', ' . $o['form'] : '' ) . ( '' !== $o['capital'] ? ' au capital de ' . $o['capital'] : '' ),
@@ -611,7 +611,7 @@ function pzw_render_legal() {
 		$rows['TVA intracommunautaire'] = $o['vat'];
 	}
 	$rows['Téléphone']                    = '+33 6 65 74 82 32';
-	$rows['E-mail']                       = PZW_EMAIL;
+	$rows['E-mail']                       = PZWS_EMAIL;
 	$rows['Directeur de la publication'] = $o['director'];
 
 	$dl = '';
@@ -625,7 +625,7 @@ function pzw_render_legal() {
 		. '<h2>Propriété intellectuelle</h2><p>Les textes et la mise en page de ce site appartiennent à leur éditeur. Les photographies d’ambiance proviennent de la banque d’images Unsplash et sont utilisées conformément à sa licence ; elles ne représentent pas des prestations réalisées par PZ Wedding.</p>'
 		. '<h2>Données personnelles</h2><p>Voir la <a href="' . esc_url( home_url( '/confidentialite/' ) ) . '">politique de confidentialité</a>.</p>';
 	$url     = home_url( '/mentions-legales/' );
-	pzw_render_doc(
+	pzws_render_doc(
 		'fr',
 		$content,
 		array(
@@ -643,13 +643,13 @@ function pzw_render_legal() {
  *
  * @param string $lang Language.
  */
-function pzw_render_404( $lang ) {
-	$meta = pzw_meta();
+function pzws_render_404( $lang ) {
+	$meta = pzws_meta();
 	$nf   = $meta['langs'][ $lang ]['nf'];
-	$home = pzw_urls( 'home' );
+	$home = pzws_urls( 'home' );
 	$content = '<h1>' . esc_html( $nf['h1'] ) . '</h1><p class="lead">' . esc_html( $nf['p'] ) . '</p>'
 		. '<p><a class="btn" href="' . esc_url( $home[ $lang ] ) . '">' . esc_html( $nf['back'] ) . '</a></p>';
-	pzw_render_doc(
+	pzws_render_doc(
 		$lang,
 		$content,
 		array(

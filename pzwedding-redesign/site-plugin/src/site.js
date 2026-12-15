@@ -7,7 +7,7 @@
   function json(id) { try { return JSON.parse(d.getElementById(id).textContent) || {}; } catch (e) { return {}; } }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
 
-  var CFG = json("pzw-cfg"), T = json("pzw-t");
+  var CFG = json("pzws-cfg"), T = json("pzws-t");
   d.documentElement.classList.add("js");
 
   /* ---------- Header ---------- */
@@ -254,7 +254,7 @@
     var btn = $("button[data-via=form]", form), label = $("span", btn), old = label.textContent;
     busy = true; btn.disabled = true; label.textContent = T.sending || old;
     var body = { lang: CFG.lang || "fr", elapsed: Date.now() - started };
-    ["name", "contact", "service", "date", "guests", "msg", "pzw_hp"].forEach(function (k) { body[k] = val(k); });
+    ["name", "contact", "service", "date", "guests", "msg", "pzws_hp"].forEach(function (k) { body[k] = val(k); });
     var reset = function () { busy = false; btn.disabled = false; label.textContent = old; };
     fetch(CFG.rest, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body), credentials: "omit" })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })

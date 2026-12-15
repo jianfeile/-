@@ -23,13 +23,27 @@
   var LANGS = ['fr', 'en', 'zh'], HTML_LANG = { fr: 'fr', en: 'en', zh: 'zh-Hans' };
 
   /* ---------- Langue courante ---------- */
-  var lang = 'fr';
-  try {
-    var qs = /[?&]lang=(fr|en|zh)\b/.exec(window.location ? window.location.search : '');
-    if (qs) { window.localStorage.setItem('trame.lang', qs[1]); try { window.history.replaceState(null, '', window.location.href.replace(/([?&])lang=(fr|en|zh)&?/, '$1').replace(/[?&]$/, '')); } catch (e0) { /* cadre isolé */ } }
-    var stored = window.localStorage && window.localStorage.getItem('trame.lang');
-    if (LANGS.indexOf(stored) !== -1) lang = stored;
-  } catch (e) { /* stockage indisponible : français */ }
+  /* Le choix est gardé dans localStorage ; en secours (stockage refusé, cadre isolé), dans window.name,
+     qui survit au rechargement de la même fenêtre ou du même cadre. */
+  var WN = /(?:^|;)trame\.lang=(fr|en|zh)(?=;|$)/;
+  function rememberLang(l) {
+    try {
+      var rest = String(window.name || '').split(';').filter(function (p) { return p && p.indexOf('trame.lang=') !== 0; });
+      rest.push('trame.lang=' + l);
+      window.name = rest.join(';');
+    } catch (e) { /* ignoré */ }
+  }
+  var lang = 'fr', stored = null;
+  var qs = window.location ? /[?&]lang=(fr|en|zh)\b/.exec(window.location.search || '') : null;
+  if (qs) {
+    stored = qs[1];
+    try { window.localStorage.setItem('trame.lang', stored); } catch (e1) { /* stockage indisponible */ }
+    rememberLang(stored);
+    try { window.history.replaceState(null, '', window.location.href.replace(/([?&])lang=(fr|en|zh)&?/, '$1').replace(/[?&]$/, '')); } catch (e0) { /* cadre isolé */ }
+  }
+  if (!stored) { try { stored = window.localStorage && window.localStorage.getItem('trame.lang'); } catch (e2) { stored = null; } }
+  if (!stored) { var wn = WN.exec(window.name || ''); if (wn) stored = wn[1]; }
+  if (LANGS.indexOf(stored) !== -1) lang = stored;
 
   var I = (TR.i18n = { lang: lang, langs: LANGS, htmlLang: HTML_LANG, misses: new Map() });
   var dict = { en: {}, zh: {} }, patterns = { en: [], zh: [] }, KEEP = {};
@@ -38,6 +52,7 @@
   I.set = function (l) {
     if (LANGS.indexOf(l) === -1) return;
     try { window.localStorage.setItem('trame.lang', l); } catch (e) { /* ignoré */ }
+    rememberLang(l);
     window.location.reload();
   };
 

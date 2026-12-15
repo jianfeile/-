@@ -766,7 +766,7 @@
     ui.modal({
       title: 'Nouvelle action d’amélioration', size: 'lg',
       body: h`<form data-submit="ql.act.create" class="stack"><div class="form-grid">
-        ${ui.field('Action à mener', ui.textarea('title', rec ? 'Traiter la cause : ' + rec.subject : '', { required: true, placeholder: 'Ce qui sera fait, de façon précise et vérifiable.' }), null, 'span-2')}
+        ${ui.field('Action à mener', ui.textarea('title', rec ? (TR.i18n.lang === 'fr' ? 'Traiter la cause : ' + rec.subject : TR.i18n.t('Traiter la cause') + (TR.i18n.lang === 'zh' ? '：' : ': ') + TR.i18n.t(rec.subject)) : '', { required: true, placeholder: 'Ce qui sera fait, de façon précise et vérifiable.' }), null, 'span-2')}
         ${ui.field('Origine', ui.select('origin', ACT_ORIGINS, rec ? 'Réclamation' : 'Audit interne'))}${ui.field('Indicateur Qualiopi', ui.select('indicator', indOptions(), rec ? rec.indicator : 32))}
         ${ui.field('Échéance', ui.input('dueDate', D.add(T, 30), { type: 'date', required: true, min: T }))}${ui.field('Responsable', ui.select('ownerId', TR.all('staff').map(function (s) { return { id: s.id, label: s.name + ' — ' + s.role }; }), 'S-14'))}</div>
         <div class="row" style="justify-content:flex-end">${ui.btn('Annuler', 'modal.close')}${ui.btn('Créer l’action', null, null, { tone: 'primary', submit: true, icon: 'check' })}</div></form>`

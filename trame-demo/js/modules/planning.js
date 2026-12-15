@@ -306,7 +306,7 @@
       ${tile({ label: 'Conflits', value: n, tone: n ? 'bad' : 'good', sub: n ? 'à lever sur la période' : 'aucun double emploi' })}
       ${tile({ label: 'Salle la plus occupée', value: st.top ? st.top.name : '—', title: st.top ? st.top.name : '', cls: 'pl-kpi--wide pl-kpi--text', sub: st.top ? F.plural(st.perRoom[st.top.id], 'demi-journée') + ' sur ' + st.perRoomMax + ' · ' + siteName(st.top.siteId) + ', ' + st.top.capacity + ' places' : 'aucune séance en salle sur la période' })}
       ${tile({ label: 'Formateurs planifiés', value: st.trainers, sub: F.plural(st.seances, 'séance') })}
-      ${tile({ label: 'Heures de formation', value: F.hours(st.hours).replace(/\s*h$/, ''), unit: 'h', sub: st.done ? 'dont ' + F.hours(st.done) + ' réalisées' : 'à venir' })}
+      ${tile({ label: 'Heures de formation', value: F.hours(st.hours).replace(/\s*(?:h|小时)$/, ''), unit: 'h', sub: st.done ? 'dont ' + F.hours(st.done) + ' réalisées' : 'à venir' })}
     </div>`;
   }
   function moveEvents(filter) {
@@ -588,7 +588,7 @@
       body: h`<div class="stack">
         <p class="muted">${F.plural(w.list.length, 'séance')} du ${F.range(w.days[0], w.days[w.days.length - 1])}, sur le périmètre affiché. Copiez le texte dans un message, ou le calendrier dans un fichier à importer dans un agenda.</p>
         <section><div class="row row--between"><h3>Texte</h3>${ui.btn('Copier le texte', 'planning.copy', { kind: 'texte' }, { sm: true, icon: 'copy' })}</div><pre class="pl-export" id="pl-export-texte" tabindex="0">${weekText(w, found)}</pre></section>
-        <section><div class="row row--between"><h3>Calendrier</h3>${ui.btn('Copier le calendrier', 'planning.copy', { kind: 'ics' }, { sm: true, icon: 'copy' })}</div><p class="small muted">Format iCalendar (.ics), lisible par Outlook et les agendas en ligne.</p><pre class="pl-export" id="pl-export-ics" tabindex="0">${weekIcs(w)}</pre></section>
+        <section><div class="row row--between"><h3>Calendrier</h3>${ui.btn('Copier le calendrier', 'planning.copy', { kind: 'ics' }, { sm: true, icon: 'copy' })}</div><p class="small muted">Format iCalendar (.ics), lisible par Outlook et les agendas en ligne.</p><pre class="pl-export" id="pl-export-ics" tabindex="0" data-i18n-skip>${weekIcs(w)}</pre></section>
       </div>`,
       foot: ui.btn('Fermer', 'modal.close')
     });

@@ -41,10 +41,15 @@
   function keysOf(text) { return TR.i18n.leafKeys(text); }
 
   /* Le texte (déjà normalisé) contient-il encore du français, hors données ? */
+  var PROPER = /Caisse des Dépôts|OPCO Mobilités|Côte d['’]Ivoire|Mon Compte Formation|Cacao d’Ébrié|(?:San-Pédro|Saint-Étienne|Vénissieux)/g, nameWords = null;
   function residueOf(core) {
     var I = TR.i18n;
     if (!/\p{L}/u.test(core) || I.isData(core)) return false;
     var key = I.template(core).key.replace(/\{\d+\}/g, ' ');
+    /* Noms propres sans équivalent (organismes, villes, personnes de la base) : ne comptent pas comme du français. */
+    key = key.replace(PROPER, ' ');
+    if (!nameWords) { nameWords = new Set(I.nameWords().map(function (w) { return w.replace(/[.,;:()«»]/g, ''); })); }
+    key = key.split(/[\s，。：；（）()·—–,:;«»“”"\u4e00-\u9fff]+/).filter(function (w) { return w && !nameWords.has(w) && !nameWords.has(w.replace(/^[dl]['’]/, '')); }).join(' ');
     return ACC.test(key) || FRW.test(key);
   }
 

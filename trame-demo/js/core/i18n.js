@@ -73,7 +73,7 @@
     function put(n) { if (typeof n !== 'string') return; n = norm(n); if (n.length < 3) return; set.add(n); var w = n.split(' ').length; if (w > max) max = w; }
     for (var tb in NAME_FIELDS) (TR.db[tb] || []).forEach(function (r) {
       NAME_FIELDS[tb].forEach(function (f) { put(r[f]); });
-      if (r.firstName && r.lastName) { put(r.firstName + ' ' + r.lastName); put(r.lastName + ' ' + r.firstName); }
+      if (r.firstName && r.lastName) { put(r.firstName + ' ' + r.lastName); put(r.lastName + ' ' + r.firstName); put(r.lastName.toUpperCase() + ' ' + r.firstName); }
     });
     if (TR.db.settings) { put(TR.db.settings.tenantName); put(TR.db.settings.productName); }
     nameSet = set; nameSig = sig; nameMax = Math.min(max, 7);
@@ -143,11 +143,14 @@
       '[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+',                                   // e-mail
       '(?:https?:\\/\\/|www\\.)[^\\s)]+',                                   // URL
       '\\b[A-Z][A-Z0-9]{0,5}(?:-[A-Z0-9]+)+\\b',                          // code : SES-26-001, TR-YR94-NVDK
+      '\\b[A-Z]{2}\\d{2}(?: ?[A-Z0-9]{4}){2,}(?: ?[A-Z0-9]{1,3})?\\b',                  // IBAN
       '\\+\\d{2,3}(?: \\d{2}){4,5}', '(?<!\\d)0\\d(?: \\d{2}){4}(?!\\d)',  // téléphone
       '\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2})?',                          // date ISO
+      '(?<![\\d.,])\\d{3} \\d{3} \\d{3} \\d{5}(?![\\d,])', '(?<![\\d.,])\\d{2} \\d{2} \\d{5} \\d{2}(?![\\d,])',   // SIRET, numéro de déclaration d'activité
       '(?<![\\d.])\\d+(?:\\.\\d+){2,}(?![\\d.])',                              // version : 0.1.0
       '(?<![\\d/])\\d{1,2}\\/\\d{1,2}\\/\\d{2,4}(?![\\d/])', '(?<![\\d/])\\d{4}\\/\\d{1,2}\\/\\d{1,2}(?![\\d/])'
     ];
+    if (c.fr && c.fr.MOIS.length) parts.push('(?<![\\p{L}\\d.,])\\d{1,2}(?:er)? [–-] \\d{1,2}(?:er)? (?:' + alt(c.fr.MOIS_LONG.concat(c.fr.MOIS)) + ')(?: \\d{4})?(?![\\p{L}\\d])');   // 3 – 8 déc. 2026
     parts = parts.concat(latinDates(c.fr));
     if (lang === 'en') parts = parts.concat(latinDates(c.en));
     if (lang === 'zh') parts = parts.concat(ZH_DATES);
@@ -233,6 +236,10 @@
     if (/^\d[\d ,]*$/.test(tok)) return convNum(tok);
     if (lang === 'zh' && (m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(tok))) return m[3] + '/' + pad2(+m[2]) + '/' + pad2(+m[1]);
     var lo = tok.toLowerCase();
+    if ((m = /^(\d{1,2})(?:er)? [–-] (.+)$/.exec(tok)) && (m[2] = N.full.exec(m[2])) && m[2][3]) {
+      var m2 = m[2], mon2 = N.idx.mon[m2[3].toLowerCase()], y2 = m2[4] ? +m2[4] : null;
+      return lang === 'zh' ? fmtDate({ d: +m[1], m: mon2, y: y2 }) + ' – ' + (+m2[2]) + '日' : (+m[1]) + ' – ' + fmtDate({ d: +m2[2], m: mon2, y: y2, long: N.idx.monLong[m2[3].toLowerCase()] != null });
+    }
     if ((m = N.full.exec(tok)) && (m[1] || m[3])) {
       var mm = m[3] ? N.idx.mon[m[3].toLowerCase()] : null;
       return fmtDate({ dow: m[1] ? N.idx.dow[m[1].toLowerCase()] : null, d: +m[2], m: mm, y: m[4] ? +m[4] : null, long: !!(m[1] && N.idx.dowLong[m[1].toLowerCase()]) || !!(m[3] && N.idx.monLong[m[3].toLowerCase()] != null && !(m[1] && !N.idx.dowLong[m[1].toLowerCase()])) });
@@ -285,10 +292,12 @@
       if (i % 2) { out += sepOut(parts[i]); continue; }
       var p = parts[i];
       if (!p.trim()) { out += p; continue; }
-      var r = lookup(p, depth + 1);
+      var sp = /^(\s*)([\s\S]*?)(\s*)$/.exec(p);
+      if (!hasLetter(sp[2])) { out += sp[1] + localize(sp[2]) + sp[3]; continue; }      // « € », « . » : rien à traduire
+      var r = lookup(sp[2], depth + 1);
       if (r == null) return null;
-      if (r !== p) changed = true;
-      out += r;
+      if (r !== sp[2]) changed = true;
+      out += sp[1] + r + sp[3];
     }
     return out;
   }
@@ -334,6 +343,7 @@
     if (pe[0] || pe[2]) { r = lookup(pe[1], depth + 1); if (r != null) return pe[0] + r + pe[2]; }
     r = bySegments(core, depth);
     if (r != null) return localize(r);
+    if (/\S :$/.test(core) && depth < 3) { r = lookup(core.slice(0, -2), depth + 1); if (r != null) return r + sepOut(' : ').replace(/\s+$/, ''); }   // « Tiers payeurs (…) : » suivi d'une balise
     if (t.vals.length) {                                      // dernier recours : motifs sur le modèle
       r = byPattern(t.key);
       if (r != null) return fill(r, t.vals);
@@ -348,7 +358,7 @@
       I.misses.set(k, (I.misses.get(k) || 0) + 1);
     });
   }
-  function tr(s) {
+  function trRaw(s) {
     if (lang === 'fr' || s == null) return s;
     s = String(s);
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), raw = m[2], core = norm(raw);
@@ -370,6 +380,49 @@
     if (r == null) { record(core); return s; }
     return m[1] + r + m[3];
   }
+  /* Chinois : ponctuation pleine chasse autour des caractères chinois (le code source compose du texte avec des « , », « ( » et « . » latins). */
+  var HAN = '[\\u3400-\\u9fff]';
+  var ZH_RULES = [
+    [new RegExp('(' + HAN + ')\\.(?=\\s|$)', 'g'), '$1。'],
+    [new RegExp('(' + HAN + ')\\s?,\\s?(?=\\S)', 'g'), '$1，'],
+    [new RegExp('(' + HAN + ')\\s?;\\s?(?=\\S)', 'g'), '$1；'],
+    [new RegExp('(' + HAN + ')\\s?:(?=\\s|$)', 'g'), '$1：'],
+    [new RegExp('\\(([^()（）]*' + HAN + '[^()（）]*)[)）]', 'g'), '（$1）'],
+    [/\(([^()（）]*)）/g, '（$1）'],
+    [new RegExp('（([^()（）]*)\\)', 'g'), '（$1）'],
+    [/决定：缺少：/g, '决定，目前尚缺：'],
+    [/ +([，。；：、）])/g, '$1'],
+    [/([，；。]) +/g, '$1'],
+    [new RegExp('([：）]) +(?=' + HAN + ')', 'g'), '$1'],
+    [new RegExp('([A-Za-z0-9])\\.$'), function (m0, c, i, all) { return new RegExp(HAN + '{3}').test(all) ? c + '。' : m0; }]
+  ];
+  /* Énumérations de mots courts (« 销售，学籍，质量 » → « 销售、学籍、质量 »), sans toucher aux enchaînements de propositions. */
+  var ITEM = '(?:' + HAN + '{2,6}(?: [A-Za-z]{1,6})?|[A-ZÀ-Ý][\\wÀ-ÿ.’\'&+-]*(?: [\\wÀ-ÿ.’\'&-]+){0,3})';
+  var ZH_LIST3 = new RegExp('(^|[：—·（ ])(' + ITEM + '(?:，' + ITEM + '){2,})(?=$|[。；）—·，… 等])', 'g');
+  var ZH_LIST_AND = new RegExp('(^|[：—·（ 。])(' + HAN + '{2,6})，(' + HAN + '{2,6}[和与及或]' + HAN + '{2,8})(?=$|[。；）—·，…])', 'g');
+  var ZH_LIST2 = new RegExp('( — )(' + HAN + '{2,6}，' + HAN + '{2,6})(?=$| · )', 'g');
+  function zhFix(t) {
+    if (!new RegExp(HAN).test(t)) return t;
+    for (var i = 0; i < ZH_RULES.length; i++) t = t.replace(ZH_RULES[i][0], ZH_RULES[i][1]);
+    if (t.indexOf('，') !== -1) {
+      var tos = function (m0, pre, list) { return pre + list.replace(/，/g, '、'); };
+      t = t.replace(ZH_LIST3, tos).replace(ZH_LIST2, tos).replace(ZH_LIST_AND, function (m0, pre, a, b) { return pre + a + '、' + b; });
+    }
+    return t;
+  }
+  /* Anglais : typographie anglaise (« : » et « ; » collés au mot), « Dossiers/ » → « Files/ », pluriel de zéro (« 0 instalments »). */
+  var PL = { instalment: 'instalments', file: 'files', funder: 'funders', invoice: 'invoices', session: 'sessions', participant: 'participants', document: 'documents', class: 'classes', enrolment: 'enrolments', event: 'events', row: 'rows', learner: 'learners', opportunity: 'opportunities', complaint: 'complaints', alert: 'alerts', reminder: 'reminders', quote: 'quotes', day: 'days', trainer: 'trainers' };
+  function enFix(t) {
+    if (t.indexOf('{') !== -1) return t;
+    return t
+      .replace(/(\S) ([;:!?])(?=\s|$)/g, '$1$2')
+      .replace(/\bDossiers\//g, 'Files/')
+      .replace(/(documents are in): missing: /g, '$1; still missing: ')
+      .replace(/([A-Za-z])'([a-z])/g, '$1’$2')
+      .replace(/(^|[\s(])"([^"\n]+)"(?=[\s.,;:)]|$)/g, '$1“$2”')
+      .replace(/(^|[^\d.,\w-])0 (instalment|file|funder|invoice|session|participant|document|class|enrolment|event|row|learner|opportunity|complaint|alert|reminder|quote|day|trainer)(?![\w-])/g, function (m0, a, w) { return a + '0 ' + PL[w]; });
+  }
+  function tr(s) { var r = trRaw(s); return typeof r !== 'string' ? r : lang === 'zh' ? zhFix(r).replace(/(\S) : /g, '$1：') : lang === 'en' ? enFix(r) : r; }
   /* Pour le code qui fabrique des textes hors DOM : TR.i18n.t('Texte français'). */
   I.t = function (fr) { return lang === 'fr' ? fr : tr(fr); };
   I.isData = function (text) {

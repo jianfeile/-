@@ -77,7 +77,7 @@
         : hello + (third ? (fem ? 'La ' : 'Le ') + low + ' de ' + p.name : 'Votre ' + low) + ' est ' + (fem ? 'prête' : 'prêt') + '. Vous pouvez ' + (fem ? 'la' : 'le') + ' signer en ligne depuis votre espace.';
     } else if (d.type === 'convocation') {
       subject = 'Convocation — ' + title;
-      body = hello + 'Vous êtes attendu le ' + F.date(s ? s.start : null, 'long') + ' à 9 h. Programme, plan d’accès et règlement intérieur sont joints.';
+      body = hello + 'Vous êtes attendu le ' + F.date(s ? s.start : null, 'long') + ' à ' + F.clock('09:00') + '. Programme, plan d’accès et règlement intérieur sont joints.';
     } else { subject = d.title; body = hello + 'Veuillez trouver ci-joint : ' + d.title + '.'; }
     return { to: to.email || '', cc: third ? p.email || '' : '', subject: subject, body: body };
   }
@@ -562,7 +562,7 @@
         ${ui.card({ title: 'Aperçu', sub: 'tel qu’il est envoyé et archivé', body: h`<div class="dc-paper">${paper(d)}</div>` })}
       </div><div class="stack">
         ${ui.card({ title: sign ? 'Piste d’audit de la signature' : 'Piste d’audit', sub: F.plural(events.length, 'événement'), body: h`<div class="stack">${notice}${ui.thread(events)}
-          <div class="dc-print"><div class="row row--between"><span class="field__label">Empreinte d’intégrité</span>${ui.btn('Copier', 'dc.copy', { text: fp.replace(/ /g, ''), label: 'Empreinte copiée' }, { sm: true, icon: 'copy' })}</div><div class="dc-print__value" id="dc-fingerprint">${fp}</div><p class="small muted">Calculée sur la référence du document et l’horodatage de chaque étape : elle change à chaque envoi et à la signature, ce qui permet de vérifier que la preuve n’a pas été modifiée.</p></div></div>` })}
+          <div class="dc-print"><div class="row row--between"><span class="field__label">Empreinte d’intégrité</span>${ui.btn('Copier', 'dc.copy', { text: fp.replace(/ /g, ''), label: 'Empreinte copiée' }, { sm: true, icon: 'copy' })}</div><div class="dc-print__value" id="dc-fingerprint" data-i18n-skip>${fp}</div><p class="small muted">Calculée sur la référence du document et l’horodatage de chaque étape : elle change à chaque envoi et à la signature, ce qui permet de vérifier que la preuve n’a pas été modifiée.</p></div></div>` })}
         ${ui.card({ title: 'Rattachement', body: ui.dl([
           ['Destinataire', h`${r.signer ? typo(r.signer.name) : r.name}${r.signer && r.signer.email ? h`<div class="small muted mono">${r.signer.email}</div>` : ''}`],
           p ? ['Apprenant', lnk('contact', p.id, typo(p.name))] : null,

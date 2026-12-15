@@ -1,11 +1,12 @@
 /* Vérification des traductions : node tools/i18n-check.js [--lang en|zh] [--routes a,b,…] [--shots dossier] [--fr]
-                                                           [--limit N] [--all] [--json fichier] [--concurrency N]
+                                                           [--limit N] [--all] [--dist] [--json fichier] [--concurrency N]
    Visite chaque écran, fiche, onglet, fenêtre et document imprimable (comme tools/i18n-harvest.js) dans la langue demandée, puis signale :
      (i)   les textes sans traduction (TR.i18n.misses), hors données (noms de la base, nombres, dates, e-mails, codes, URL) ;
      (ii)  le français résiduel visible (lettres accentuées ou mots français courants), regroupé par écran ;
      (iii) les erreurs de console.
    --shots : enregistre une capture bureau (1366 px) et une capture 390 px par écran dans <dossier>/<langue>/.
    --routes : liste d'écrans (noms de TR.routes : « session,sessions »), pour ne vérifier que son périmètre.
+   --dist : vérifie le fichier unique dist/index.html au lieu de index.html.
    --fr : explore en français et vérifie seulement l'absence d'erreur de console (la couche i18n doit rester inerte).
    Code de sortie 1 s'il reste un manque, du français résiduel ou une erreur. */
 const fs = require('fs');
@@ -27,7 +28,7 @@ async function run(lang) {
   const perLabel = new Map();
   const t0 = Date.now();
   const res = await crawl({
-    lang, routes, shots, concurrency: +val('--concurrency', 3),
+    lang, routes, shots, dist: flag('--dist'), concurrency: +val('--concurrency', 3),
     onSnap: async (s) => {
       if (lang === 'fr') {
         const st = await s.page.evaluate(() => ({ lang: TR.i18n.lang, html: document.documentElement.lang, sw: !!document.querySelector('.lang-switch'), miss: TR.i18n.misses.size }));
@@ -40,7 +41,7 @@ async function run(lang) {
         const out = window.__c.check(), words = new Set(TR.i18n.nameWords());
         const wordOnly = (t) => !/ /.test(t) && words.has(t);
         out.misses = out.misses.filter(([k]) => !wordOnly(k.replace(/^[·\s]+|[\s:,]+$/g, '')));
-        out.resid = out.resid.filter((x) => { const bits = x.t.split(' ').filter((w) => !words.has(w.replace(/[.,;:()«»]/g, ''))); return window.__c.hasResidue(bits.join(' ')); });
+        out.resid = out.resid.filter((x) => { const bits = x.t.split(' ').filter((w) => !words.has(w.replace(/[.,;:()«»、，；：（）]/g, ''))); return window.__c.hasResidue(bits.join(' ')); });
         out.ui = { sw: !!document.querySelector('.lang-switch'), html: document.documentElement.lang, lang: TR.i18n.lang };
         return out;
       });

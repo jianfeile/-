@@ -158,6 +158,8 @@
       if (style === 'mois') return MOIS_LONG[m] + ' ' + y;
       return j + ' ' + MOIS[m] + ' ' + y;
     },
+    /* Heure sans date (« 09:00 » ou « 9:30 ») : « 9 h », « 9 h 30 » en français, « 09:30 » ailleurs. */
+    clock: function (t) { var m = /^(\d{1,2}):(\d{2})/.exec(String(t == null ? '' : t)); if (!m) return t == null ? '' : String(t); return L === 'fr' ? +m[1] + ' h' + (m[2] === '00' ? '' : ' ' + m[2]) : (+m[1] < 10 ? '0' : '') + +m[1] + ':' + m[2]; },
     time: function (isoDateTime) { return isoDateTime && isoDateTime.length > 10 ? (L === 'fr' ? isoDateTime.slice(11, 16).replace(':', ' h ') : isoDateTime.slice(11, 16)) : ''; },
     dateTime: function (isoDateTime) {
       if (!isoDateTime) return '—';

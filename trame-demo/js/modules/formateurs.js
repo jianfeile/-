@@ -10,7 +10,7 @@
   function today() { return D.today(); }
   function trainerInScope(t) { var s = S.siteId(); return s === 'all' || (t.siteIds || [t.siteId]).indexOf(s) !== -1; }
   function siteNames(t) { return (t.siteIds || [t.siteId]).map(function (id) { return S.name('sites', id); }).join(', '); }
-  function hm(t) { var p = String(t).split(':'); return +p[0] + ' h' + (p[1] && p[1] !== '00' ? ' ' + p[1] : ''); }
+  function hm(t) { return TR.fmt.clock(t); }
   function span(x) { return hm(x.start) + ' – ' + hm(x.end); }
   function slotLabel(x) { return R.slots[x.slot].label; }
   function monthLabel(key) { return F.date(key + '-01', 'mois'); }
@@ -182,7 +182,7 @@
     if (it.id === 'contrat' && it.state !== 'ok') action = ui.btn(portal ? 'Signer mon contrat' : 'Faire signer le contrat', 'fo.sign', { id: t.id }, { tone: 'primary', sm: true, icon: 'sign' });
     else if (it.id === 'attestation' && (it.state === 'bad' || it.state === 'warn')) action = ui.btn(portal ? 'Transmettre une attestation à jour' : 'Renouveler l’attestation de vigilance', 'fo.renew', { id: t.id }, { tone: 'primary', sm: true, icon: 'refresh' });
     else if ((it.id === 'cv' || it.id === 'diplomes') && it.state === 'bad' && !portal) action = ui.btn('Enregistrer la pièce reçue', 'fo.received', { id: t.id, doc: it.id }, { sm: true, icon: 'upload' });
-    return h`<div class="fo-comp fo-comp--${tone}"><span class="fo-comp__ico">${ui.icon(icon)}</span><div class="fo-comp__main"><div class="strong">${it.label}</div><div class="small muted">${it.text}${it.expiry && it.state !== 'bad' || (it.expiry && it.state === 'bad') ? h` · échéance ${F.date(it.expiry)}` : ''}</div></div><div class="fo-comp__side">${it.state === 'na' ? '' : ui.pill(it.state === 'ok' ? 'Conforme' : it.state === 'warn' ? 'À traiter' : 'Bloquant', tone)}${action}</div></div>`;
+    return h`<div class="fo-comp fo-comp--${tone}"><span class="fo-comp__ico">${ui.icon(icon)}</span><div class="fo-comp__main"><div class="strong">${it.label}</div><div class="small muted">${it.text}${it.expiry && it.state !== 'bad' || (it.expiry && it.state === 'bad') ? h` · <span data-i18n-skip>${TR.i18n.lang === 'fr' ? 'échéance' : TR.i18n.t('échéance de validité')}</span> ${F.date(it.expiry)}` : ''}</div></div><div class="fo-comp__side">${it.state === 'na' ? '' : ui.pill(it.state === 'ok' ? 'Conforme' : it.state === 'warn' ? 'À traiter' : 'Bloquant', tone)}${action}</div></div>`;
   }
 
   /* =====================================================================================
@@ -475,7 +475,7 @@
       var counts = { seances: due, documents: docs };
       var body = v.tab === 'documents' ? pDocuments(t) : v.tab === 'dispos' ? pDispos(t) : v.tab === 'honoraires' ? pHonoraires(t) : v.tab === 'retours' ? pRetours(t, v) : pSeances(t, v);
       return h`<div class="fo-portal">
-        <div class="fo-top"><div class="fo-brand"><span class="fo-brand__mark">${TR.db.settings.tenantShort || 'T'}</span><div class="fo-brand__txt"><strong>Portail formateur</strong><span>${TR.db.settings.tenantName}</span></div></div>
+        <div class="fo-top"><div class="fo-brand"><span class="fo-brand__mark" data-i18n-skip>${TR.db.settings.tenantShort || 'T'}</span><div class="fo-brand__txt"><strong>Portail formateur</strong><span>${TR.db.settings.tenantName}</span></div></div>
           <label class="fo-demo"><span>Voir le portail de…</span><select class="select" data-input="fo.as" aria-label="Voir le portail de">${TR.sortBy(TR.all('trainers'), function (x) { return TR.norm(x.lastName); }).map(function (x) { return h`<option value="${x.id}" ${x.id === t.id ? TR.raw('selected') : ''}>${x.name} — ${x.status}</option>`; })}</select></label></div>
         <nav class="fo-nav" role="tablist" aria-label="Sections du portail">${TABS.map(function (b) { return h`<button type="button" role="tab" aria-selected="${b.id === v.tab}" class="${b.id === v.tab ? 'is-active' : ''}" data-action="vs" data-page="${PT}" data-key="tab" data-value="${b.id}">${ui.icon(b.icon)}<span class="fo-nav__long">${b.label}</span><span class="fo-nav__short">${b.short}</span>${counts[b.id] ? h`<span class="fo-nav__count">${counts[b.id]}</span>` : ''}</button>`; })}</nav>
         <div class="fo-body">${body}</div></div>`;

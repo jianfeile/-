@@ -477,3 +477,22 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .topbar:has(.topbar__search) .who__name { display: none; }
   .toasts { left: 12px; right: 12px; bottom: 12px; max-width: none; }
 }
+
+/* ---- i18n : réglages propres à l'anglais et au chinois (le français n'est pas concerné) ---- */
+:root:lang(zh-Hans) {
+  --font-display: 'Bricolage Grotesque', 'Instrument Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'WenQuanYi Zen Hei', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'WenQuanYi Zen Hei', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', monospace;
+}
+:root:lang(zh-Hans) body { line-height: 1.55; }
+:root:lang(zh-Hans) h1, :root:lang(zh-Hans) h2, :root:lang(zh-Hans) h3, :root:lang(zh-Hans) h4, :root:lang(zh-Hans) .brand-name, :root:lang(zh-Hans) .kpi__value { letter-spacing: 0; }
+:root:lang(zh-Hans) .dl dd { word-break: keep-all; }
+:root:lang(en) .list__sub, :root:lang(zh-Hans) .list__sub { white-space: normal; }
+@media (max-width: 720px) {
+  :root:lang(en) .demo-banner span, :root:lang(zh-Hans) .demo-banner span { white-space: normal; }
+  :root:lang(en) .topbar > .grow.small, :root:lang(zh-Hans) .topbar > .grow.small { flex: 1 1 100%; }
+}
+:root:lang(en) .demo-banner strong, :root:lang(zh-Hans) .demo-banner strong { flex: none; white-space: nowrap; }
+@media (max-width: 720px) {
+  .lang-switch button { min-height: 32px; padding: 3px 12px; }
+}

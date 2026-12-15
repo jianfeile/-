@@ -26,7 +26,7 @@
   function familyPill(p) { return ui.pill(p.family, FAMILY_TONE[p.family] || 'neutral', true); }
   function duration(p) { return F.plural(p.durationDays, 'jour') + ' · ' + F.num(p.durationHours) + ' h'; }
   function dayLabel(iso) { return TR.cal.JOURS[D.dow(iso) - 1] + ' ' + F.date(iso, 'court'); }
-  function clock(t) { return t.replace(':', ' h ').replace(' h 00', ' h'); }
+  function clock(t) { return TR.i18n.lang === 'fr' ? t.replace(':', ' h ').replace(' h 00', ' h') : TR.fmt.clock(t); }
   function rhythm(p) {
     if (!p.rhythm) return p.durationDays > 1 ? p.durationDays + ' jours consécutifs' : 'Une journée';
     var len = p.rhythm.len === 1 ? 'Une journée' : p.rhythm.len + ' jours', gap = p.rhythm.gap;
@@ -608,7 +608,7 @@
     list.forEach(function (e) {
       var person = TR.get('people', e.personId);
       O.doc.generate('convocation', e.id, 'envoye');
-      O.mail(person.email, 'Convocation — ' + p.title, 'Bonjour ' + person.firstName + ',\n\nVous êtes attendu le ' + F.date(s.start, 'long') + ' à 9 h. Programme, plan d’accès et règlement intérieur sont joints.', { personId: person.id, enrolmentId: e.id, sessionId: s.id });
+      O.mail(person.email, 'Convocation — ' + p.title, 'Bonjour ' + person.firstName + ',\n\nVous êtes attendu le ' + F.date(s.start, 'long') + ' à ' + F.clock('09:00') + '. Programme, plan d’accès et règlement intérieur sont joints.', { personId: person.id, enrolmentId: e.id, sessionId: s.id });
     });
     O.log('Scolarité', F.plural(list.length, 'convocation générée et envoyée', 'convocations générées et envoyées'), { sessionId: s.id }, { detail: 'Envoi groupé depuis la fiche session' });
     ui.toast(F.plural(list.length, 'convocation envoyée', 'convocations envoyées'), { tone: 'good', text: 'Chaque document est classé dans le dossier du participant et l’e-mail est tracé.' });

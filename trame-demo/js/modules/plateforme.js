@@ -17,7 +17,7 @@
   }
   function code(key, text, label) {
     COPY[key] = text;
-    return h`<div class="pf-codewrap"><div class="pf-codewrap__bar"><button type="button" class="btn btn--sm" data-action="pf.copy" data-key="${key}" data-label="${label || 'Copié dans le presse-papiers'}">${ui.icon('copy')}Copier</button></div><pre class="pf-code">${text}</pre></div>`;
+    return h`<div class="pf-codewrap"><div class="pf-codewrap__bar"><button type="button" class="btn btn--sm" data-action="pf.copy" data-key="${key}" data-label="${label || 'Copié dans le presse-papiers'}">${ui.icon('copy')}Copier</button></div><pre class="pf-code" data-i18n-skip>${text}</pre></div>`;
   }
   function upn(p) { return TR.norm(p.firstName).replace(/[^a-z]/g, '') + '.' + TR.norm(p.lastName).replace(/[^a-z]/g, '') + '@apprenants.institut-demo.example'; }
   function hash(s) { var n = 7; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0; return n; }
@@ -545,14 +545,14 @@
     return h`<div class="grid grid--2">
       ${ui.card({ title: 'Identité de l’organisme', sub: 'appliquée partout, aussitôt', body: h`<div class="stack">
         <div class="field"><label for="pf-org-name">Nom de l’organisme</label><input class="input" id="pf-org-name" value="${s.tenantName}" data-input="pf.org.name" autocomplete="off"><span class="field__hint">Apparaît dans le menu, les documents, les e-mails et les portails.</span></div>
-        <div class="field"><label for="pf-org-short">Sigle</label><input class="input" id="pf-org-short" value="${s.tenantShort}" maxlength="4" style="max-width:120px" data-input="pf.org.short" autocomplete="off"><span class="field__hint">Quatre caractères au plus, utilisé dans les en-têtes des portails.</span></div>
+        <div class="field"><label for="pf-org-short">Sigle</label><input class="input" id="pf-org-short" value="${s.tenantShort}" data-i18n-skip maxlength="4" style="max-width:120px" data-input="pf.org.short" autocomplete="off"><span class="field__hint">Quatre caractères au plus, utilisé dans les en-têtes des portails.</span></div>
         <div class="field"><label>Couleur d’accent</label><div class="pf-swatches" role="group" aria-label="Couleur d’accent">${ACCENTS.map(function (a) {
           return h`<button type="button" class="pf-swatch${(s.accent || 'outremer') === a[0] ? ' is-on' : ''}" aria-pressed="${String((s.accent || 'outremer') === a[0])}" data-action="pf.accent" data-accent="${a[0]}" data-label="${a[1]}"><i style="background:${a[2]}"></i>${a[1]}</button>`;
         })}</div></div>
         ${ui.callout('La démonstration utilise des données entièrement fictives : personnes, entreprises, montants et organismes sont inventés. Saisissez le nom de votre établissement pour la personnaliser sans rien importer de réel.', 'thread')}
       </div>` })}
       ${ui.card({ title: 'Aperçu', body: h`<div class="stack">
-        <div class="pf-preview pf-preview--rail"><span class="pf-preview__mark">${s.tenantShort}</span><div><div class="pf-preview__name">${s.productName}</div><div class="pf-preview__tenant">${s.tenantName}</div></div></div>
+        <div class="pf-preview pf-preview--rail"><span class="pf-preview__mark" data-i18n-skip>${s.tenantShort}</span><div><div class="pf-preview__name">${s.productName}</div><div class="pf-preview__tenant">${s.tenantName}</div></div></div>
         <div class="pf-preview pf-preview--doc"><div class="pf-preview__org">${s.tenantName}</div><div class="small muted">Convocation à la formation · en-tête des documents et des e-mails</div><div style="margin-top:10px">${ui.btn('Bouton principal', null, null, { tone: 'primary' })} ${ui.pill('Statut', 'accent')} <span class="pf-prev-link">Lien</span></div></div>
         <p class="small muted">Entité française : ${S.name('entities', 'FR')} · entité ivoirienne : ${S.name('entities', 'CI')}.</p>
       </div>` })}</div>`;

@@ -34,7 +34,7 @@
     ['Les événements apparaîtront ici au fil du dossier.', 'Events will appear here as the file progresses.', '档案进展中的事件将显示在这里。'],
     ['{0} événements plus anciens non affichés.', '{0} older events not shown.', '另有 {0} 条较早的事件未显示。'],
     ['{0} lignes affichées sur {1}. Affinez les filtres pour voir les autres.', '{0} rows shown out of {1}. Refine the filters to see the others.', '共 {1} 行，已显示 {0} 行。请细化筛选条件查看其余内容。'],
-    ['{0} affichées', '{0} shown', '已显示 {0}'], ['{0} lignes', '{0} rows', '{0} 行'], ['{0} événements', '{0} events', '{0} 条事件'], ['{0} autres', '{0} others', '另外 {0} 项'], ['{0} et {1} autres', '{0} and {1} others', '{0} 等另外 {1} 项']
+    ['{0} affichées', '{0} shown', '已显示 {0}'], ['{0} lignes', '{0} rows', '{0} 行'], ['{0} événements', '{0} events', '{0} 条事件'], ['{0} autres', '{0} others', '另外 {0} 项'], ['{0} et {1} autres', '{0} and {1} others', '{0} 等另外 {1} 人']
   ]);
 
   /* ---- Unités, durées, formats ---- */
@@ -89,7 +89,7 @@
     ['Personnes, entreprises et montants fictifs. Aucun e-mail n’est réellement envoyé ; les saisies restent dans ce navigateur.', 'People, companies and amounts are fictitious. No email is actually sent; entries stay in this browser.', '人员、企业和金额均为虚构。系统不会真正发送任何邮件；录入的内容仅保存在当前浏览器中。'],
     ['Cette démonstration nécessite JavaScript.', 'This demo requires JavaScript.', '此演示需要启用 JavaScript。'],
     ['Ce que voit un visiteur sur le site de l’école : chaque demande arrive directement dans le CRM.', 'What a visitor sees on the school’s website: every request goes straight into the CRM.', '访客在学院网站上看到的内容：每一条咨询都会直接进入 CRM。'],
-    ['Vous voyez le portail tel que le voit', 'You are viewing the portal as it appears to', '您正在查看的门户与以下用户所见一致：'],
+    ['Vous voyez le portail tel que le voit', 'You are viewing the portal as it appears to', '当前视角：'],
     ['. Ce qui est fait ici apparaît aussitôt côté équipe.', '. Anything done here appears straight away on the team side.', '。在此所做的操作会立即同步到团队端。'],
     ['Réinitialiser la démonstration ?', 'Reset the demo?', '重置演示数据？'], ['Toutes les saisies faites pendant la démonstration seront effacées et les données fictives d’origine rétablies.', 'Everything entered during the demo will be erased and the original fictitious data restored.', '演示期间录入的所有内容都将被清除，并恢复为原始的虚构数据。'],
     ['Données de démonstration rétablies', 'Demo data restored', '演示数据已恢复'],
@@ -127,7 +127,7 @@
     ['Terminé', 'Completed', '已结束'], ['Abandon', 'Withdrawn', '中途退出'], ['Annulé', 'Cancelled', '已取消'], ['Planifiée', 'Scheduled', '已排期'], ['Confirmée', 'Confirmed', '已确认开班'], ['En cours', 'In progress', '进行中'],
     ['Terminée', 'Completed', '已结束'], ['Annulée', 'Cancelled', '已取消'], ['Échéance prévue', 'Instalment scheduled', '计划付款'], ['Brouillon', 'Draft', '草稿'], ['Émise', 'Issued', '已开具'], ['Payée en partie', 'Partly paid', '部分已付'],
     ['En retard', 'Overdue', '已逾期'], ['Payée', 'Paid', '已付款'], ['Généré', 'Generated', '已生成'], ['Envoyé', 'Sent', '已发送'], ['À signer', 'To be signed', '待签署'], ['Signé', 'Signed', '已签署'], ['Archivé', 'Archived', '已归档'],
-    ['Présent', 'Present', '出席'], ['Retard', 'Late', '迟到'], ['Absence justifiée', 'Excused absence', '请假（有证明）'], ['Absent', 'Absent', '缺席'], ['Clôturée', 'Closed', '已结束'], ['À clôturer', 'To close', '待结束'],
+    ['Présent', 'Present', '出席'], ['Retard', 'Late', '迟到'], ['Absence justifiée', 'Excused absence', '请假（有证明）'], ['Absent', 'Absent', '缺勤'], ['Clôturée', 'Closed', '已结束'], ['À clôturer', 'To close', '待结束'],
     ['En attente de signature', 'Awaiting signature', '待签署'], ['signature en attente', 'awaiting signature', '待签署'], ['Conforme', 'Compliant', '合规'], ['conforme', 'compliant', '合规'], ['Active', 'Active', '启用'], ['Réussie', 'Successful', '成功'],
     ['automatique', 'automatic', '自动'], ['À chaud', 'End of course', '课程结束时'], ['Facturé', 'Invoiced', '已开票'], ['Encaissé', 'Collected', '已收款'], ['Reste à encaisser', 'Left to collect', '待收款'], ['Reste dû', 'Balance due', '应付余额'], ['Solde', 'Balance', '余额']
   ]);
@@ -160,9 +160,25 @@
     ['Parcours', 'Pathway', '学习路径'], ['Objet et session', 'Subject and session', '事项与班期'], ['Réclamation', 'Complaint', '投诉'], ['Réclamations', 'Complaints', '投诉'], ['{0} réclamation', '{0} complaint', '{0} 件投诉'], ['{0} réclamations', '{0} complaints', '{0} 件投诉'],
     ['Taux d’obtention des certifications', 'Certification success rate', '认证通过率'], ['Évaluation à chaud', 'End-of-course evaluation', '课程结束评价'], ['Évaluation à froid', 'Follow-up evaluation', '跟踪评价'],
     ['Qualité du contenu', 'Quality of content', '内容质量'], ['Qualité de l’animation', 'Quality of delivery', '授课质量'], ['Organisation et accueil', 'Organisation and welcome', '组织与接待'], ['Supports et ressources', 'Materials and resources', '教材与资源'], ['Atteinte des objectifs', 'Achievement of objectives', '目标达成度'],
-    ['Plateforme pédagogique', 'Learning platform', '学习平台'], ['Signature électronique', 'E-signature', '电子签名'], ['Classe virtuelle', 'Virtual classroom', '虚拟课堂'], ['classes virtuelles', 'virtual classes', '线上课堂'], ['Bloc de compétences', 'Competency block', '能力模块'], ['blocs de compétences', 'competency blocks', '能力模块'],
+    ['Plateforme pédagogique', 'Learning platform', '学习平台'], ['Signature électronique', 'E-signature', '电子签名'], ['Classe virtuelle', 'Virtual classroom', '虚拟课堂'], ['classes virtuelles', 'virtual classes', '虚拟课堂'], ['Bloc de compétences', 'Competency block', '能力模块'], ['blocs de compétences', 'competency blocks', '能力模块'],
     ['référent handicap', 'disability officer', '残障支持专员'], ['Délai de rétractation', 'Cooling-off period', '撤销期'], ['Exonération de TVA', 'VAT exempt', '免征增值税'], ['net de taxe', 'net of tax', '不含税'], ['Total HT', 'Total excl. VAT', '不含税合计'], ['Total TTC', 'Total incl. VAT', '含税合计'],
     ['Euro', 'Euro', '欧元'], ['Franc CFA', 'CFA franc', '西非法郎'], ['Reste à payer', 'Amount still due', '尚需支付'], ['Déjà réglé', 'Already paid', '已支付'], ['Désignation', 'Description', '项目'], ['Règlements', 'Payments', '付款记录'], ['Règlement', 'Payment', '付款']
+  ]);
+
+  /* Libellés de session « Session janvier » → « January session » / 1月班 */
+  T([
+    ['Session janvier', 'January session', '1月班'],
+    ['Session février', 'February session', '2月班'],
+    ['Session mars', 'March session', '3月班'],
+    ['Session avril', 'April session', '4月班'],
+    ['Session mai', 'May session', '5月班'],
+    ['Session juin', 'June session', '6月班'],
+    ['Session juillet', 'July session', '7月班'],
+    ['Session août', 'August session', '8月班'],
+    ['Session septembre', 'September session', '9月班'],
+    ['Session octobre', 'October session', '10月班'],
+    ['Session novembre', 'November session', '11月班'],
+    ['Session décembre', 'December session', '12月班']
   ]);
 
   I.add('en', en);
@@ -170,9 +186,9 @@
 
   /* ---- Motifs partagés ---- */
   I.addPatterns('en', [
-    [/^Bonjour (.+),$/, 'Hello $1,'], [/^Bonjour (.+)$/, 'Hello $1'], [/^Bonjour,?$/, 'Hello,']
+    [/^Bonjour ([^,]+),$/, 'Hello $1,'], [/^Bonjour ([^,]+)$/, 'Hello $1'], [/^Bonjour,?$/, 'Hello,']
   ]);
   I.addPatterns('zh', [
-    [/^Bonjour (.+),$/, '$1，您好：'], [/^Bonjour (.+)$/, '$1，您好'], [/^Bonjour,?$/, '您好：']
+    [/^Bonjour ([^,]+),$/, '$1，您好：'], [/^Bonjour ([^,]+)$/, '$1，您好'], [/^Bonjour,?$/, '您好：']
   ]);
 })();

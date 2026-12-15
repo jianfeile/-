@@ -5,7 +5,8 @@ const { chromium } = require('playwright');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const URL = 'file://' + path.join(ROOT, 'index.html');
+const URL0 = 'file://' + path.join(ROOT, 'index.html');
+const DIST_URL = 'file://' + path.join(ROOT, 'dist', 'index.html');
 const TABLE = { opportunite: 'opportunities', compte: 'companies', contact: 'people', programme: 'programmes', session: 'sessions', dossier: 'enrolments', document: 'documents', emargement: 'seances', evaluation: 'evalForms', facture: 'invoices', formateur: 'trainers' };
 const DESK = { width: 1366, height: 850 }, MOB = { width: 390, height: 844 };
 
@@ -37,6 +38,7 @@ const slug = (s) => s.replace(/[^A-Za-z0-9-]+/g, '_');
 /* opts : { lang, routes: [filtre], shots: dossier|null, concurrency, onSnap(snap), onError(msg, where), log(msg) }
    snap : { route, label, state, page, forceSocle } — appelle onSnap en fournissant la page (pour evaluate). */
 async function crawl(opts) {
+  const URL = opts.dist ? DIST_URL : URL0;   // --dist : vérifie dist/index.html (fichier unique)
   const log = opts.log || (() => {});
   const browser = await chromium.launch();
   const lang = opts.lang || 'fr';
@@ -189,4 +191,4 @@ async function crawl(opts) {
   return { errors: errsAll, jobs: jobs.length };
 }
 
-module.exports = { crawl, URL, ROOT, TABLE, DESK, MOB, sleep };
+module.exports = { crawl, URL: URL0, DIST_URL, ROOT, TABLE, DESK, MOB, sleep };

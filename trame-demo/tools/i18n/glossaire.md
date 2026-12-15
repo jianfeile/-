@@ -11,6 +11,8 @@ Référence commune des quatre traducteurs. Les mots les plus fréquents sont d�
 - **Noms de personnes, d’entreprises, de sites et de salles** : jamais traduits (ils sont reconnus automatiquement et laissés tels quels).
 - **Marques** : Microsoft 365, Teams, Outlook, Moodle, LinkedIn… inchangées (liste `I.keep` dans `glossaire.js`).
 - Un terme = une traduction, partout. En cas de doute, ce glossaire prime.
+- **Ponctuation chinoise automatique** : `js/core/i18n.js` (`zhFix`) convertit après coup les « , », « ( », « ; », « : » et le « . » final latins collés à des caractères chinois en ponctuation pleine chasse, et remplace les énumérations de mots courts par « 、 » (销售、教务、质量). Écrire quand même la ponctuation pleine chasse dans les dictionnaires. De même, `enFix` pose « : » et « ; » contre le mot en anglais, des apostrophes et guillemets typographiques, et accorde « 0 instalments ».
+- **Libellés de session** : « Session janvier » → *January session* / 1月班 (lignes dédiées dans `glossaire.js`).
 - `formateur` et `intervenant` : même traduction (*trainer* / 讲师) ; `apprenant` et `stagiaire` : *learner* / 学员.
 
 ## Termes
@@ -33,7 +35,7 @@ Référence commune des quatre traducteurs. Les mots les plus fréquents sont d�
 | direction | management | 管理层 | rôle |
 | programme | programme | 培训项目 | fiche du catalogue |
 | catalogue | catalogue | 课程目录 | |
-| session | session | 班期 | une édition datée d’un programme |
+| session | session | 班期 | une édition datée d’un programme ; « Session janvier » → *January session* / 1月班 |
 | promotion | class of … | …届 | « Promotion 2025 » → *Class of 2025* / 2025 届 |
 | cohorte | cohort | 学员组 | |
 | séance | class | 课次 | un créneau de cours |
@@ -87,7 +89,7 @@ Référence commune des quatre traducteurs. Les mots les plus fréquents sont d�
 | service fait | services delivered | 服务完成 | « Solde au service fait » |
 | devis | quote | 报价单 | |
 | acompte | deposit | 定金 | |
-| relance | reminder | 催办 / 催款 | catégorie « paiement » : 催款 |
+| relance | reminder | 催办 | « relance de paiement » : 催款提醒 ; les écrans de facturation disent 催款 |
 | encaissement, encaissé | collection, collected | 收款，已收款 | |
 | TVA, HT, TTC | VAT, excl. VAT, incl. VAT | 增值税，不含税，含税 | |
 | franc CFA | CFA franc | 西非法郎 | |
@@ -95,7 +97,7 @@ Référence commune des quatre traducteurs. Les mots les plus fréquents sont d�
 | intervenant | trainer | 讲师 | même traduction que formateur |
 | intervenant extérieur, prestataire | external trainer, contractor | 外部讲师 | |
 | vacataire | visiting lecturer | 兼职讲师 | |
-| apprenant, stagiaire | learner | 学员 | |
+| apprenant, stagiaire | learner | 学员 | « Stagiaire » (contrat) → *Learner*, pas *trainee* |
 | salarié | employee | 在职员工 | |
 | site | site | 校区 | Paris, Lyon, Abidjan |
 | salle | room | 教室 | |
@@ -103,7 +105,7 @@ Référence commune des quatre traducteurs. Les mots les plus fréquents sont d�
 | présentiel | in person | 线下 | |
 | à distance | remote | 远程 | |
 | mixte | blended | 混合 | |
-| classe virtuelle | virtual classroom | 虚拟课堂 | |
+| classe virtuelle | virtual classroom | 虚拟课堂 | jamais 线上课堂 |
 | plateforme pédagogique | learning platform | 学习平台 | Moodle |
 | intra-entreprise | in-house | 企业内训 | |
 | inter-entreprises | open enrolment | 公开班 | |
@@ -120,7 +122,7 @@ Référence commune des quatre traducteurs. Les mots les plus fréquents sont d�
 | référent handicap | disability officer | 残障支持专员 | |
 | délai de rétractation | cooling-off period | 撤销期 | |
 | dédit | withdrawal penalty | 违约金 | |
-| règlement intérieur | internal regulations | 内部规章 | |
+| règlement intérieur | internal regulations | 内部规章 | jamais « house rules » ni 校规 |
 | livret d’accueil | welcome pack | 入学手册 | |
 | signature électronique | e-signature | 电子签名 | |
 | piste d’audit | audit trail | 审计轨迹 | |
@@ -149,3 +151,8 @@ Référence commune des quatre traducteurs. Les mots les plus fréquents sont d�
 | e-mail | email | 电子邮箱（字段）/ 邮件（消息） | |
 | téléphone | phone | 电话 | |
 | statut / état | status | 状态 | |
+| absence | absence | 缺勤 | jamais 缺席 |
+| scolarité (service) | registrar’s office / academic records | 教务 | ≠ 学籍 (dossier scolaire) |
+| colonnes (vue kanban) | board | 看板 | ≠ 列 |
+| émargé (compteur « 8 / 11 signatures ») | signed | 已签到 | |
+| liste d’éléments courts | A, B and C | A、B、C | 、 en chinois |

@@ -227,7 +227,7 @@ function watch(page, errs) {
     noErr('planning');
 
     // 6. Émargement : rouvrir une séance passée et signer
-    const past = await ev(() => { const T = TR.d.today(); const s = TR.all('seances').filter((x) => x.date < T && x.closed && x.roomId !== 'VISIO' && TR.sel.roster(x).length >= 3).sort((a, b) => b.date.localeCompare(a.date))[0]; return s.id; });
+    const past = await ev(() => { const T = TR.d.today(); const s = TR.all('seances').filter((x) => x.date < T && x.closed && x.roomId !== 'VISIO' && TR.sel.roster(x).length >= 3 && TR.sel.roster(x).some((e) => { const a = TR.get('attendance', x.id + ':' + e.id); return !(a && a.signedAt); })).sort((a, b) => b.date.localeCompare(a.date))[0]; return s.id; });
     await go('emargement--' + past);
     await page.locator('[data-action="pr.reopen"]').first().click(); await wait(300);
     ok(await ev((i) => TR.get('seances', i).closed === false, past), 'émargement : feuille rouverte ' + past);

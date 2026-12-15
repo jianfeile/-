@@ -18,7 +18,7 @@
   function ty(s) { return String(s == null ? '' : s).replace(/'/g, '’'); } // apostrophe typographique
   function lc(s) { s = ty(s); return /^[A-ZÀ-Ý]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1); } // minuscule initiale, sauf sigle (« CV à jour »)
   function cap(s) { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); }
-  function hm(t) { var p = String(t).split(':'); return +p[0] + ' h' + (p[1] && p[1] !== '00' ? ' ' + p[1] : ''); }
+  function hm(t) { return TR.fmt.clock(t); }
   function span(x) { return hm(x.start) + ' – ' + hm(x.end); }
   function rel(iso) { return ty(F.rel(iso)); }
   function conv(n, from, to) { return from === to ? n : to === 'EUR' ? n / TR.XOF_PER_EUR : n * TR.XOF_PER_EUR; }
@@ -320,7 +320,7 @@
   function shell(o) { // o : { page, kind, label, selector, tabs: [{ id, label, short, icon, count }], tab, body }
     var s = TR.db.settings;
     return h`<div class="po po--${o.kind}" id="po">
-      <header class="po-top"><div class="po-brand"><span class="po-brand__mark" aria-hidden="true">${s.tenantShort}</span><div class="po-brand__txt"><strong>${s.tenantName}</strong><span>${o.label} · ${s.productName}</span></div></div>${o.selector}</header>
+      <header class="po-top"><div class="po-brand"><span class="po-brand__mark" aria-hidden="true" data-i18n-skip>${s.tenantShort}</span><div class="po-brand__txt"><strong>${s.tenantName}</strong><span>${o.label} · ${s.productName}</span></div></div>${o.selector}</header>
       <nav class="po-nav" aria-label="${o.label}">${o.tabs.map(function (t) {
         return h`<button type="button" class="${t.id === o.tab ? 'is-active' : ''}" ${t.id === o.tab ? TR.raw('aria-current="page"') : ''} data-action="po.tab" data-page="${o.page}" data-tab="${t.id}">${ico(t.icon)}<span class="po-nav__full">${t.label}</span><span class="po-nav__short">${t.short || t.label}</span>${t.count ? h`<span class="po-nav__count">${t.count}</span>` : ''}</button>`;
       })}</nav>

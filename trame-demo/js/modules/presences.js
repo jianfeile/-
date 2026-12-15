@@ -15,7 +15,7 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function nowHM() { var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
   function toMin(t) { return +t.slice(0, 2) * 60 + +t.slice(3, 5); }
-  function hm(t) { var m = t.slice(3, 5); return +t.slice(0, 2) + ' h' + (m === '00' ? '' : ' ' + m); }
+  function hm(t) { return TR.fmt.clock(t); }
   function span(sc) { return hm(sc.start) + ' – ' + hm(sc.end); }
   function slotName(sc) { return R.slots[sc.slot].label.toLowerCase(); }
   function sess(sc) { return TR.get('sessions', sc.sessionId); }
@@ -243,11 +243,15 @@
   });
 
   function employerMail(e, sc) {
+    var t = TR.i18n.t, fill = function (tpl, v) { return tpl.replace(/\{(\d)\}/g, function (a, k) { return v[+k]; }); };
     var c = companyOf(e), contact = c && c.contactIds && c.contactIds.length ? S.person(c.contactIds[0]) : null, p = S.person(e.personId), prog = TR.get('programmes', e.programmeId);
     return {
       to: contact ? contact.email : 'rh@' + TR.norm(c ? c.name : 'entreprise').replace(/[^a-z0-9]+/g, '-') + '.example',
       subject: 'Absence de ' + p.name + ' — ' + prog.title,
-      body: 'Bonjour' + (contact ? ' ' + contact.firstName : '') + ',\n\n' + p.name + ' n’était pas présent(e) à la séance « ' + sc.title + ' » du ' + F.date(sc.date, 'long') + ' (' + slotName(sc) + '), dans le cadre de la formation ' + prog.title + ' (' + sc.sessionId + ').\n\nAucun justificatif ne nous est parvenu à ce jour. Pouvez-vous nous indiquer le motif de cette absence ? Elle sera portée à l’émargement et peut avoir une incidence sur la prise en charge par le financeur.\n\nBien cordialement,\nLe service scolarité — ' + TR.db.settings.tenantName
+      body: [contact ? t('Bonjour ' + contact.firstName + ',') : t('Bonjour,'),
+        fill(t('{0} n’était pas présent(e) à la séance « {1} » du {2} ({3}), dans le cadre de la formation {4} ({5}).'), [p.name, t(sc.title), F.date(sc.date, 'long'), t(slotName(sc)), t(prog.title), sc.sessionId]),
+        t('Aucun justificatif ne nous est parvenu à ce jour. Pouvez-vous nous indiquer le motif de cette absence ? Elle sera portée à l’émargement et peut avoir une incidence sur la prise en charge par le financeur.'),
+        t('Bien cordialement,') + '\n' + t('Le service scolarité') + ' — ' + TR.db.settings.tenantName].join('\n\n')
     };
   }
   TR.on('pr.employer', function (d) {

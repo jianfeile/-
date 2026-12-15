@@ -63,11 +63,18 @@
       ${space !== 'bo' ? h`<nav class="rail__nav rail__nav--back"><button class="nav-item" type="button" data-action="space.set" data-space="bo">${ui.icon('back')}<span>Retour au back-office</span></button></nav>` : ''}</div>
       <div class="rail__foot"><div style="margin-bottom:6px">Démonstration ${TR.version} · données fictives</div><button type="button" data-action="demo.guide">Parcours de démonstration</button> · <button type="button" data-action="demo.reset">Réinitialiser</button></div>`;
   }
+  /* Sélecteur de langue : présent dans la barre du haut de tous les espaces. data-i18n-skip : jamais traduit. */
+  function langSwitch() {
+    var cur = TR.i18n.lang;
+    return h`<div class="seg lang-switch" role="group" aria-label="Langue · Language · 语言" data-i18n-skip>${[['fr', 'FR', 'Français'], ['en', 'EN', 'English'], ['zh', '中文', '简体中文']].map(function (l) {
+      return h`<button type="button" class="${l[0] === cur ? 'is-active' : ''}" aria-pressed="${l[0] === cur}" lang="${TR.i18n.htmlLang[l[0]]}" title="${l[2]}" data-action="lang.set" data-lang="${l[0]}">${l[1]}</button>`;
+    })}</div>`;
+  }
   function topbar() {
     var c = TR.db.ctx, sh = TR.vs('shell', { q: '' });
     if (c.space !== 'bo') {
       var who = c.space === 'apprenant' ? TR.sel.name('people', c.apprenantId) : c.space === 'formateur' ? TR.sel.name('trainers', c.formateurId) : c.space === 'entreprise' ? TR.sel.name('companies', c.entrepriseId) : null;
-      return h`<div class="grow muted small">${c.space === 'site' ? 'Ce que voit un visiteur sur le site de l’école : chaque demande arrive directement dans le CRM.' : h`Vous voyez le portail tel que le voit <strong>${who}</strong>. Ce qui est fait ici apparaît aussitôt côté équipe.`}</div>${who ? ui.who(who, null, 'sm') : ''}`;
+      return h`<div class="grow muted small">${c.space === 'site' ? 'Ce que voit un visiteur sur le site de l’école : chaque demande arrive directement dans le CRM.' : h`Vous voyez le portail tel que le voit <strong>${who}</strong>. Ce qui est fait ici apparaît aussitôt côté équipe.`}</div>${langSwitch()}${who ? ui.who(who, null, 'sm') : ''}`;
     }
     var results = sh.q && sh.q.length >= 2 ? TR.sel.search(sh.q) : null, lastGroup = null;
     return h`<div class="topbar__search">${ui.icon('search')}<input class="input" type="search" id="global-search" placeholder="Personne, entreprise, session, facture…" aria-label="Rechercher une personne, une entreprise, une session ou une facture" value="${sh.q}" data-input="vs" data-page="shell" data-key="q" autocomplete="off" aria-label="Recherche globale">
@@ -79,7 +86,7 @@
       <label class="small muted" for="scope-site">Périmètre</label>
       <select class="select select--sm" id="scope-site" style="width:auto" data-input="ctx.site"><option value="all" ${c.siteId === 'all' ? TR.raw('selected') : ''}>Tous les sites</option>${TR.all('sites').map(function (s) { return h`<option value="${s.id}" ${c.siteId === s.id ? TR.raw('selected') : ''}>${s.name}</option>`; })}</select>
       <select class="select select--sm" style="width:auto" data-input="ctx.role" aria-label="Rôle">${[['direction', 'Direction'], ['conseiller', 'Conseiller formation'], ['gestionnaire', 'Gestionnaire de formation'], ['finance', 'Finance'], ['qualite', 'Qualité']].map(function (r) { return h`<option value="${r[0]}" ${c.role === r[0] ? TR.raw('selected') : ''}>${r[1]}</option>`; })}</select>
-      ${ui.who(TR.ops.actor(), null, 'sm')}`;
+      ${langSwitch()}${ui.who(TR.ops.actor(), null, 'sm')}`;
   }
 
   /* ---------- Rendu : seules les zones dont le contenu a changé sont réécrites ---------- */
@@ -207,11 +214,13 @@
       })}</div>`
     });
   });
+  TR.on('lang.set', function (d) { TR.i18n.set(d.lang); });
   TR.on('demo.step', function (d) { ui.closeModal(); var r = routes[d.page]; if (r && (r.space || 'bo') !== TR.db.ctx.space) TR.db.ctx.space = r.space || 'bo'; TR.go(d.page); });
 
   TR.app = {
     render: render,
     start: function () {
+      TR.i18n.start();
       TR.store.init();
       TR.store.listen();
       TR.ops.dailyChecks();

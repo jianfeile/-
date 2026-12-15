@@ -411,7 +411,7 @@
       TR.db.meta.seq[pre] = Math.max(TR.db.meta.seq[pre] || 0, top);
       var cap = +f.capacity || 14;
       var s = TR.insert('sessions', {
-        id: TR.nextId(pre, 3), programmeId: p.id, siteId: site.id, entityId: site.entityId, currency: cur, label: f.label || 'Session ' + TR.cal.MOIS_LONG[D.toDate(start).getMonth()],
+        id: TR.nextId(pre, 3), programmeId: p.id, siteId: site.id, entityId: site.entityId, currency: cur, label: f.label || 'Session ' + TR.cal.FR.MOIS_LONG[D.toDate(start).getMonth()],
         start: days[0], end: days[days.length - 1], capacity: cap, minSize: +f.minSize > 0 ? Math.min(+f.minSize, cap) : Math.max(4, Math.round(cap * 0.4)), price: +f.price || (cur === 'XOF' ? p.priceXOF || F.fromEur(p.priceEUR * 0.7, 'XOF') : p.priceEUR),
         modality: distance ? 'À distance' : p.modality, distance: !!distance, intraCompanyId: f.intraCompanyId || null, managerId: f.managerId && TR.get('staff', f.managerId) ? f.managerId : (TR.find('staff', function (x) { return x.role === 'Gestionnaire de formation' && x.siteId === site.id; }) || {}).id || 'S-08',
         trainerIds: trainers.map(function (t) { return t.id; }), leadTrainerId: trainers[0].id, status: 'planifiee', daysTotal: days.length, daysDone: 0

@@ -348,7 +348,7 @@
       var tr = trainersFor(p.domains, distance ? 'VISIO' : site, p.durationDays > 5 ? rnd.int(3, 4) : rnd.int(1, 2));
       db.sessions.push({
         id: 'SES-' + yy + '-' + pad(yearSeq[yy], 3), programmeId: p.id, siteId: site, entityId: ent, currency: cur,
-        label: sp.label || (p.durationDays <= 5 ? 'Session ' + TR.cal.MOIS_LONG[D.toDate(start).getMonth()] : 'Session'),
+        label: sp.label || (p.durationDays <= 5 ? 'Session ' + TR.cal.FR.MOIS_LONG[D.toDate(start).getMonth()] : 'Session'),
         start: start, end: end, capacity: sp.cap, minSize: Math.max(4, Math.round(sp.cap * 0.4)), price: price,
         modality: distance ? 'À distance' : p.modality, distance: distance, intraCompanyId: comp ? comp.id : null,
         managerId: rnd.pick(staffOf('Gestionnaire de formation', site)).id, trainerIds: tr.map(function (t) { return t.id; }), leadTrainerId: tr[0].id,

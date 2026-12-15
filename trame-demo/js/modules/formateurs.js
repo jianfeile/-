@@ -259,7 +259,7 @@
         rows: list.map(seanceRow), compact: true, max: 14,
         empty: ui.empty(v.stab === 'passees' ? 'Aucune séance passée' : 'Aucune séance à venir', v.stab === 'passees' ? 'Les séances animées apparaîtront ici.' : 'Aucune séance n’est programmée pour ce formateur.'),
         cols: [
-          { label: 'Date', cls: 'tight', cell: function (r) { return h`<div class="strong nowrap">${F.date(r.x.date, 'jour')} ${TR.cal.MOIS[+r.x.date.slice(5, 7) - 1]}</div><div class="sub">${slotLabel(r.x)}, ${span(r.x)}</div>`; } },
+          { label: 'Date', cls: 'tight', cell: function (r) { return h`<div class="strong nowrap">${TR.i18n.lang === 'fr' ? F.date(r.x.date, 'jour') + ' ' + TR.cal.MOIS[+r.x.date.slice(5, 7) - 1] : TR.cal.JOURS[D.dow(r.x.date) - 1] + ' ' + F.date(r.x.date, 'court')}</div><div class="sub">${slotLabel(r.x)}, ${span(r.x)}</div>`; } },
           { label: 'Séance', cell: function (r) { return h`<div class="strong">${r.x.title}</div><div class="sub">${ui.link('session', r.s.id, sessionTitle(r.s))}${conf[r.x.id] ? h` ${ui.pill('Conflit', 'bad')}` : ''}</div>`; } },
           { label: 'Lieu', cell: function (r) { return h`<span class="small">${S.roomLabel(r.x.roomId)}</span>`; } },
           { label: 'Feuille', cls: 'tight', cell: function (r) { return r.x.closed ? h`${ui.pill('Clôturée', 'good')} ${ui.link('emargement', r.x.id, 'Feuille')}` : r.x.date <= T ? ui.link('emargement', r.x.id, 'Émarger') : h`<span class="faint">—</span>`; } }

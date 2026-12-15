@@ -1,0 +1,10131 @@
+[
+ {
+  "key": " ; peut être générée dès maintenant",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:651"
+  ],
+  "count": 3
+ },
+ {
+  "key": " sont supprimées de l’échéancier de facturation.",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "(Nanterre",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "(OPCO",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "(non imputable sur les fonds de la formation professionnelle",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:757"
+  ],
+  "count": 1
+ },
+ {
+  "key": "({0} en place",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/core/seed.js:261 (approx.)",
+   "js/modules/catalogue.js:330 (approx.)",
+   "js/modules/catalogue.js:556 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": ". Ce bouton sert quand l’exemplaire signé revient sur papier ou par e-mail",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:710"
+  ],
+  "count": 8
+ },
+ {
+  "key": ". Votre conseiller vous contacte pour vous proposer une autre date.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:661"
+  ],
+  "count": 1
+ },
+ {
+  "key": "/ {0} jours",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 36
+ },
+ {
+  "key": ": les feuilles d’émargement de plus de dix semaines sont archivées avec le dossier.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:822"
+  ],
+  "count": 1
+ },
+ {
+  "key": ": l’inscription peut être validée.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:384"
+  ],
+  "count": 1
+ },
+ {
+  "key": ": même site",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:184"
+  ],
+  "count": 4
+ },
+ {
+  "key": "; diplôme ou certificat après délibération du jury.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:510"
+  ],
+  "count": 1
+ },
+ {
+  "key": "; validation possible par blocs de compétences.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:358"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Abandon en cours de formation.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:379"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Abandon enregistré",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:790"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Abel",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Absence non justifiée à la séance « Marketing digital et croissance »",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "Absence non justifiée à la séance « Produit et agilité »",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "Absence non justifiée à la séance « Stratégie d’entreprise et modèles d’affaires »",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Accord de financement. La décision d’admission pourra être prononcée dès réception.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Accord-cadre",
+  "routes": [
+   "compte",
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:201"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Accès de plain-pied et place de stationnement",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:840"
+  ],
+  "count": 20
+ },
+ {
+  "key": "Accès ouvert",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:229"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Admission",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:370",
+   "js/modules/inscriptions.js:467",
+   "js/modules/inscriptions.js:487",
+   "js/modules/inscriptions.js:491",
+   "js/modules/inscriptions.js:707"
+  ],
+  "count": 31
+ },
+ {
+  "key": "Admission automatique",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:444"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Admission impossible",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:422",
+   "js/modules/inscriptions.js:423",
+   "js/modules/inscriptions.js:426"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Admission prononcée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:480",
+   "js/modules/inscriptions.js:502"
+  ],
+  "count": 21
+ },
+ {
+  "key": "Afficher ces dossiers",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:125"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Afficher tout le fil",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:890"
+  ],
+  "count": 11
+ },
+ {
+  "key": "Afficher toutes les séances",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:821"
+  ],
+  "count": 11
+ },
+ {
+  "key": "Afficher {0} lignes de plus",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:892 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Ajournement enregistré",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:836"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Ajouter un financeur",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:612"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Ajuster cette ligne pour couvrir exactement le prix",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:606"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aménagement",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:755",
+   "js/modules/inscriptions.js:954"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aménagement enregistré",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:869"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aménagement mis à jour",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:869"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Anciens participants",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:172"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Annuler la session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:630",
+   "js/modules/catalogue.js:643"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Annuler la session {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:630 (approx.)",
+   "js/modules/catalogue.js:643 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Annuler l’inscription",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:699",
+   "js/modules/inscriptions.js:711",
+   "js/modules/inscriptions.js:767"
+  ],
+  "count": 15
+ },
+ {
+  "key": "Apprenants en cours",
+  "routes": [
+   "compte",
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:178",
+   "js/modules/crm.js:203"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Apprenants inscrits au cours",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:433"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Après l’admission",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:365"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Arrêté à la clôture",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:555"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Assiduité et résultats",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:808",
+   "js/modules/inscriptions.js:824"
+  ],
+  "count": 28
+ },
+ {
+  "key": "Attendu",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:648"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Attendue de",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:404 (approx.)"
+  ],
+  "count": 26
+ },
+ {
+  "key": "Attestation de compétences remise à l’issue de la formation.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:360"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Attestations",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:381"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun aménagement demandé. Si l’apprenant signale une situation de handicap",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:846"
+  ],
+  "count": 26
+ },
+ {
+  "key": "Aucun dossier ne correspond",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:132"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Aucun engagement signé",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:753"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Aucun groupe actif",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:432"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun participant dans cette vue",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:752"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun participant pour l’instant",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:752"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun programme ne correspond",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:337"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun questionnaire envoyé",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:843"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Aucune date ouverte",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:282",
+   "js/modules/catalogue.js:298"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Aucune demande à ce jour sur ce programme",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:419"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Aucune enveloppe pour l’instant",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:920"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Aucune facture",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:210"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune note enregistrée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:484"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Aucune opportunité",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:215"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune opportunité ouverte ne vise cette session",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:941"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune session dans cette vue",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:568"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune session ouverte sur ce périmètre",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:459"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune séance au planning",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:903"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune séance au planning pour l’instant.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:822"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune séance planifiée",
+  "routes": [],
+  "sources": [
+   "js/modules/cockpit.js:17"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune séance suivie",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:808"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune séance à venir",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:788",
+   "js/modules/formateurs.js:260",
+   "js/modules/formateurs.js:423",
+   "js/modules/portails.js:405"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Aucune à supprimer",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:771"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Aucune échéance enregistrée pour ce dossier.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:566"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune échéance à supprimer",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:790"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune échéance à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:881"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune évaluation n’a été rattachée à cette session.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:843"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Automatique à réception",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:364"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Automatisation « Fin de session »",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Autres intervenants",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:738"
+  ],
+  "count": 11
+ },
+ {
+  "key": "Besnard",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Besoin exprimé et aménagement prévu",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:850"
+  ],
+  "count": 20
+ },
+ {
+  "key": "Bloc de compétences {0}",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:367 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "CPF + Personnel",
+  "routes": [
+   "dossier",
+   "session"
+  ],
+  "sources": [],
+  "count": 11
+ },
+ {
+  "key": "CPF et reste à charge de l’apprenant",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:176"
+  ],
+  "count": 1
+ },
+ {
+  "key": "CPF {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 11
+ },
+ {
+  "key": "Calculés en continu sur les inscriptions",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:385"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Camara",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Candidature non retenue",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:480",
+   "js/modules/inscriptions.js:512",
+   "js/modules/inscriptions.js:513",
+   "js/modules/inscriptions.js:514"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Cartes",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:334"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Cas de force majeure",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:11"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Ce dossier a été clos avant l’émission du premier document.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:668"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Ce dossier n’occupait pas encore de place",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:776"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Ce programme n’existe pas ou n’est plus au catalogue",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:484"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Ce qui sépare encore ce dossier de la validation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:410"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Certificat de réalisation et attestation de fin de formation",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:510"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Certificat de réalisation et attestation de fin de formation ; diplôme ou certificat après délibération du jury.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "Certificat de réalisation et attestation délivrés.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:392"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Certification validée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:836"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Certificats de réalisation",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:830",
+   "js/modules/portails.js:11"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Ces quatre gestes sont enchaînés par la règle « Inscription validée »",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 11
+ },
+ {
+  "key": "Cette formation est ouverte aux personnes en situation de handicap. Chaque besoin d’aménagement est étudié avant l’entrée en formation avec la référente handicap",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:416"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Cette session n’existe pas ou a été supprimée",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:919"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Chabert",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Changer",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:226"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Changez d’onglet ou retirez un filtre.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:568"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Chaque bloc de compétences fait l’objet d’une évaluation propre et peut être validé séparément.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:368"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Chaque demande du site",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:103"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Chaque financeur doit porter un montant supérieur à zéro.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:636"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Chaque opportunité gagnée ouvre un dossier ici",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:121"
+  ],
+  "count": 13
+ },
+ {
+  "key": "Chaque session réunit ses participants",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:548"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Chiffre d’affaires sécurisé",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:556"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Choisir l’entreprise…",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:194"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Choisissez l’apprenant",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:294"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Choisissez une autre vue de la liste.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:752"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Choisissez une date de début à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:252"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Choisissez une session à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:292"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Classes virtuelles en direct et activités tutorées sur la plateforme pédagogique.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:348"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Classé dans Dossiers/{0}/DELMAS Florian",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Classé dans Dossiers/{0}/VASSEUR Hugo",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Classés dans",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:669"
+  ],
+  "count": 18
+ },
+ {
+  "key": "Clause du contrat",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:775"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Client",
+  "routes": [
+   "compte",
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:177",
+   "js/modules/crm.js:201"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Client depuis",
+  "routes": [
+   "compte"
+  ],
+  "sources": [
+   "js/modules/crm.js:213"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Clients",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:172",
+   "js/modules/facturation.js:317",
+   "js/modules/plateforme.js:288"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Clients et prospects",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:172"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Clôture anticipée.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:687"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Clôturer la session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:684",
+   "js/modules/catalogue.js:692",
+   "js/modules/catalogue.js:937"
+  ],
+  "count": 11
+ },
+ {
+  "key": "Clôturer la session {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:684 (approx.)",
+   "js/modules/catalogue.js:692 (approx.)",
+   "js/modules/catalogue.js:937 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Clôturée le",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:147",
+   "js/modules/qualite.js:692"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Cochez « Inscrire en liste d’attente » ou choisissez une autre session.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:296"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Collecte en cours",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:838"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Colonnes",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:112"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Comité d’admission",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:458"
+  ],
+  "count": 20
+ },
+ {
+  "key": "Communications acceptées",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:228"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Complet",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:757"
+  ],
+  "count": 13
+ },
+ {
+  "key": "Complétude",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:828"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Compte",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/crm.js:196",
+   "js/modules/inscriptions.js:917"
+  ],
+  "count": 21,
+  "glossaire": true
+ },
+ {
+  "key": "Compte déjà actif",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:720"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Compte introuvable",
+  "routes": [
+   "compte"
+  ],
+  "sources": [
+   "js/modules/crm.js:199"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Compte personnel de formation",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:404"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Comptes",
+  "routes": [
+   "compte"
+  ],
+  "sources": [
+   "js/modules/crm.js:165",
+   "js/modules/crm.js:201"
+  ],
+  "count": 5,
+  "glossaire": true
+ },
+ {
+  "key": "Comptes et accès",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:229"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Confirmer la session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:593",
+   "js/modules/catalogue.js:937"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Confirmer le refus",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:509"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Confirmer l’abandon",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:779"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Confirmer l’annulation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:779"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Confirmer sous le seuil d’ouverture ?",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:593"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Conflit de salle",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:771"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Conflit d’intervenant",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:771"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Consentement",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:228",
+   "js/modules/plateforme.js:326",
+   "js/modules/plateforme.js:931",
+   "js/modules/portails.js:691"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Conserver la session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:643"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Conserver l’inscription",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:779"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Contact d’entreprise",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:226",
+   "js/modules/inscriptions.js:210"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Contact introuvable",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:224"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Contacts",
+  "routes": [
+   "compte"
+  ],
+  "sources": [
+   "js/modules/crm.js:214"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Contacts d’entreprise",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:172"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Contrat de formation professionnelle envoyé pour signature",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Contrat de formation professionnelle signé électroniquement",
+  "routes": [
+   "dossier",
+   "session"
+  ],
+  "sources": [],
+  "count": 11
+ },
+ {
+  "key": "Contrat de formation signé",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:37"
+  ],
+  "count": 19
+ },
+ {
+  "key": "Contrôle continu",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:354"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Convention de formation signée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:36"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Convention signée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:370",
+   "js/modules/inscriptions.js:708"
+  ],
+  "count": 10
+ },
+ {
+  "key": "Conventions et contrats signés",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:829"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Convocations",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:822",
+   "js/modules/portails.js:11"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Convocations envoyées",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:823"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Coordonnées",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:228"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Coordonnées et liens",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:895"
+  ],
+  "count": 27
+ },
+ {
+  "key": "Copie de",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:184"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Coût",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:907"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Coût calculé sur toutes les séances au planning.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:900"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Coût calculé sur toutes les séances au planning. Tarif journalier de chaque intervenant",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Coût des intervenants",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:897",
+   "js/modules/catalogue.js:901"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Coût projeté sur les {0} journées du parcours à partir des {1} journées au planning. Tarif journalier de chaque intervenant",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "Créer l’opportunité",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:30"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Créé à la validation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:555"
+  ],
+  "count": 19
+ },
+ {
+  "key": "Créée dans les comptes si elle n’existe pas encore.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:222"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Créée le",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:147"
+  ],
+  "count": 14
+ },
+ {
+  "key": "Cybersécurité et conformité.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "DELMAS Florian",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Demande de l’entreprise",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:747"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Depuis le {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:927 (approx.)",
+   "js/modules/portails.js:288 (approx.)"
+  ],
+  "count": 17
+ },
+ {
+  "key": "Derniers documents",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:812"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Derniers prospects enregistrés",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:207"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Devis généré et envoyé",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:82"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Devis {0} généré et envoyé",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/core/ops.js:161 (approx.)",
+   "js/core/ops.js:225 (approx.)",
+   "js/core/sel.js:270 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Documents de la session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:807"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Documents remis",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:510"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Dossier clos",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:587"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Dossier clos avant toute facturation",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:566"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Dossier complet.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:384"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Dossier de validation et entretien avec le jury de certification.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:353"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Dossier d’inscription",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:946"
+  ],
+  "count": 28
+ },
+ {
+  "key": "Dossier introuvable",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:949"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Dossier ouvert directement par la scolarité",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:916"
+  ],
+  "count": 15
+ },
+ {
+  "key": "Dossier ouvert en liste d’attente",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:312"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Dossier ouvert en pré-inscription",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:312"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Dossier ouvert le",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:907"
+  ],
+  "count": 27
+ },
+ {
+  "key": "Dossier placé en liste d’attente",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:310"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Dossier suivant",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:954"
+  ],
+  "count": 27
+ },
+ {
+  "key": "Dossier validé le {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:412 (approx.)"
+  ],
+  "count": 11
+ },
+ {
+  "key": "Dossiers en cours",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:749"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Dossiers/",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/plateforme.js:105 (approx.)",
+   "js/modules/plateforme.js:270 (approx.)"
+  ],
+  "count": 26
+ },
+ {
+  "key": "Dupliquer",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:937"
+  ],
+  "count": 37
+ },
+ {
+  "key": "Dupliquer la session {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:182 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Décision",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:480"
+  ],
+  "count": 19
+ },
+ {
+  "key": "Décision d’admission à prononcer",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:352"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Décision à prononcer",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:364"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Délai d’accès",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:503"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Délibération du jury à enregistrer.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:392"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Délivré",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:657"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Délivré automatiquement à la fin de la session",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 19
+ },
+ {
+  "key": "Délivrée automatiquement à la fin de la session",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 19
+ },
+ {
+  "key": "Démarrage",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:927",
+   "js/modules/inscriptions.js:136"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Démarrage dans {0} j",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 9
+ },
+ {
+  "key": "Démarrage le {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 10
+ },
+ {
+  "key": "Démarre le {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 12
+ },
+ {
+  "key": "Dépassement",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:611"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Désistement de l’apprenant",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:747"
+  ],
+  "count": 5
+ },
+ {
+  "key": "E-mail individuel",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:663"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Effectif",
+  "routes": [
+   "compte"
+  ],
+  "sources": [
+   "js/modules/crm.js:213",
+   "js/modules/planning.js:466"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Effet sur la facturation et la session",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:769"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Emma",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "En formation.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:391"
+  ],
+  "count": 8
+ },
+ {
+  "key": "En place",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:749"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Enregistrer",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:72",
+   "js/modules/portails.js:684"
+  ],
+  "count": 6,
+  "glossaire": true
+ },
+ {
+  "key": "Enregistrer et prévenir la référente",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:852"
+  ],
+  "count": 20
+ },
+ {
+  "key": "Enregistrer la délibération",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:802"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Enregistrer la note",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:485"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Enregistrer le plan",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:612"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Enregistrer un abandon",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:699",
+   "js/modules/inscriptions.js:767"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Ensemble",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:810"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Entreprise cliente",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:194",
+   "js/modules/catalogue.js:731"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Entreprise {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/rules.js:62 (approx.)",
+   "js/core/seed.js:672 (approx.)",
+   "js/core/sel.js:382 (approx.)"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Entretien de motivation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:458"
+  ],
+  "count": 20
+ },
+ {
+  "key": "Envoi",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:846"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Envoi automatique programmé le {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:651 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Envoi groupé depuis la fiche session",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:613"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Envoyer une autre demande",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:255"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Envoyée {0} jours avant le démarrage",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:652"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Espace de cours",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:431"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Exemplaire signé reçu",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:365"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Exemplaire signé reçu hors signature électronique",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:405",
+   "js/modules/inscriptions.js:920"
+  ],
+  "count": 2
+ },
+ {
+  "key": "FDFP et entreprise",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:174"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Facture {0} émise à L’Opcommerce",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "Facture {0} émise à OPCO Mobilités",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Facture {0} émise à OPCO Santé",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Facture {0} émise à Transitions Pro",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Factures déjà émises",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:773"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Factures groupées",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:772"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Factures émises",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:687"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Facturé {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:870 (approx.)",
+   "js/modules/catalogue.js:944 (approx.)",
+   "js/modules/cockpit.js:38 (approx.)"
+  ],
+  "count": 18
+ },
+ {
+  "key": "Fait",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:152"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Fanta",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Favorable",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:852"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Fiche",
+  "routes": [
+   "compte"
+  ],
+  "sources": [
+   "js/modules/crm.js:213"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Fiche session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:728"
+  ],
+  "count": 13
+ },
+ {
+  "key": "Fil",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 36
+ },
+ {
+  "key": "Filtrer par statut",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:74"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Fin prévue le {0}",
+  "routes": [
+   "dossier",
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:928 (approx.)",
+   "js/modules/inscriptions.js:368 (approx.)"
+  ],
+  "count": 54
+ },
+ {
+  "key": "Finance pour non-financiers délivré",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Financement prévu",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:260"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Financements constatés sur ce programme",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:408"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Finances",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:951"
+  ],
+  "count": 37
+ },
+ {
+  "key": "Financeurs",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:137"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Fonction",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:899",
+   "js/modules/plateforme.js:614",
+   "js/modules/plateforme.js:688",
+   "js/modules/portails.js:683"
+  ],
+  "count": 31
+ },
+ {
+  "key": "Fonction non renseignée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:213",
+   "js/modules/inscriptions.js:226"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Formation en présentiel sur nos campus",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:350"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Formation non certifiante",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:277",
+   "js/modules/catalogue.js:295",
+   "js/modules/catalogue.js:489",
+   "js/modules/inscriptions.js:798"
+  ],
+  "count": 8
+ },
+ {
+  "key": "GIRARD Nadia",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Gagner",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:139"
+  ],
+  "count": 13
+ },
+ {
+  "key": "Gagner et ouvrir",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:50"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Groupes",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:432"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Guillou",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Générer",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:662"
+  ],
+  "count": 10,
+  "glossaire": true
+ },
+ {
+  "key": "Générer et envoyer les {0} convocations",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:825 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Générer un devis",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:149"
+  ],
+  "count": 13
+ },
+ {
+  "key": "Généré et envoyé pour signature à l’admission",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Générée et envoyée pour signature à l’admission",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Habitués des classes virtuelles",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:193"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Heures réalisées",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:825",
+   "js/modules/portails.js:809"
+  ],
+  "count": 19
+ },
+ {
+  "key": "Idriss",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Il est généré automatiquement au passage à l’étape « Proposition envoyée ».",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:149"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Il reste à prononcer la décision d’admission",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:382"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Indicateurs de résultats",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:375"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Indiquez au moins un participant",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:65"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Indiquez l’entreprise cliente du parcours sur mesure",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:255"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Indiquez un prix supérieur à zéro",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:295"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Indiquez une capacité d’au moins un participant",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:253"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Indisponibilité de l’intervenant",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:11"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Indisponibilité des locaux",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:11"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Inscription annulée.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:378"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Inscription au cours {0} à la validation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:918 (approx.)",
+   "js/modules/plateforme.js:275 (approx.)",
+   "js/modules/plateforme.js:277 (approx.)"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Inscription validée le {0}.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:389 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Inscrit au cours {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:918 (approx.)",
+   "js/modules/portails.js:685 (approx.)"
+  ],
+  "count": 18
+ },
+ {
+  "key": "Inscrit aux cours",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:229"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Interviennent sur ce site",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:193"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Jeanne",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Kanté",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "La convention",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:36"
+  ],
+  "count": 1
+ },
+ {
+  "key": "La décision d’admission peut être prononcée.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:443"
+  ],
+  "count": 1
+ },
+ {
+  "key": "La décision d’admission pourra être prononcée dès réception.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:380"
+  ],
+  "count": 1
+ },
+ {
+  "key": "La décision se prononce une fois les pièces réunies",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:476"
+  ],
+  "count": 8
+ },
+ {
+  "key": "La fin est prévue le {0} et {1} séances restent au planning.",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "La formation n’a pas commencé",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:808",
+   "js/modules/portails.js:809"
+  ],
+  "count": 10
+ },
+ {
+  "key": "La part de l’OPCO lui est facturée directement",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:406"
+  ],
+  "count": 3
+ },
+ {
+  "key": "La place est libérée et les échéances non émises ont été supprimées.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:378"
+  ],
+  "count": 1
+ },
+ {
+  "key": "La règle d’automatisation les envoie à {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:824"
+  ],
+  "count": 2
+ },
+ {
+  "key": "La session compte {0} inscrits pour un minimum de {1}. Elle passera à l’état « Confirmée » et sera maintenue ; tant que le seuil n’est pas atteint",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "La signature électronique valide l’inscription et lance la suite sans intervention.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:386"
+  ],
+  "count": 1
+ },
+ {
+  "key": "La signature électronique valide l’inscription toute seule",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:710"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Laisser vide pour un particulier",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:27",
+   "js/modules/inscriptions.js:222"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Le besoin ne figurera plus sur la convocation ni dans le suivi de la référente handicap. Le retrait reste tracé dans le fil du dossier.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:876"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le compte sera créé à la validation de l’inscription",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:917"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Le contact de la référente figure sur chaque convocation.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:420"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Le contrat",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:37"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le coût se calcule dès que les séances sont planifiées.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:903"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le devis reprend la session",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:82"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le document attend sa signature.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:678"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le dossier",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:919"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Le dossier est clos",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:514"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le dossier est complet",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:437"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le démarrage approche",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:824"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le plan couvre exactement le prix",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:611"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Le plan ne couvre pas exactement le prix",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:636"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le planning des prochains jours est vide sur ce périmètre.",
+  "routes": [],
+  "sources": [
+   "js/modules/cockpit.js:17"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le titre est délivré",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:836"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "Lefort",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les inscriptions arrivent depuis les opportunités gagnées et le portail entreprise.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:752"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les inscriptions financées par cette entreprise apparaîtront ici.",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:208"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les montants doivent couvrir exactement le prix",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:612"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les notes par question apparaîtront avec les premières évaluations.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:857"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Les participants validés peuvent être convoqués.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:590"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les prises en charge par l’entreprise se proposent dès qu’une entreprise est rattachée.",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:260"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Les salles et les intervenants ont été libérés à l’annulation.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:788"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les échéances seront créées à la validation de l’inscription ; celles déjà dues seront facturées le jour même.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:578"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Libérée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:687"
+  ],
+  "count": 10
+ },
+ {
+  "key": "Liste",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:112"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Liste d’attente",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:140",
+   "js/modules/inscriptions.js:777",
+   "js/modules/inscriptions.js:954"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Louis",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "L’abandon de",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "L’annulation de",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "L’annulation est définitive.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:632"
+  ],
+  "count": 2
+ },
+ {
+  "key": "L’apprenant",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/presences.js:353 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "L’inscription a été annulée avant le démarrage.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:808"
+  ],
+  "count": 1
+ },
+ {
+  "key": "L’offre de formation telle qu’elle est vendue",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:324"
+  ],
+  "count": 4
+ },
+ {
+  "key": "L’échéancier se crée à la validation de chaque inscription",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:881"
+  ],
+  "count": 1
+ },
+ {
+  "key": "L’échéancier sera créé à la validation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:921"
+  ],
+  "count": 9
+ },
+ {
+  "key": "L’émargement numérique alimentera cette rubrique dès la première séance",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:808"
+  ],
+  "count": 8
+ },
+ {
+  "key": "L’évaluation à chaud part automatiquement à la clôture de la session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:843"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Manquant",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:30",
+   "js/modules/inscriptions.js:662"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Manquante",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:407"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Manque",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "Marais",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Marge",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:898"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Marge sur coûts pédagogiques",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:894"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Maëlle",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Me l’attribuer",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:139"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Mettre à jour",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:852"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Mises en situation et questionnaire final.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:355"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Modifier le plan",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:587"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Modifier l’aménagement",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:850"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Modules et blocs de compétences",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:365"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Motif non renseigné",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:686"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Motif non renseigné.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "Ne pas retenir cette candidature ?",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:509"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Ne pas retenir la candidature",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:472"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Nombre de places",
+  "routes": [
+   "documents",
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:27",
+   "js/modules/documents.js:341",
+   "js/modules/portails.js:909"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Non attribuée",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:18",
+   "js/modules/crm.js:121",
+   "js/modules/crm.js:146"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Non inscrit",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:229"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Non signé",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:406"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Non éligible",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:404"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Non éligibles au CPF",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:336"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Note de positionnement ou d’entretien",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:471"
+  ],
+  "count": 20
+ },
+ {
+  "key": "Note d’admission enregistrée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:499"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Note enregistrée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:500"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Note moyenne",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:855"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Nouvelle inscription",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:122",
+   "js/modules/inscriptions.js:269"
+  ],
+  "count": 14
+ },
+ {
+  "key": "Nouvelle personne",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:217"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Nouvelle session",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:549"
+  ],
+  "count": 6
+ },
+ {
+  "key": "OPCO {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "OPCO à préciser",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:174"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Opportunité",
+  "routes": [
+   "dossier",
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:116",
+   "js/modules/crm.js:129",
+   "js/modules/inscriptions.js:906",
+   "js/modules/inscriptions.js:916"
+  ],
+  "count": 30,
+  "glossaire": true
+ },
+ {
+  "key": "Opportunité introuvable",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:132"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Opportunités ouvertes",
+  "routes": [
+   "compte",
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:107",
+   "js/modules/crm.js:205"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Oumou",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Ouverte aux inscriptions",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:925"
+  ],
+  "count": 37
+ },
+ {
+  "key": "Ouvrir les documents",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:820"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Par avoir",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:774"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Parcours",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:471",
+   "js/modules/inscriptions.js:825",
+   "js/modules/portails.js:356"
+  ],
+  "count": 20,
+  "glossaire": true
+ },
+ {
+  "key": "Parcours aménagés",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:419"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Parcours de formation",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:232"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Parcours interrompu",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:799"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Parcours réservé aux salariés de cette entreprise",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:194"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Parcours terminé.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:392"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Paris et Lyon",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:400"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Part du dossier",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:561"
+  ],
+  "count": 19
+ },
+ {
+  "key": "Participant",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:754",
+   "js/modules/catalogue.js:816"
+  ],
+  "count": 20
+ },
+ {
+  "key": "Participants",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:473",
+   "js/modules/catalogue.js:748",
+   "js/modules/catalogue.js:950",
+   "js/modules/crm.js:49",
+   "js/modules/portails.js:900"
+  ],
+  "count": 40
+ },
+ {
+  "key": "Pas de compte",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:229"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Pas d’accès",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:229"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Pas encore de devis",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:149"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Pas encore de réponse",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:857"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Pas encore d’inscription",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:232"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Passer à « Négociation »",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "Passer à « Proposition envoyée »",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "Passer à « Qualifié »",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "Pauses aménagées",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:840",
+   "js/modules/portails.js:14"
+  ],
+  "count": 21
+ },
+ {
+  "key": "Perdue",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:139"
+  ],
+  "count": 13
+ },
+ {
+  "key": "Personne existante",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:217"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Personnel {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/rules.js:67 (approx.)",
+   "js/core/rules.js:214 (approx.)"
+  ],
+  "count": 18
+ },
+ {
+  "key": "Pichon",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Pièce manquante",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:350 (approx.)"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Pièces du dossier",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:414",
+   "js/modules/inscriptions.js:929"
+  ],
+  "count": 28
+ },
+ {
+  "key": "Pièces manquantes",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:472"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Pièces manquantes ou conventions non signées",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "Pièces réunies",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:363",
+   "js/modules/inscriptions.js:423",
+   "js/modules/inscriptions.js:443",
+   "js/modules/inscriptions.js:706"
+  ],
+  "count": 30
+ },
+ {
+  "key": "Pièces réunies.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:382",
+   "js/modules/inscriptions.js:383",
+   "js/modules/inscriptions.js:464"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Place",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:776"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Place dans la session",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:687",
+   "js/modules/inscriptions.js:709"
+  ],
+  "count": 17
+ },
+ {
+  "key": "Places vendues",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:286",
+   "js/modules/catalogue.js:292"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Places vendues sur {0} mois",
+  "routes": [
+   "catalogue",
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:330",
+   "js/modules/catalogue.js:496"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Plan de financement enregistré",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:640"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Portail",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:229"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Première séance le {0}.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:822 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Première séance à venir.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:391"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Prix convenu",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:261"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Prix de la formation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:595",
+   "js/modules/inscriptions.js:930"
+  ],
+  "count": 27
+ },
+ {
+  "key": "Prochaine action",
+  "routes": [
+   "opportunite",
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:122",
+   "js/modules/crm.js:147"
+  ],
+  "count": 15
+ },
+ {
+  "key": "Prochaine journée de formation",
+  "routes": [],
+  "sources": [
+   "js/modules/cockpit.js:15"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Prochaine session",
+  "routes": [
+   "catalogue",
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:282",
+   "js/modules/catalogue.js:292",
+   "js/modules/catalogue.js:495"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Produits attendus",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:896"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Produits de la session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:869"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Programme et session",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:135"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Programme introuvable",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:484"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Programmez la prochaine session",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:459"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Prononcer l’admission",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:476"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Prononcée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:364"
+  ],
+  "count": 19
+ },
+ {
+  "key": "Prospect",
+  "routes": [
+   "comptes",
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/crm.js:177",
+   "js/modules/crm.js:188",
+   "js/modules/crm.js:201",
+   "js/modules/crm.js:226",
+   "js/modules/inscriptions.js:210"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Prospects",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:172"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Pré-inscription à Cycle Contrôle de gestion",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Pré-inscription à Executive MBA",
+  "routes": [
+   "dossier",
+   "session"
+  ],
+  "sources": [],
+  "count": 15
+ },
+ {
+  "key": "Pré-inscription à Parcours sur mesure intra-entreprise",
+  "routes": [
+   "compte"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Pré-inscription à Stratégie RSE et rapport de durabilité",
+  "routes": [
+   "compte"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Pré-remplir avec des noms d’exemple",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:49"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Préinscription",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:370"
+  ],
+  "count": 27
+ },
+ {
+  "key": "Prérequis",
+  "routes": [
+   "espace-formateur",
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:502",
+   "js/modules/documents.js:395",
+   "js/modules/formateurs.js:444"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Prérequis du programme",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:470"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Prérequis vérifiés",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:483"
+  ],
+  "count": 19
+ },
+ {
+  "key": "Prévenir par e-mail les {0} participants concernés",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:642 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Prévisionnel",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:570"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Prévues",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:878"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Public",
+  "routes": [
+   "espace-formateur",
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:501",
+   "js/modules/documents.js:394",
+   "js/modules/formateurs.js:444"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Public visé",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:502"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Quelques mots sur votre besoin",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:260"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Quentin",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Raison de santé ou familiale",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:747"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Rechercher parmi les {0} personnes de la base",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:224 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Rechercher un programme…",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:334"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Rechercher une opportunité…",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:112"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Rechercher…",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [],
+  "count": 2,
+  "glossaire": true
+ },
+ {
+  "key": "Recherchez une personne existante ou passez sur « Nouvelle personne ».",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:294"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Refusé",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:149",
+   "js/modules/crm.js:228"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Regroupements en présentiel et séquences à distance",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:349"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Remplissage",
+  "routes": [
+   "programme",
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:462",
+   "js/modules/catalogue.js:573"
+  ],
+  "count": 9,
+  "glossaire": true
+ },
+ {
+  "key": "Remplissage moyen",
+  "routes": [
+   "catalogue",
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:288",
+   "js/modules/catalogue.js:292",
+   "js/modules/catalogue.js:332",
+   "js/modules/catalogue.js:554"
+  ],
+  "count": 11
+ },
+ {
+  "key": "Renoncement à plus de dix jours ouvrés du démarrage",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:758"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Report sur une autre session",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:747"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Report à la demande de l’entreprise cliente",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:11"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Reste à financer",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:611"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Retirer",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:875"
+  ],
+  "count": 1,
+  "glossaire": true
+ },
+ {
+  "key": "Retirer ce financeur",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:606 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Retirer l’aménagement",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:852"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Retirer l’aménagement ?",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:875"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Retour au catalogue",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:484"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Retour aux comptes",
+  "routes": [
+   "compte"
+  ],
+  "sources": [
+   "js/modules/crm.js:199"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Retour aux contacts",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:224"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Retour aux inscriptions",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:949"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Retour aux opportunités",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:132"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Retour aux sessions",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:919"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Reçue",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:407",
+   "js/modules/portails.js:15",
+   "js/modules/portails.js:555"
+  ],
+  "count": 29
+ },
+ {
+  "key": "Roche",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Rodrigue",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Rythme",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:504"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Règlement intérieur accepté. La décision d’admission pourra être prononcée dès réception.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Réduire",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:821"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Réduire le fil",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:890"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Référente handicap",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:418"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Référentiel qualité",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:385"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Régularisation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:774"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Réinitialiser les filtres",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:337",
+   "js/modules/documents.js:204",
+   "js/modules/inscriptions.js:132"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Répartition par financeur",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:911"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Résultat et mention",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:799 (approx.)"
+  ],
+  "count": 18
+ },
+ {
+  "key": "Résultat et mention se saisissent après la délibération du jury",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:799"
+  ],
+  "count": 11
+ },
+ {
+  "key": "Sanction",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:508"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Sans décision",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:480"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Sans effet si ajourné",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:802"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Sarah",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Satisfaction de la session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:854"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Se coche seule à la signature électronique ; cochez-la si l’exemplaire signé revient sur papier ou par e-mail",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:406"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Sert à retrouver un contact existant",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:26",
+   "js/modules/inscriptions.js:222"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Session clôturée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:701"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Session complète",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:243",
+   "js/modules/inscriptions.js:296",
+   "js/modules/inscriptions.js:351",
+   "js/modules/inscriptions.js:472"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Session complète.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:381",
+   "js/modules/inscriptions.js:465"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Session dupliquée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:264"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Session introuvable",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:919"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Session planifiée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:264"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Session visée",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:145"
+  ],
+  "count": 14
+ },
+ {
+  "key": "Session à venir",
+  "routes": [
+   "documents",
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/documents.js:277",
+   "js/modules/inscriptions.js:272"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Sessions en cours",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:552"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Sessions ouvertes",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:285"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Sessions ouvertes aux inscriptions",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:329"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Sessions ouvertes et en cours",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:456"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Sessions terminées",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:468"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Sessions à venir",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:553"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Seuil d’ouverture",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/core/seed.js:741 (approx.)",
+   "js/core/sel.js:198 (approx.)",
+   "js/modules/catalogue.js:11 (approx.)"
+  ],
+  "count": 10
+ },
+ {
+  "key": "Seuil d’ouverture atteint",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:926 (approx.)"
+  ],
+  "count": 26
+ },
+ {
+  "key": "Seules les heures réalisées restent facturables au titre de la formation.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:379"
+  ],
+  "count": 8
+ },
+ {
+  "key": "SharePoint",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/seed.js:772 (approx.)"
+  ],
+  "count": 26
+ },
+ {
+  "key": "Signature électronique du {0} à {1}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:405 (approx.)",
+   "js/modules/inscriptions.js:920 (approx.)"
+  ],
+  "count": 18
+ },
+ {
+  "key": "Signée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:369 (approx.)",
+   "js/modules/portails.js:462 (approx.)",
+   "js/modules/presences.js:386 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Solder ici",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:606"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Sortis",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:749"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Sous le seuil d’ouverture",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:565"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Sous-titrage en classe virtuelle",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:840"
+  ],
+  "count": 20
+ },
+ {
+  "key": "Subrogation",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:406"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Suivi de l’assiduité",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:509"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Supports adaptés et temps majoré",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:840"
+  ],
+  "count": 20
+ },
+ {
+  "key": "Supprimées",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:687"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Sylla",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Systèmes touchés par ce dossier",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:923"
+  ],
+  "count": 27
+ },
+ {
+  "key": "Séances au planning",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:909"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Séances retirées du planning",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:788"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Séances réalisées",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:789"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Séances à venir",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:787"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Séminaire international.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "Tableau",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:334"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Tarif catalogue",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:191 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Tarif du parcours",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:191",
+   "js/modules/catalogue.js:735"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tarif indicatif",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:281"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tarif par parcours",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:281",
+   "js/modules/catalogue.js:494"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Tarif public de la session",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:261 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tarifs et financement",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:398"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Taux de transformation",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:109"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Taux d’achèvement",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:379"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Tessier",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Total attendu",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:875"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Tous les conseillers",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:112"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Tous les documents",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:807"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Tous les domaines",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:335",
+   "js/modules/documents.js:309"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Tous les dossiers",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:73"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Tous les financements",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:127"
+  ],
+  "count": 13
+ },
+ {
+  "key": "Tous les participants validés ont reçu leur convocation",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:826"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Tous les profils",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:172"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Tout le fil",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:763"
+  ],
+  "count": 13
+ },
+ {
+  "key": "Toutes les convocations sont déjà parties",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:607"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Toutes les familles",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:335"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Toutes les modalités",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:336"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Toutes les séances planifiées ont eu lieu.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:788"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Toutes les évaluations",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:840"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Tri",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:69"
+  ],
+  "count": 15
+ },
+ {
+  "key": "Tâches",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/modules/crm.js:152"
+  ],
+  "count": 13
+ },
+ {
+  "key": "Un contrat de formation professionnelle sera établi avec l’apprenant.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:253"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Un contrat de formation professionnelle sera établi avec l’apprenant. Le plan reste modifiable dans le dossier jusqu’à la validation.",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Un groupe par session",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:435"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Une facture au démarrage ; au service fait pour un OPCO",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:405"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Une journée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:31",
+   "js/modules/catalogue.js:32"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Une nouvelle délibération pourra être enregistrée après rattrapage.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:836"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Une seule fiche par entreprise et par personne",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:170"
+  ],
+  "count": 3
+ },
+ {
+  "key": "VASSEUR Hugo",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "Validation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:686",
+   "js/modules/inscriptions.js:692",
+   "js/modules/inscriptions.js:704"
+  ],
+  "count": 29
+ },
+ {
+  "key": "Validation du dossier",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:366"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Valider l’inscription",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:384",
+   "js/modules/inscriptions.js:711",
+   "js/modules/inscriptions.js:727",
+   "js/modules/inscriptions.js:732"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Verbatims récents",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:852"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Verrouillé",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:587"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Verrouillé à la validation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:587"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Ville",
+  "routes": [
+   "compte",
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:213",
+   "js/modules/crm.js:228",
+   "js/modules/portails.js:683"
+  ],
+  "count": 5,
+  "glossaire": true
+ },
+ {
+  "key": "Voir la demande dans le CRM",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:255"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Voir le premier dossier en liste d’attente",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:790"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Voir le site web",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:104"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Voir les connecteurs",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:435"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Voir les opportunités",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:941"
+  ],
+  "count": 1
+ },
+ {
+  "key": "YAO Souleymane",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Yann",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:53"
+  ],
+  "count": 1
+ },
+ {
+  "key": "accueillis",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:383 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "accès aux locaux ou suivi à distance.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:416"
+  ],
+  "count": 2
+ },
+ {
+  "key": "acquise",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:707"
+  ],
+  "count": 1
+ },
+ {
+  "key": "admission",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:121"
+  ],
+  "count": 13
+ },
+ {
+  "key": "admission acquise",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:491"
+  ],
+  "count": 1
+ },
+ {
+  "key": "admission automatique",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:444"
+  ],
+  "count": 1
+ },
+ {
+  "key": "adéquation aux prérequis",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:471"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aménagements enregistrés",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:419"
+  ],
+  "count": 1
+ },
+ {
+  "key": "ancien participant",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:170"
+  ],
+  "count": 3
+ },
+ {
+  "key": "annulée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:572"
+  ],
+  "count": 1
+ },
+ {
+  "key": "apports",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:350"
+  ],
+  "count": 1
+ },
+ {
+  "key": "apprenant",
+  "routes": [
+   "comptes",
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/crm.js:170"
+  ],
+  "count": 29
+ },
+ {
+  "key": "apprenants.institut-demo.example",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 18
+ },
+ {
+  "key": "après réception des pièces",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:352"
+  ],
+  "count": 9
+ },
+ {
+  "key": "attend sa signature.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:386"
+  ],
+  "count": 1
+ },
+ {
+  "key": "attendue de",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:350 (approx.)"
+  ],
+  "count": 8
+ },
+ {
+  "key": "au planning.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:264"
+  ],
+  "count": 1
+ },
+ {
+  "key": "au prorata des heures ; hors salles et frais de structure.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:900"
+  ],
+  "count": 4
+ },
+ {
+  "key": "aucun dossier bloquant.",
+  "routes": [],
+  "sources": [
+   "js/modules/cockpit.js:27"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucun dédit n’est dû.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:758"
+  ],
+  "count": 2
+ },
+ {
+  "key": "aucun produit attendu à ce jour",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:894"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucun retard",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:872",
+   "js/modules/cockpit.js:27",
+   "js/modules/cockpit.js:105"
+  ],
+  "count": 6
+ },
+ {
+  "key": "aucune absence non justifiée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:827"
+  ],
+  "count": 5
+ },
+ {
+  "key": "aucune date ouverte sur ce périmètre",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:495"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune facture",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:931"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune session sous le seuil à {0} jours",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:555"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune signature en attente",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:829",
+   "js/modules/documents.js:210",
+   "js/modules/documents.js:485"
+  ],
+  "count": 6
+ },
+ {
+  "key": "aucune sortie enregistrée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:379"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune séance émargée",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:382",
+   "js/modules/catalogue.js:945"
+  ],
+  "count": 21
+ },
+ {
+  "key": "aucune échéance.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:566"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune évaluation reçue",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:377",
+   "js/modules/catalogue.js:378"
+  ],
+  "count": 2
+ },
+ {
+  "key": "automatique dès que les pièces sont réunies",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:352"
+  ],
+  "count": 1
+ },
+ {
+  "key": "automatique à réception des pièces",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:707"
+  ],
+  "count": 1
+ },
+ {
+  "key": "autre résultat",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:214"
+  ],
+  "count": 1
+ },
+ {
+  "key": "autres résultats",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:214"
+  ],
+  "count": 1
+ },
+ {
+  "key": "avant la validation.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:385"
+  ],
+  "count": 1
+ },
+ {
+  "key": "avec la note de positionnement ou d’entretien.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:382"
+  ],
+  "count": 1
+ },
+ {
+  "key": "avec le programme",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:826"
+  ],
+  "count": 5
+ },
+ {
+  "key": "avec l’attestation de compétences",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:679"
+  ],
+  "count": 1
+ },
+ {
+  "key": "avec une salle adaptée à la capacité",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:198"
+  ],
+  "count": 1
+ },
+ {
+  "key": "bilan intermédiaire",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:511"
+  ],
+  "count": 1
+ },
+ {
+  "key": "bilan intermédiaire et évaluation à froid à trois mois.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "capacité {0}",
+  "routes": [
+   "programme",
+   "sessions"
+  ],
+  "sources": [
+   "js/core/ops.js:220 (approx.)",
+   "js/modules/catalogue.js:51 (approx.)",
+   "js/modules/catalogue.js:184 (approx.)"
+  ],
+  "count": 7
+ },
+ {
+  "key": "ce sont les dossiers à traiter en premier.",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:125 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "chaque appel et chaque recommandation arrive ici. Glissez une carte pour la faire avancer",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:103"
+  ],
+  "count": 4
+ },
+ {
+  "key": "chef de projet.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "classes virtuelles et activités sur la plateforme pédagogique.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:349"
+  ],
+  "count": 3
+ },
+ {
+  "key": "classé",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:677",
+   "js/modules/inscriptions.js:741"
+  ],
+  "count": 1
+ },
+ {
+  "key": "classé dans Dossiers/{0}/VASSEUR Hugo",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "classée dans Dossiers/{0}/DELMAS Florian",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "clinique-des-tilleuls.example",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "cliquez pour ouvrir",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:812"
+  ],
+  "count": 7
+ },
+ {
+  "key": "clôturée par anticipation",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:25"
+  ],
+  "count": 1
+ },
+ {
+  "key": "clôturées sur {0} jours",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:109"
+  ],
+  "count": 4
+ },
+ {
+  "key": "cochez alors la pièce",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:710"
+  ],
+  "count": 8
+ },
+ {
+  "key": "complète",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:235"
+  ],
+  "count": 1
+ },
+ {
+  "key": "contrat de formation professionnelle",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:37"
+  ],
+  "count": 1
+ },
+ {
+  "key": "contrat signé",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/rules.js:114 (approx.)",
+   "js/core/seed.js:703 (approx.)",
+   "js/core/sel.js:341 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "contrats et convocations apparaissent ici dès la première inscription admise.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:811"
+  ],
+  "count": 1
+ },
+ {
+  "key": "convention",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:121",
+   "js/modules/plateforme.js:882"
+  ],
+  "count": 13
+ },
+ {
+  "key": "convention de formation",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:36"
+  ],
+  "count": 1
+ },
+ {
+  "key": "convention non signée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:125"
+  ],
+  "count": 1
+ },
+ {
+  "key": "convention signée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:826 (approx.)",
+   "js/modules/portails.js:827 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "conventions non signées",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:125"
+  ],
+  "count": 1
+ },
+ {
+  "key": "convocation générée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/documents.js:160",
+   "js/modules/documents.js:293"
+  ],
+  "count": 3
+ },
+ {
+  "key": "convocation programmée le {0}.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:389 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "convocation à générer",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:389"
+  ],
+  "count": 1
+ },
+ {
+  "key": "courriel.example",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 18
+ },
+ {
+  "key": "créé le {0} par la règle « Inscription validée »",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 18
+ },
+ {
+  "key": "créés automatiquement",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:229"
+  ],
+  "count": 2
+ },
+ {
+  "key": "c’est la même personne.",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:170"
+  ],
+  "count": 3
+ },
+ {
+  "key": "de {0} à {1} jours",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "de {0} à {1} mois",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "depuis la facturation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:774"
+  ],
+  "count": 3
+ },
+ {
+  "key": "derniers événements",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:763"
+  ],
+  "count": 13
+ },
+ {
+  "key": "des {0} h du programme",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 18
+ },
+ {
+  "key": "document classé",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:919"
+  ],
+  "count": 1
+ },
+ {
+  "key": "document en attente",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:829"
+  ],
+  "count": 1
+ },
+ {
+  "key": "documents classés",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:919"
+  ],
+  "count": 1
+ },
+ {
+  "key": "documents en attente",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:829"
+  ],
+  "count": 1
+ },
+ {
+  "key": "dont {0} en formation aujourd’hui",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:383 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "dont {0} en retard",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/seed.js:731 (approx.)",
+   "js/core/sel.js:203 (approx.)",
+   "js/modules/catalogue.js:872 (approx.)"
+  ],
+  "count": 7
+ },
+ {
+  "key": "dont {0} encaissés",
+  "routes": [
+   "dossier",
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:636 (approx.)",
+   "js/modules/inscriptions.js:687 (approx.)",
+   "js/modules/inscriptions.js:773 (approx.)"
+  ],
+  "count": 11
+ },
+ {
+  "key": "dont {0} facturée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/docs.js:52 (approx.)",
+   "js/core/ops.js:289 (approx.)",
+   "js/modules/catalogue.js:406 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "dont {0} facturées",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/docs.js:52 (approx.)",
+   "js/modules/inscriptions.js:578 (approx.)"
+  ],
+  "count": 14
+ },
+ {
+  "key": "dossier affiché",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:142"
+  ],
+  "count": 1
+ },
+ {
+  "key": "dossier complet",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 18
+ },
+ {
+  "key": "dossier déjà en attente",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:244"
+  ],
+  "count": 1
+ },
+ {
+  "key": "dossier en cours",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:243"
+  ],
+  "count": 1
+ },
+ {
+  "key": "dossier ouvert sans ressaisie",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:916"
+  ],
+  "count": 12
+ },
+ {
+  "key": "dossier à finaliser",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:125"
+  ],
+  "count": 1
+ },
+ {
+  "key": "dossiers affichés",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:142"
+  ],
+  "count": 1
+ },
+ {
+  "key": "dossiers déjà en attente",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:244"
+  ],
+  "count": 1
+ },
+ {
+  "key": "dossiers en cours",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:243"
+  ],
+  "count": 1
+ },
+ {
+  "key": "dossiers les moins complets",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:69"
+  ],
+  "count": 13
+ },
+ {
+  "key": "dossiers les plus récents",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:69"
+  ],
+  "count": 13
+ },
+ {
+  "key": "dossiers à finaliser",
+  "routes": [],
+  "sources": [
+   "js/modules/cockpit.js:107",
+   "js/modules/inscriptions.js:125"
+  ],
+  "count": 1
+ },
+ {
+  "key": "décision à prononcer",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:707"
+  ],
+  "count": 9
+ },
+ {
+  "key": "délivré après délibération du jury",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:358"
+  ],
+  "count": 1
+ },
+ {
+  "key": "délivré après délibération du jury ; validation possible par blocs de compétences.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "délivré après délibération du jury.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:359"
+  ],
+  "count": 1
+ },
+ {
+  "key": "délivrées à ce jour ; formation non certifiante",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:381"
+  ],
+  "count": 1
+ },
+ {
+  "key": "démarrage le plus proche",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:69"
+  ],
+  "count": 13
+ },
+ {
+  "key": "démarrage le {0}",
+  "routes": [
+   "programme",
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:69 (approx.)"
+  ],
+  "count": 5
+ },
+ {
+  "key": "démarre aujourd’hui",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:26"
+  ],
+  "count": 1
+ },
+ {
+  "key": "démarre dans {0} j",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:26 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "démarre demain",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:26"
+  ],
+  "count": 1
+ },
+ {
+  "key": "d’assiduité.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:391"
+  ],
+  "count": 1
+ },
+ {
+  "key": "e-mail ou entreprise…",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:224"
+  ],
+  "count": 1
+ },
+ {
+  "key": "elle reste signalée dans les alertes à l’approche du démarrage.",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "elle sera publiée sur le site web et proposée dans les devis.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:459"
+  ],
+  "count": 1
+ },
+ {
+  "key": "en attente d’attribution",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:255"
+  ],
+  "count": 1
+ },
+ {
+  "key": "en cours",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:285",
+   "js/modules/catalogue.js:329",
+   "js/modules/catalogue.js:943",
+   "js/modules/cockpit.js:107"
+  ],
+  "count": 2
+ },
+ {
+  "key": "en pré-inscription.",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:68"
+  ],
+  "count": 1
+ },
+ {
+  "key": "enregistrez le besoin ici",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:846 (approx.)"
+  ],
+  "count": 26
+ },
+ {
+  "key": "entité française",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:494"
+  ],
+  "count": 3
+ },
+ {
+  "key": "entreprise ou numéro de dossier…",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:127"
+  ],
+  "count": 13
+ },
+ {
+  "key": "envoi le {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:680 (approx.)",
+   "js/modules/qualite.js:188 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "envoyée le {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:389 (approx.)",
+   "js/modules/inscriptions.js:696 (approx.)"
+  ],
+  "count": 14
+ },
+ {
+  "key": "est définitive",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:768"
+  ],
+  "count": 3
+ },
+ {
+  "key": "est définitive.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:632 (approx.)",
+   "js/modules/facturation.js:449 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "est prévenue et l’aménagement figure sur la convocation.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:846"
+  ],
+  "count": 26
+ },
+ {
+  "key": "est prévenue.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:869"
+  ],
+  "count": 1
+ },
+ {
+  "key": "est retirée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:637"
+  ],
+  "count": 1
+ },
+ {
+  "key": "est supprimée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:635"
+  ],
+  "count": 1
+ },
+ {
+  "key": "et figure sur la convocation.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:868"
+  ],
+  "count": 1
+ },
+ {
+  "key": "et la signature électronique valide l’inscription.",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:121"
+  ],
+  "count": 13
+ },
+ {
+  "key": "et {0} autres intervenants sur les sessions de ce programme",
+  "routes": [
+   "programme"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "et évaluation à froid à trois mois.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:511"
+  ],
+  "count": 1
+ },
+ {
+  "key": "exemplaire signé reçu",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:708"
+  ],
+  "count": 1
+ },
+ {
+  "key": "exemplaire signé reçu hors signature électronique",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:660"
+  ],
+  "count": 1
+ },
+ {
+  "key": "exécutée aussitôt",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:689 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "facturation au service fait sur certificat de réalisation.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:547"
+  ],
+  "count": 5
+ },
+ {
+  "key": "facturation au service fait.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:549",
+   "js/modules/inscriptions.js:550"
+  ],
+  "count": 2
+ },
+ {
+  "key": "facture conservée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:773"
+  ],
+  "count": 1
+ },
+ {
+  "key": "facture déjà émise",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:636"
+  ],
+  "count": 1
+ },
+ {
+  "key": "factures",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:953",
+   "js/modules/portails.js:691"
+  ],
+  "count": 5
+ },
+ {
+  "key": "factures conservées",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:773"
+  ],
+  "count": 1
+ },
+ {
+  "key": "factures déjà émises",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:636"
+  ],
+  "count": 1
+ },
+ {
+  "key": "facturé et prévu",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:911"
+  ],
+  "count": 5
+ },
+ {
+  "key": "feuille d’émargement n’est pas clôturée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:688"
+  ],
+  "count": 1
+ },
+ {
+  "key": "feuilles d’émargement ne sont pas clôturées",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:688"
+  ],
+  "count": 1
+ },
+ {
+  "key": "fiche contact créée.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:312"
+  ],
+  "count": 1
+ },
+ {
+  "key": "figurent au planning détaillé. Le planning est tenu sur une fenêtre glissante",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:786"
+  ],
+  "count": 4
+ },
+ {
+  "key": "fin prévue le {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:928 (approx.)",
+   "js/modules/inscriptions.js:799 (approx.)"
+  ],
+  "count": 11
+ },
+ {
+  "key": "financement",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:121"
+  ],
+  "count": 13
+ },
+ {
+  "key": "financeur",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/rules.js:194 (approx.)",
+   "js/core/seed.js:721 (approx.)",
+   "js/modules/catalogue.js:405 (approx.)"
+  ],
+  "count": 26,
+  "glossaire": true
+ },
+ {
+  "key": "florian.delmas@",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "française",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:188"
+  ],
+  "count": 1
+ },
+ {
+  "key": "gagnée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:916"
+  ],
+  "count": 12
+ },
+ {
+  "key": "gagnées",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:109"
+  ],
+  "count": 4
+ },
+ {
+  "key": "gestionnaire {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/core/app.js:147 (approx.)",
+   "js/core/app.js:202 (approx.)",
+   "js/core/docs.js:58 (approx.)"
+  ],
+  "count": 36
+ },
+ {
+  "key": "gestionnaire…",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:562"
+  ],
+  "count": 6
+ },
+ {
+  "key": "groupe",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/core/seed.js:22 (approx.)",
+   "js/core/seed.js:31 (approx.)",
+   "js/core/seed.js:713 (approx.)"
+  ],
+  "count": 12
+ },
+ {
+  "key": "groupe {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/seed.js:22 (approx.)",
+   "js/core/seed.js:31 (approx.)",
+   "js/core/seed.js:713 (approx.)"
+  ],
+  "count": 18
+ },
+ {
+  "key": "généré",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:353",
+   "js/modules/inscriptions.js:428",
+   "js/modules/inscriptions.js:462",
+   "js/modules/inscriptions.js:660",
+   "js/modules/inscriptions.js:677",
+   "js/modules/inscriptions.js:678"
+  ],
+  "count": 3
+ },
+ {
+  "key": "généré le {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "généré à l’admission",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "générée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:389"
+  ],
+  "count": 1
+ },
+ {
+  "key": "générée le {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:696 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "générée à l’admission",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "générés automatiquement à la clôture de la session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:830"
+  ],
+  "count": 6
+ },
+ {
+  "key": "hugo.vasseur@",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "il faudra ouvrir un nouveau dossier.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "il manque",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:476"
+  ],
+  "count": 8
+ },
+ {
+  "key": "il manque cv à jour",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "il manque test de positionnement",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "il n’y a pas d’effet financier.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:510"
+  ],
+  "count": 1
+ },
+ {
+  "key": "indifférent",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:336"
+  ],
+  "count": 4
+ },
+ {
+  "key": "inscription annulée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:666",
+   "js/modules/catalogue.js:943"
+  ],
+  "count": 2
+ },
+ {
+  "key": "inscriptions",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:953"
+  ],
+  "count": 5
+ },
+ {
+  "key": "inscriptions annulées",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:666",
+   "js/modules/catalogue.js:943"
+  ],
+  "count": 2
+ },
+ {
+  "key": "inscriptions en place",
+  "routes": [
+   "catalogue",
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:330",
+   "js/modules/catalogue.js:556"
+  ],
+  "count": 10
+ },
+ {
+  "key": "inscriptions validées de la session",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:823"
+  ],
+  "count": 7
+ },
+ {
+  "key": "inscrit au cours {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:695 (approx.)"
+  ],
+  "count": 11
+ },
+ {
+  "key": "interlocuteur prévenu…",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:641"
+  ],
+  "count": 3
+ },
+ {
+  "key": "intervenant qualifié",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:193",
+   "js/modules/catalogue.js:443"
+  ],
+  "count": 2
+ },
+ {
+  "key": "intervenants qualifiés",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:193",
+   "js/modules/catalogue.js:443"
+  ],
+  "count": 2
+ },
+ {
+  "key": "jour {0} sur {1}",
+  "routes": [
+   "programme",
+   "sessions"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "jury à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:380"
+  ],
+  "count": 1
+ },
+ {
+  "key": "la convention",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:36"
+  ],
+  "count": 1
+ },
+ {
+  "key": "la décision est tracée dans le fil.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:514"
+  ],
+  "count": 1
+ },
+ {
+  "key": "la scolarité et la finance. Prospect",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:170"
+  ],
+  "count": 3
+ },
+ {
+  "key": "la session démarre le {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 12
+ },
+ {
+  "key": "la session est terminée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:656"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le CPF ou le FDFP.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:405"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le certificat de réalisation et l’attestation de compétences seront délivrés à la clôture de la session.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:798"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le contrat",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:37"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le devis",
+  "routes": [
+   "documents",
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:103",
+   "js/modules/documents.js:345"
+  ],
+  "count": 7
+ },
+ {
+  "key": "le dossier",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:46"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le dossier avance étape par étape",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:121"
+  ],
+  "count": 13
+ },
+ {
+  "key": "le nombre de places et le tarif de l’opportunité.",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:82"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le parcours.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:701"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le participant sait",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:500"
+  ],
+  "count": 3
+ },
+ {
+  "key": "le reste à l’entreprise ou au participant.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:406"
+  ],
+  "count": 3
+ },
+ {
+  "key": "les conventions et les convocations.",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:324"
+  ],
+  "count": 4
+ },
+ {
+  "key": "les devis",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:324"
+  ],
+  "count": 4
+ },
+ {
+  "key": "les dossiers",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:46"
+  ],
+  "count": 1
+ },
+ {
+  "key": "les horaires et le règlement intérieur.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:826"
+  ],
+  "count": 5
+ },
+ {
+  "key": "les participants validés doivent recevoir leur convocation.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:824"
+  ],
+  "count": 1
+ },
+ {
+  "key": "les pièces sont réunies",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:352"
+  ],
+  "count": 1
+ },
+ {
+  "key": "les pièces sont verrouillées et archivées avec le dossier.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:412 (approx.)"
+  ],
+  "count": 11
+ },
+ {
+  "key": "les regroupements plus lointains ou plus anciens ne sont pas listés ici.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:786"
+  ],
+  "count": 4
+ },
+ {
+  "key": "les échanges entre pairs valent autant que le cours. »",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "les émargements et les évaluations",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:385"
+  ],
+  "count": 2
+ },
+ {
+  "key": "ligne {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "l’admission attend qu’une place se libère.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:476"
+  ],
+  "count": 1
+ },
+ {
+  "key": "l’inscription au cours suit la validation du dossier",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:435"
+  ],
+  "count": 2
+ },
+ {
+  "key": "l’évaluation à froid trois mois plus tard.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:843"
+  ],
+  "count": 3
+ },
+ {
+  "key": "mais la session est complète",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:423"
+  ],
+  "count": 1
+ },
+ {
+  "key": "manque",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/ops.js:262 (approx.)",
+   "js/core/seed.js:30 (approx.)",
+   "js/modules/documents.js:404 (approx.)"
+  ],
+  "count": 8
+ },
+ {
+  "key": "minimum {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/core/seed.js:224 (approx.)",
+   "js/core/seed.js:681 (approx.)",
+   "js/core/seed.js:741 (approx.)"
+  ],
+  "count": 36
+ },
+ {
+  "key": "mixte",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 19
+ },
+ {
+  "key": "modalités d’évaluation",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:416"
+  ],
+  "count": 2
+ },
+ {
+  "key": "modification du plan",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:609"
+  ],
+  "count": 3
+ },
+ {
+  "key": "motivation",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:471"
+  ],
+  "count": 1
+ },
+ {
+  "key": "même capacité",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:184"
+  ],
+  "count": 4
+ },
+ {
+  "key": "même tarif et même équipe. Il ne reste qu’à choisir la date de début ; les participants ne sont pas repris.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:184"
+  ],
+  "count": 4
+ },
+ {
+  "key": "nadia.girard@",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "nette",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:855"
+  ],
+  "count": 3
+ },
+ {
+  "key": "non créé",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:694",
+   "js/modules/inscriptions.js:697"
+  ],
+  "count": 2
+ },
+ {
+  "key": "numéro",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:562"
+  ],
+  "count": 6
+ },
+ {
+  "key": "opportunité ouverte vise",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:941"
+  ],
+  "count": 1
+ },
+ {
+  "key": "opportunités ouvertes visent",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:941"
+  ],
+  "count": 1
+ },
+ {
+  "key": "par type et par état",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:807"
+  ],
+  "count": 7
+ },
+ {
+  "key": "partagée par le commercial",
+  "routes": [
+   "comptes"
+  ],
+  "sources": [
+   "js/modules/crm.js:170"
+  ],
+  "count": 3
+ },
+ {
+  "key": "participant a terminé",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:701"
+  ],
+  "count": 1
+ },
+ {
+  "key": "participants ayant terminé le parcours",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:830"
+  ],
+  "count": 2
+ },
+ {
+  "key": "participants ont terminé",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:701"
+  ],
+  "count": 1
+ },
+ {
+  "key": "particulier",
+  "routes": [
+   "documents",
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/documents.js:350"
+  ],
+  "count": 4
+ },
+ {
+  "key": "partira en signature dès réception.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:380"
+  ],
+  "count": 1
+ },
+ {
+  "key": "pas de doublon.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:222",
+   "js/modules/inscriptions.js:312"
+  ],
+  "count": 2
+ },
+ {
+  "key": "pas de délibération. Le certificat de réalisation et l’attestation de compétences sont délivrés à la clôture de la session.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:798"
+  ],
+  "count": 1
+ },
+ {
+  "key": "pas de présentation devant le jury.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:799"
+  ],
+  "count": 8
+ },
+ {
+  "key": "pas encore d’évaluation",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:497",
+   "js/modules/catalogue.js:946"
+  ],
+  "count": 21
+ },
+ {
+  "key": "passe à l’état « Terminée ». {0} participants passent à « Terminé » et rejoignent les anciens participants.",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "passent à l’état « Annulé »",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "personne ne ressaisit l’apprenant dans un autre outil.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:698 (approx.)"
+  ],
+  "count": 11
+ },
+ {
+  "key": "personne trouvée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:204"
+  ],
+  "count": 1
+ },
+ {
+  "key": "personnes trouvées",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:204"
+  ],
+  "count": 1
+ },
+ {
+  "key": "peut partir en signature.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:383",
+   "js/modules/inscriptions.js:464"
+  ],
+  "count": 1
+ },
+ {
+  "key": "pièce attendue",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:453"
+  ],
+  "count": 1
+ },
+ {
+  "key": "pièce manquante",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:380",
+   "js/modules/inscriptions.js:414"
+  ],
+  "count": 2
+ },
+ {
+  "key": "pièce à compléter",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:385"
+  ],
+  "count": 1
+ },
+ {
+  "key": "pièces attendues",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:453"
+  ],
+  "count": 1
+ },
+ {
+  "key": "pièces manquantes",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:380",
+   "js/modules/inscriptions.js:414"
+  ],
+  "count": 2
+ },
+ {
+  "key": "pièces réunies",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:444",
+   "js/modules/inscriptions.js:491"
+  ],
+  "count": 2
+ },
+ {
+  "key": "pièces à compléter",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:385"
+  ],
+  "count": 1
+ },
+ {
+  "key": "place libérée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:790"
+  ],
+  "count": 1
+ },
+ {
+  "key": "place occupée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:761"
+  ],
+  "count": 1
+ },
+ {
+  "key": "places occupées",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:761"
+  ],
+  "count": 1
+ },
+ {
+  "key": "planifiée et publiée",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:324"
+  ],
+  "count": 4
+ },
+ {
+  "key": "points de vigilance…",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:471"
+  ],
+  "count": 1
+ },
+ {
+  "key": "pour réinscrire la personne",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:768 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "première session à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:496"
+  ],
+  "count": 1
+ },
+ {
+  "key": "première séance dans {0} j",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 9
+ },
+ {
+  "key": "première séance le {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 10
+ },
+ {
+  "key": "première émission à la date prévue",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:724"
+  ],
+  "count": 1
+ },
+ {
+  "key": "preuve archivée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:920"
+  ],
+  "count": 19
+ },
+ {
+  "key": "prise en charge après accord de la commission paritaire",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:549"
+  ],
+  "count": 1
+ },
+ {
+  "key": "prise en charge sur agrément du plan de formation",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:550"
+  ],
+  "count": 1
+ },
+ {
+  "key": "prise en charge totale",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:173"
+  ],
+  "count": 1
+ },
+ {
+  "key": "prochain démarrage dans {0} j",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [],
+  "count": 5
+ },
+ {
+  "key": "prochaine action dépassée",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:110"
+  ],
+  "count": 4
+ },
+ {
+  "key": "prochaine séance dans {0} j",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 9
+ },
+ {
+  "key": "programme pas encore ouvert à Abidjan",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:401"
+  ],
+  "count": 1
+ },
+ {
+  "key": "programme sans sélection",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:444",
+   "js/modules/inscriptions.js:491",
+   "js/modules/inscriptions.js:707"
+  ],
+  "count": 3
+ },
+ {
+  "key": "programme sélectif",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:487"
+  ],
+  "count": 27
+ },
+ {
+  "key": "programmée le {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:389 (approx.)",
+   "js/modules/inscriptions.js:696 (approx.)",
+   "js/modules/plateforme.js:119 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "prononcée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:707"
+  ],
+  "count": 1
+ },
+ {
+  "key": "précisez la recherche.",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:214 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "prérequis et accès",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:501"
+  ],
+  "count": 3
+ },
+ {
+  "key": "publié à l’issue de la première session",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:373"
+  ],
+  "count": 3
+ },
+ {
+  "key": "publiés avec la fiche",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:375"
+  ],
+  "count": 3
+ },
+ {
+  "key": "puis le dossier d’inscription",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:103"
+  ],
+  "count": 4
+ },
+ {
+  "key": "puis validez.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:710"
+  ],
+  "count": 8
+ },
+ {
+  "key": "recevabilité et accompagnement",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:487"
+  ],
+  "count": 1
+ },
+ {
+  "key": "recommandation nette",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:378"
+  ],
+  "count": 3
+ },
+ {
+  "key": "remise de {0}",
+  "routes": [
+   "compte"
+  ],
+  "sources": [
+   "js/modules/crm.js:201"
+  ],
+  "count": 2
+ },
+ {
+  "key": "remplissage moyen {0}",
+  "routes": [
+   "programme"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "report envisagé",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:641"
+  ],
+  "count": 3
+ },
+ {
+  "key": "reprise par le site web",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:324"
+  ],
+  "count": 4
+ },
+ {
+  "key": "reste dû {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/docs.js:52 (approx.)",
+   "js/modules/facturation.js:132 (approx.)",
+   "js/modules/facturation.js:141 (approx.)"
+  ],
+  "count": 18
+ },
+ {
+  "key": "reste à encaisser et échéances prévues",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:875"
+  ],
+  "count": 4
+ },
+ {
+  "key": "rien n’est dû.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:753"
+  ],
+  "count": 3
+ },
+ {
+  "key": "rien à créer",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:720"
+  ],
+  "count": 1
+ },
+ {
+  "key": "rien à recréer",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:724"
+  ],
+  "count": 1
+ },
+ {
+  "key": "règle « Convention ou contrat signé »",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "règlement intérieur accepté",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "règlement par la Caisse des Dépôts.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:548"
+  ],
+  "count": 11
+ },
+ {
+  "key": "référente handicap",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:845",
+   "js/modules/inscriptions.js:846",
+   "js/modules/inscriptions.js:869"
+  ],
+  "count": 27
+ },
+ {
+  "key": "réponses jusqu’au {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:846 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "salles et intervenants libérés.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:637"
+  ],
+  "count": 2
+ },
+ {
+  "key": "sans ressaisie. Connecteur simulé dans cette démonstration.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:435"
+  ],
+  "count": 2
+ },
+ {
+  "key": "sans ressaisie. Pièces",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:121"
+  ],
+  "count": 13
+ },
+ {
+  "key": "se créent tout seuls.",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:103"
+  ],
+  "count": 4
+ },
+ {
+  "key": "selon la clause ci-dessous",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:774"
+  ],
+  "count": 3
+ },
+ {
+  "key": "selon la probabilité de chaque étape",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:108"
+  ],
+  "count": 4
+ },
+ {
+  "key": "selon le financeur.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:881"
+  ],
+  "count": 1
+ },
+ {
+  "key": "sera clos avec le statut « Annulé ». La note d’entretien est conservée au dossier. Aucune échéance n’a encore été créée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:510"
+  ],
+  "count": 1
+ },
+ {
+  "key": "sera ouvert au premier document",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:919"
+  ],
+  "count": 8
+ },
+ {
+  "key": "service fait déclaré sur Mon Compte Formation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:548"
+  ],
+  "count": 11
+ },
+ {
+  "key": "ses documents",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:548"
+  ],
+  "count": 6
+ },
+ {
+  "key": "ses séances",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:548"
+  ],
+  "count": 6
+ },
+ {
+  "key": "ses évaluations et ses factures. Le remplissage et le chiffre d’affaires se lisent sans export.",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:548"
+  ],
+  "count": 6
+ },
+ {
+  "key": "session annulée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:947"
+  ],
+  "count": 1
+ },
+ {
+  "key": "session complète",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:310",
+   "js/modules/inscriptions.js:423"
+  ],
+  "count": 2
+ },
+ {
+  "key": "session en cours",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:136"
+  ],
+  "count": 1
+ },
+ {
+  "key": "session terminée",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:136",
+   "js/modules/presences.js:457"
+  ],
+  "count": 3
+ },
+ {
+  "key": "sessions en cours et terminées",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:332"
+  ],
+  "count": 4
+ },
+ {
+  "key": "sessions en cours et à venir",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:556"
+  ],
+  "count": 6
+ },
+ {
+  "key": "seuil d’ouverture {0}",
+  "routes": [
+   "programme",
+   "sessions"
+  ],
+  "sources": [
+   "js/core/ops.js:233 (approx.)",
+   "js/modules/catalogue.js:555 (approx.)",
+   "js/modules/catalogue.js:565 (approx.)"
+  ],
+  "count": 7
+ },
+ {
+  "key": "seules les heures réalisées sont facturables",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:756"
+  ],
+  "count": 1
+ },
+ {
+  "key": "signé le {0} à {1} par {2}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/plateforme.js:826 (approx.)"
+  ],
+  "count": 14
+ },
+ {
+  "key": "signé sur téléphone ou en classe virtuelle.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:509"
+  ],
+  "count": 3
+ },
+ {
+  "key": "signée le {0} à {1} par Représentant de l’entreprise",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "sodelec-energie.example",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "soit le {0}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:824 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "soit {0} d’assiduité.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:391 (approx.)",
+   "js/modules/presences.js:195 (approx.)"
+  ],
+  "count": 7
+ },
+ {
+  "key": "soit {0} h sur {1} h",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "solde un mois avant la fin ; deux échéances au service fait pour les financeurs publics ou paritaires.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:405"
+  ],
+  "count": 3
+ },
+ {
+  "key": "sont retirées",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:637"
+  ],
+  "count": 1
+ },
+ {
+  "key": "sont retirées du planning",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "sont supprimées",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:635"
+  ],
+  "count": 1
+ },
+ {
+  "key": "sort",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [],
+  "count": 12
+ },
+ {
+  "key": "souleymane.yao@",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "sous le seuil d’ouverture à moins de {0} jours",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:555"
+  ],
+  "count": 6
+ },
+ {
+  "key": "subrogation de paiement",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:547"
+  ],
+  "count": 5
+ },
+ {
+  "key": "supports adaptés",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:416"
+  ],
+  "count": 2
+ },
+ {
+  "key": "sur {0} mois",
+  "routes": [
+   "catalogue",
+   "programme"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "séance créée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:264"
+  ],
+  "count": 1
+ },
+ {
+  "key": "séance reste",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:687"
+  ],
+  "count": 1
+ },
+ {
+  "key": "séance à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:637"
+  ],
+  "count": 1
+ },
+ {
+  "key": "séances restent",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:687"
+  ],
+  "count": 1
+ },
+ {
+  "key": "séances à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:637"
+  ],
+  "count": 1
+ },
+ {
+  "key": "tarif indicatif",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:401"
+  ],
+  "count": 1
+ },
+ {
+  "key": "tarif indicatif pour Abidjan",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:494"
+  ],
+  "count": 1
+ },
+ {
+  "key": "temps majoré",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:416"
+  ],
+  "count": 2
+ },
+ {
+  "key": "terminée il y a {0} j",
+  "routes": [
+   "session",
+   "sessions"
+  ],
+  "sources": [],
+  "count": 10
+ },
+ {
+  "key": "terminée le {0}",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "tous financements",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:330"
+  ],
+  "count": 4
+ },
+ {
+  "key": "tous les indicateurs conformes",
+  "routes": [],
+  "sources": [
+   "js/modules/cockpit.js:110"
+  ],
+  "count": 1
+ },
+ {
+  "key": "tous services confondus",
+  "routes": [
+   "contact",
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:953",
+   "js/modules/crm.js:234"
+  ],
+  "count": 7
+ },
+ {
+  "key": "tous sites confondus. Mise à jour du {0}.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:385 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "tout ce qui concerne cette personne",
+  "routes": [
+   "contact"
+  ],
+  "sources": [
+   "js/modules/crm.js:234"
+  ],
+  "count": 2
+ },
+ {
+  "key": "tout ce qui s’est passé",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:953"
+  ],
+  "count": 5
+ },
+ {
+  "key": "une fois la session terminée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:799"
+  ],
+  "count": 11
+ },
+ {
+  "key": "une fois l’inscription validée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:652"
+  ],
+  "count": 9
+ },
+ {
+  "key": "une nouvelle délibération peut être enregistrée.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:392"
+  ],
+  "count": 1
+ },
+ {
+  "key": "une seule fiche par programme",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:324"
+  ],
+  "count": 4
+ },
+ {
+  "key": "valable jusqu’au {0}",
+  "routes": [
+   "opportunite"
+  ],
+  "sources": [
+   "js/core/docs.js:106 (approx.)"
+  ],
+  "count": 9
+ },
+ {
+  "key": "validée le {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:389 (approx.)",
+   "js/modules/inscriptions.js:692 (approx.)",
+   "js/modules/plateforme.js:97 (approx.)"
+  ],
+  "count": 11
+ },
+ {
+  "key": "visent cette session",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "visibles dans la liste",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:99"
+  ],
+  "count": 2
+ },
+ {
+  "key": "visio",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "vous pouvez anticiper l’envoi.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:824 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "vous pouvez valider l’inscription.",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:437"
+  ],
+  "count": 1
+ },
+ {
+  "key": "yasmine.besson@",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "{0} TTC",
+  "routes": [
+   "programme"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "{0} absence justifiée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:827 (approx.)",
+   "js/modules/portails.js:809 (approx.)"
+  ],
+  "count": 18
+ },
+ {
+  "key": "{0} absence non justifiée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:945 (approx.)",
+   "js/modules/inscriptions.js:827 (approx.)",
+   "js/modules/portails.js:809 (approx.)"
+  ],
+  "count": 7
+ },
+ {
+  "key": "{0} absences non justifiées",
+  "routes": [
+   "dossier",
+   "session"
+  ],
+  "sources": [
+   "js/core/seed.js:721 (approx.)",
+   "js/modules/catalogue.js:945 (approx.)",
+   "js/modules/inscriptions.js:827 (approx.)"
+  ],
+  "count": 24
+ },
+ {
+  "key": "{0} apprenants en formation",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [],
+  "count": 5
+ },
+ {
+  "key": "{0} autres",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/core/app.js:111 (approx.)",
+   "js/modules/catalogue.js:820 (approx.)",
+   "js/modules/crm.js:49 (approx.)"
+  ],
+  "count": 2,
+  "glossaire": true
+ },
+ {
+  "key": "{0} autres documents dans la bibliothèque.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:820 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} autres résultats",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:214 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} certificats de réalisation et autant d’attestations de fin de formation ; diplômes après délibération du jury",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} confirmées",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:553 (approx.)"
+  ],
+  "count": 5
+ },
+ {
+  "key": "{0} convocations manquantes.",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "{0} demi-journées",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:297 (approx.)",
+   "js/modules/formateurs.js:455 (approx.)",
+   "js/modules/planning.js:211 (approx.)"
+  ],
+  "count": 6
+ },
+ {
+  "key": "{0} dernières séances sur {1}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:821 (approx.)"
+  ],
+  "count": 10
+ },
+ {
+  "key": "{0} des produits attendus",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:894 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "{0} diplômants ou certifiants",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:328 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} document",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/docs.js:158 (approx.)",
+   "js/core/docs.js:159 (approx.)",
+   "js/core/seed.js:703 (approx.)"
+  ],
+  "count": 11
+ },
+ {
+  "key": "{0} document classé dans",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "{0} documents classés dans",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 15
+ },
+ {
+  "key": "{0} documents en attente de signature",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "{0} dossier",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/core/app.js:201 (approx.)",
+   "js/core/app.js:202 (approx.)",
+   "js/core/ops.js:198 (approx.)"
+  ],
+  "count": 5
+ },
+ {
+  "key": "{0} dossiers",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/core/seed.js:772 (approx.)",
+   "js/core/seed.js:779 (approx.)",
+   "js/core/sel.js:330 (approx.)"
+  ],
+  "count": 7
+ },
+ {
+  "key": "{0} dossiers affichés pour cette sélection",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [],
+  "count": 5
+ },
+ {
+  "key": "{0} dossiers affichés sur {1}",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:142 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} dossiers en cours",
+  "routes": [
+   "inscriptions",
+   "session"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:243 (approx.)"
+  ],
+  "count": 20
+ },
+ {
+  "key": "{0} dossiers à finaliser à moins de {1} jours du démarrage.",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "{0} du parcours",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:191 (approx.)",
+   "js/modules/catalogue.js:255 (approx.)",
+   "js/modules/catalogue.js:735 (approx.)"
+  ],
+  "count": 7
+ },
+ {
+  "key": "{0} d’assiduité",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/sel.js:338 (approx.)",
+   "js/modules/inscriptions.js:391 (approx.)",
+   "js/modules/inscriptions.js:824 (approx.)"
+  ],
+  "count": 14
+ },
+ {
+  "key": "{0} en cours",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/core/docs.js:52 (approx.)",
+   "js/core/ops.js:243 (approx.)",
+   "js/core/sel.js:253 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} en cours de dossier",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:634 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} facture conservée",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:773 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} factures conservées",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:773 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} factures déjà émises",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:636 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} factures en retard",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/core/sel.js:203 (approx.)",
+   "js/modules/facturation.js:304 (approx.)"
+  ],
+  "count": 9
+ },
+ {
+  "key": "{0} financeur",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/rules.js:194 (approx.)",
+   "js/core/seed.js:721 (approx.)",
+   "js/modules/catalogue.js:405 (approx.)"
+  ],
+  "count": 10
+ },
+ {
+  "key": "{0} financeurs",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:405 (approx.)",
+   "js/modules/documents.js:347 (approx.)",
+   "js/modules/facturation.js:275 (approx.)"
+  ],
+  "count": 14
+ },
+ {
+  "key": "{0} h réalisées sur {1} h prévues à ce jour",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "{0} heures",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/core/docs.js:52 (approx.)",
+   "js/core/ops.js:374 (approx.)",
+   "js/core/seed.js:722 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} inscriptions",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:329 (approx.)",
+   "js/modules/catalogue.js:330 (approx.)",
+   "js/modules/catalogue.js:385 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} inscriptions au total",
+  "routes": [
+   "compte"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} journées",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:786 (approx.)",
+   "js/modules/catalogue.js:900 (approx.)",
+   "js/modules/formateurs.js:116 (approx.)"
+  ],
+  "count": 36
+ },
+ {
+  "key": "{0} journées sur {1}",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:786 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "{0} jours avant le démarrage",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:723"
+  ],
+  "count": 4
+ },
+ {
+  "key": "{0} jours consécutifs. Les journées sont posées en jours ouvrés",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} jours en moyenne entre la demande et l’entrée en formation",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:503 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} modules",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/documents.js:422 (approx.)",
+   "js/modules/portails.js:516 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} par jour",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:905 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "{0} pièces",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/app.js:202 (approx.)",
+   "js/core/docs.js:69 (approx.)",
+   "js/core/ops.js:262 (approx.)"
+  ],
+  "count": 26
+ },
+ {
+  "key": "{0} pièces attendues",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:453 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} pièces manquantes",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/seed.js:664 (approx.)",
+   "js/modules/inscriptions.js:380 (approx.)",
+   "js/modules/inscriptions.js:414 (approx.)"
+  ],
+  "count": 8
+ },
+ {
+  "key": "{0} pièces manquantes.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "{0} pièces sur {1}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:326 (approx.)",
+   "js/modules/inscriptions.js:363 (approx.)",
+   "js/modules/plateforme.js:95 (approx.)"
+  ],
+  "count": 8
+ },
+ {
+  "key": "{0} places libres",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 36
+ },
+ {
+  "key": "{0} places libres sur les sessions à venir",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [],
+  "count": 5
+ },
+ {
+  "key": "{0} places occupées dans cette vue",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 12
+ },
+ {
+  "key": "{0} places occupées sur {1}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:310 (approx.)",
+   "js/modules/inscriptions.js:351 (approx.)",
+   "js/modules/inscriptions.js:381 (approx.)"
+  ],
+  "count": 8
+ },
+ {
+  "key": "{0} places occupées sur {1} après l’abandon",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:310 (approx.)",
+   "js/modules/inscriptions.js:351 (approx.)",
+   "js/modules/inscriptions.js:381 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} places occupées sur {1} après l’annulation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:310 (approx.)",
+   "js/modules/inscriptions.js:351 (approx.)",
+   "js/modules/inscriptions.js:381 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} places restantes",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} pour {1}",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 26
+ },
+ {
+  "key": "{0} programme",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/core/ops.js:131 (approx.)",
+   "js/core/seed.js:33 (approx.)",
+   "js/core/seed.js:672 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} programmes",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/core/sel.js:331 (approx.)",
+   "js/core/sel.js:332 (approx.)",
+   "js/core/sel.js:342 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} questionnaire",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/core/docs.js:51 (approx.)",
+   "js/core/docs.js:77 (approx.)",
+   "js/modules/catalogue.js:355 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} retard",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/docs.js:96 (approx.)",
+   "js/core/rules.js:44 (approx.)",
+   "js/core/seed.js:731 (approx.)"
+  ],
+  "count": 18
+ },
+ {
+  "key": "{0} salariés",
+  "routes": [
+   "compte"
+  ],
+  "sources": [
+   "js/core/rules.js:218 (approx.)",
+   "js/modules/catalogue.js:194 (approx.)",
+   "js/modules/crm.js:213 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} session ouverte",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:459 (approx.)",
+   "js/modules/qualite.js:582 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} session ouverte aux inscriptions",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/qualite.js:582 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} sessions ouvertes",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/qualite.js:582 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} séances au planning",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:900 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "{0} séances à venir",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:637 (approx.)",
+   "js/modules/catalogue.js:940 (approx.)",
+   "js/modules/planning.js:297 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} transmise à la plateforme de facturation électronique",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/ops.js:536 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "{0} à ce jour",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/core/sel.js:256 (approx.)",
+   "js/modules/catalogue.js:381 (approx.)",
+   "js/modules/catalogue.js:419 (approx.)"
+  ],
+  "count": 10
+ },
+ {
+  "key": "{0} à générer",
+  "routes": [
+   "documents",
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/documents.js:280 (approx.)",
+   "js/modules/documents.js:281 (approx.)",
+   "js/modules/documents.js:291 (approx.)"
+  ],
+  "count": 10
+ },
+ {
+  "key": "{0} à l’inscription",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:405"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} à mi-parcours",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:405"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} échéance à émettre",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/facturation.js:291 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} échéances",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/ops.js:243 (approx.)",
+   "js/core/ops.js:396 (approx.)",
+   "js/modules/catalogue.js:405 (approx.)"
+  ],
+  "count": 18
+ },
+ {
+  "key": "{0} échéances pour {1}",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} échéances supprimées",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:771 (approx.)",
+   "js/modules/inscriptions.js:790 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} échéances à émettre",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/cockpit.js:104 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} éligibles au CPF",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:328 (approx.)",
+   "js/modules/catalogue.js:336 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} émargements",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/core/docs.js:69 (approx.)",
+   "js/modules/catalogue.js:382 (approx.)",
+   "js/modules/catalogue.js:385 (approx.)"
+  ],
+  "count": 17
+ },
+ {
+  "key": "{0} émargements numériques",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/core/docs.js:69 (approx.)",
+   "js/modules/catalogue.js:382 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "« Le groupe était riche",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "À définir",
+  "routes": [],
+  "sources": [
+   "js/modules/crm.js:145"
+  ],
+  "count": 1
+ },
+ {
+  "key": "À finaliser sous {0} jours",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:128"
+  ],
+  "count": 12
+ },
+ {
+  "key": "À la prochaine session programmée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:503"
+  ],
+  "count": 1
+ },
+ {
+  "key": "À relancer",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:110"
+  ],
+  "count": 4
+ },
+ {
+  "key": "À risque",
+  "routes": [
+   "sessions"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:555"
+  ],
+  "count": 6
+ },
+ {
+  "key": "À établir pour les {0} h réalisées avant l’abandon",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [],
+  "count": 6
+ },
+ {
+  "key": "Échanges",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:434"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Échéances non émises",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:687",
+   "js/modules/inscriptions.js:771"
+  ],
+  "count": 13
+ },
+ {
+  "key": "Échéancier",
+  "routes": [
+   "documents",
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:405",
+   "js/modules/documents.js:343"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Échéancier de facturation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:555",
+   "js/modules/inscriptions.js:566",
+   "js/modules/inscriptions.js:570",
+   "js/modules/inscriptions.js:697"
+  ],
+  "count": 25
+ },
+ {
+  "key": "Élargissez la recherche ou changez de statut dans l’entonnoir.",
+  "routes": [
+   "inscriptions"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:132"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Éligible au CPF",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:404"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Éligibles au CPF",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:336"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Émargement",
+  "routes": [
+   "dossier",
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:775",
+   "js/modules/inscriptions.js:819",
+   "js/modules/planning.js:467"
+  ],
+  "count": 23
+ },
+ {
+  "key": "Émargements",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:826",
+   "js/modules/plateforme.js:931"
+  ],
+  "count": 19
+ },
+ {
+  "key": "Émise le",
+  "routes": [
+   "compte"
+  ],
+  "sources": [
+   "js/modules/crm.js:211"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Équipe de la session désignée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:239"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Équipe pédagogique",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:443"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Établi à l’admission",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:555"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Étape",
+  "routes": [
+   "pipeline"
+  ],
+  "sources": [
+   "js/modules/crm.js:117",
+   "js/modules/plateforme.js:170"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Étude du dossier",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:458"
+  ],
+  "count": 20
+ },
+ {
+  "key": "Évaluation des acquis",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:508"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Évaluation et certification",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:507"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Évaluation à chaud en fin de session",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:511"
+  ],
+  "count": 3
+ },
+ {
+  "key": "à envoyer",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/documents.js:219",
+   "js/modules/documents.js:503",
+   "js/modules/documents.js:507",
+   "js/modules/inscriptions.js:389",
+   "js/modules/inscriptions.js:677"
+  ],
+  "count": 6
+ },
+ {
+  "key": "à envoyer.",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/documents.js:293 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "à l’issue de la formation",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:500"
+  ],
+  "count": 3
+ },
+ {
+  "key": "à régulariser par avoir depuis la facturation.",
+  "routes": [
+   "session"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "à régulariser par avoir ou à recouvrer depuis la facturation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:687"
+  ],
+  "count": 7
+ },
+ {
+  "key": "à réorienter vers une autre date.",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:638"
+  ],
+  "count": 2
+ },
+ {
+  "key": "à {0} participants",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/core/seed.js:674 (approx.)",
+   "js/core/seed.js:684 (approx.)",
+   "js/core/seed.js:741 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "à émettre {0}",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/core/ops.js:455 (approx.)",
+   "js/modules/catalogue.js:681 (approx.)",
+   "js/modules/catalogue.js:873 (approx.)"
+  ],
+  "count": 11
+ },
+ {
+  "key": "échéance commune",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:772"
+  ],
+  "count": 1
+ },
+ {
+  "key": "échéance groupée supprimée",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:656"
+  ],
+  "count": 1
+ },
+ {
+  "key": "échéance supprimée",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:771",
+   "js/modules/inscriptions.js:790"
+  ],
+  "count": 2
+ },
+ {
+  "key": "échéances",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:681"
+  ],
+  "count": 1
+ },
+ {
+  "key": "échéances communes",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:772"
+  ],
+  "count": 1
+ },
+ {
+  "key": "échéances groupées supprimées",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:656"
+  ],
+  "count": 1
+ },
+ {
+  "key": "échéances supprimées",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:771",
+   "js/modules/inscriptions.js:790"
+  ],
+  "count": 2
+ },
+ {
+  "key": "échéancier créé à la validation",
+  "routes": [
+   "dossier"
+  ],
+  "sources": [
+   "js/modules/inscriptions.js:931"
+  ],
+  "count": 9
+ },
+ {
+  "key": "échéancier et planning mis à jour.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:666"
+  ],
+  "count": 1
+ },
+ {
+  "key": "échéancier établi",
+  "routes": [],
+  "sources": [
+   "js/modules/inscriptions.js:587"
+  ],
+  "count": 1
+ },
+ {
+  "key": "éligible CPF",
+  "routes": [
+   "catalogue"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:295"
+  ],
+  "count": 1
+ },
+ {
+  "key": "études de cas et mises en situation.",
+  "routes": [],
+  "sources": [
+   "js/modules/catalogue.js:350"
+  ],
+  "count": 1
+ },
+ {
+  "key": "études de cas et soutenance devant un jury.",
+  "routes": [
+   "programme"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:354"
+  ],
+  "count": 3
+ },
+ {
+  "key": "évaluations",
+  "routes": [
+   "session"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:953"
+  ],
+  "count": 5
+ }
+]

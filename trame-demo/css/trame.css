@@ -34,9 +34,9 @@
   --radius-sm: 6px;
   --shadow-1: 0 1px 2px rgba(16, 26, 51, 0.06), 0 1px 1px rgba(16, 26, 51, 0.04);
   --shadow-2: 0 10px 30px rgba(16, 26, 51, 0.14), 0 2px 6px rgba(16, 26, 51, 0.08);
-  --font-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
-  --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC';
+  --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC';
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC';
   --rail-w: 236px;
 }
 :root[data-accent='emeraude'] { --accent: #0b7a63; --accent-ink: #075c4a; --accent-soft: #e0f3ee; }
@@ -226,6 +226,9 @@ button { font: inherit; color: inherit; }
 .seg { display: inline-flex; background: var(--neutral-soft); border-radius: 8px; padding: 2px; gap: 2px; }
 .seg button { border: 0; background: none; padding: 5px 11px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-2); cursor: pointer; white-space: nowrap; }
 .seg button.is-active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
+.lang-switch { flex: none; }
+.lang-switch button { padding: 3px 9px; font-size: 12px; letter-spacing: 0.02em; }
+.lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
 .tabs button { border: 0; background: none; padding: 9px 13px; font-weight: 600; font-size: 13.5px; color: var(--text-2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .tabs button:hover { color: var(--text); }

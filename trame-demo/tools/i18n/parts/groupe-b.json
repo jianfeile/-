@@ -1,0 +1,9549 @@
+[
+ {
+  "key": " annule la facture",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:449"
+  ],
+  "count": 2
+ },
+ {
+  "key": " et le délai de règlement court à partir d’aujourd’hui. Sont listées les échéances dont la date prévue tombe dans les {0} prochains jours.",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:202"
+  ],
+  "count": 2
+ },
+ {
+  "key": " lui est attribuée.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:60"
+  ],
+  "count": 1
+ },
+ {
+  "key": " peut réduire sa prise en charge au prorata des heures non suivies",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:193"
+  ],
+  "count": 2
+ },
+ {
+  "key": "(a signé",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:356"
+  ],
+  "count": 1
+ },
+ {
+  "key": "(en attente de synchronisation",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:338"
+  ],
+  "count": 1
+ },
+ {
+  "key": "({0} affichées",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:232"
+  ],
+  "count": 1
+ },
+ {
+  "key": "+ {0} j",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": ". Il a peut-être été créé avant une réinitialisation de la démonstration.",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": ". Les factures annulées par avoir et les échéances non émises sont exclues.",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:339"
+  ],
+  "count": 1
+ },
+ {
+  "key": ". Pour la démonstration",
+  "routes": [
+   "presences"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": ". Son acceptation est une pièce du dossier d’inscription.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:346"
+  ],
+  "count": 3
+ },
+ {
+  "key": ".ics",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:591"
+  ],
+  "count": 1
+ },
+ {
+  "key": ": jours fériés ou fermeture de l’établissement.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:241"
+  ],
+  "count": 1
+ },
+ {
+  "key": ": la facture est payée et lettrée.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:476"
+  ],
+  "count": 1
+ },
+ {
+  "key": ": le dossier de conformité est mis à jour.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:166"
+  ],
+  "count": 1
+ },
+ {
+  "key": "; chaque envoi est inscrit dans la piste d’audit du document et au fil du dossier.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:241"
+  ],
+  "count": 1
+ },
+ {
+  "key": "; un nouveau devis s’émet à tout moment depuis la fiche opportunité.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:341"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Absences",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:185",
+   "js/modules/presences.js:201"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Absences non justifiées",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:94"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Absences à traiter",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:214"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Absente",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:35"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Acceptation au dossier",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:346"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Action et dates",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:348"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Agendas et convocations mis à jour.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:158"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aller au {0}",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:105 (approx.)",
+   "js/modules/presences.js:107 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aménagements",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Animation à distance",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:332"
+  ],
+  "count": 184
+ },
+ {
+  "key": "Annuler la facture {0} par avoir ?",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:448 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Annuler par avoir",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:381"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Aperçu de la facture",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:393"
+  ],
+  "count": 15
+ },
+ {
+  "key": "Aperçu indisponible sur ce périmètre",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:467"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Appel du payeur à planifier",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:430"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Apprenant et fonction",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:342"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Apprenant qui tient le téléphone",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:353"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Apprenants attendus",
+  "routes": [
+   "documents",
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/documents.js:347",
+   "js/modules/presences.js:311"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Apprenants sous le seuil de {0}",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:192"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Après la formation",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:348",
+   "js/modules/documents.js:349",
+   "js/modules/documents.js:351",
+   "js/modules/documents.js:352"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Après émission",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:421"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Archivé avec sa preuve",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:505"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Assiduité des sessions en cours",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:178"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Ateliers d’écri ture du dossier LOCATION:Classe virtuelle Teams DESCRIPTION:Session {0}\\nFormateur",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Ateliers d’écriture du dossier {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/core/seed.js:242 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Attestation absente",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:35"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Attestation de vigilance",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:35",
+   "js/modules/formateurs.js:36",
+   "js/modules/formateurs.js:37",
+   "js/modules/formateurs.js:38",
+   "js/modules/formateurs.js:39"
+  ],
+  "count": 191
+ },
+ {
+  "key": "Attestation de vigilance renouvelée",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:170"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Attestation de vigilance valide jusqu’au {0}",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:300 (approx.)"
+  ],
+  "count": 61
+ },
+ {
+  "key": "Attestation de vigilance échue",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:300"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Attestation à renouveler",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:37",
+   "js/modules/formateurs.js:226"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Attestation échue",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:36"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Atteste que l’action a été réalisée et précise la durée effectivement suivie ; pièce justificative attendue par les OPCO et pour le CPF.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:348"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Au fil de l’eau",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:133"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Aucun apprenant attendu",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:367"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun apprenant de cette session n’a encore répondu au questionnaire.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:463"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun apprenant sous le seuil",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:195"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun autre formateur qualifié n’est disponible sur ce créneau.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:538"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun changement à enregistrer",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:485"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun conflit",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/cockpit.js:27",
+   "js/modules/formateurs.js:334",
+   "js/modules/planning.js:296",
+   "js/modules/planning.js:297"
+  ],
+  "count": 186
+ },
+ {
+  "key": "Aucun conflit ce mois-ci",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Aucun conflit cette semaine",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "Aucun conflit à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:384"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun document ne correspond",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:204"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun document ne porte la référence",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:537"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun document à envoyer",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:248"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun document émis",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:378"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun dossier de ce site ne permet d’illustrer ce modèle. Élargissez le périmètre dans la barre du haut.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:467"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun e-mail ne correspond",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:313"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun e-mail sur cette période",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:313"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun formateur ne correspond",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:230"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucun règlement reçu",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:426"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Aucune absence",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:122"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Aucune absence à traiter",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:147"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune connexion trop courte",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:548"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune convocation à générer pour cette session",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:291"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune créance ouverte",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:109"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune demi-journée animée en {0}",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:104 (approx.)"
+  ],
+  "count": 61
+ },
+ {
+  "key": "Aucune demi-journée animée sur la période",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:116"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune demi-journée animée sur la période.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:84"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune facture en attente de règlement",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:233"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune facture ne correspond aux filtres actuels.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:345"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune facture payée",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:233"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune facture émise",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:141",
+   "js/modules/facturation.js:280"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Aucune facture émise sur ce mois pour le périmètre choisi.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:342"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune inscription active sur cette session.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:367",
+   "js/modules/presences.js:319"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Aucune ligne de cet onglet ne correspond aux filtres",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:234"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune relance",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:430"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Aucune relance due aujourd’hui",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:207",
+   "js/modules/facturation.js:304"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Aucune relance à envoyer",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:238"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune référence de document n’a été indiquée.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:537"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune session en cours",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:252",
+   "js/modules/formateurs.js:437",
+   "js/modules/presences.js:181"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Aucune session n’est ouverte sur ce périmètre.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:181"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune session à venir sur ce périmètre.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:274"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune signature en attente.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:516"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune signature pour l’instant",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:122"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Aucune séance",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:248",
+   "js/modules/planning.js:278"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Aucune séance après cette date",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:107"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune séance avant cette date",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:105"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune séance ce jour",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:132"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune séance cette semaine",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:241"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune séance n’est programmée pour ce formateur.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:260"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Aucune séance passée",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:260"
+  ],
+  "count": 57
+ },
+ {
+  "key": "Aucune échéance sélectionnée",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:291"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Autres intervenants des sessions",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:223"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Avant la formation",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:341",
+   "js/modules/documents.js:342",
+   "js/modules/documents.js:343",
+   "js/modules/documents.js:344",
+   "js/modules/documents.js:345",
+   "js/modules/documents.js:346"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Avenant d’intervention",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:32"
+  ],
+  "count": 65
+ },
+ {
+  "key": "Avis",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:282"
+  ],
+  "count": 123
+ },
+ {
+  "key": "BEGIN:VCALENDAR VERSION:{0}.0 PRODID:-//Trame//Planning//FR CALSCALE:GREGORIAN METHOD:PUBLISH {1}:Planning",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Balance âgée",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:102"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Bibliothèque",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:526"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Bloquant",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:185"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Bonjour Karim,",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "CARON Antoine",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "CV manquant",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:30"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Cadrage et planification LOCATION:Studio {0}\\",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Cadrage et planification {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/core/seed.js:274 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Calculée sur la référence du document et l’horodatage de chaque étape",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:565"
+  ],
+  "count": 11
+ },
+ {
+  "key": "Calendrier",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:590"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Campus à réseau instable",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:358"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Carte bancaire",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:456",
+   "js/modules/portails.js:664"
+  ],
+  "count": 4,
+  "glossaire": true
+ },
+ {
+  "key": "Ce conflit est déjà levé",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:512"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Ce formateur n’existe pas",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:309"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Ce que voit l’apprenant",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:352"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Certifiée par le système national",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:421"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Cette facture a été annulée par avoir",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:390"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Cette facture a été réglée sans relance.",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:430"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Cette facture n’existe plus",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:376"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Cette solution n’est plus disponible",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:551"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Cette séance n’existe pas",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:396"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Champs de fusion",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:376"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Changer de date ou de créneau",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:532"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Chaque convocation est classée dans le dossier du participant et l’e-mail est tracé.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:293"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Chaque document part par e-mail à son destinataire",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:251"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Chaque déplacement de séance laisse ici sa trace",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:323"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Chaque facture émise est transmise au format structuré par l’intermédiaire d’une plateforme agréée pour la France",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:280"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Chemin copié",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:531"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Choisir",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:536",
+   "js/modules/planning.js:537"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Choisir un jour",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:109"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Choisissez une autre date",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:409"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Chèque",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:456"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Classe virtuelle",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:215",
+   "js/modules/planning.js:259",
+   "js/modules/portails.js:435",
+   "js/modules/presences.js:9"
+  ],
+  "count": 5,
+  "glossaire": true
+ },
+ {
+  "key": "Classement automatique",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:528"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Classé au dossier",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:508"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Cliquez sur un jour pour ouvrir sa semaine.",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:281"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Cliquez sur un jour travaillé pour le déclarer indisponible ou disponible.",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:151"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Clémence Caron\\n{0} participa nts attendus END:VEVENT BEGIN:VEVENT UID:{1} DTSTAMP:{2}T{3}Z DTSTART;TZID=Africa/Abidjan:{4}T{5} DTEND;TZID=Africa/Abidjan:{6}T{7} SUMMARY:Leadership et management d’équipe",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Clôture impossible",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:447"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Clôturer la feuille",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:370",
+   "js/modules/formateurs.js:395",
+   "js/modules/presences.js:401",
+   "js/modules/presences.js:452"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Clôturer la feuille ?",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:450"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Clôturer la feuille d’émargement ?",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:395"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Cochez au moins une échéance à émettre.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:291"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Cochez les échéances dont le service est rendu.",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:203"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Code affiché dans la salle",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:353"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Comptabilité clients",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:297"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Conduire le changement LOCATION:Salle Cocody\\",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Conduire le changement {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/core/seed.js:258 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Confirme la participation et donne les informations pratiques",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Conflit",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/cockpit.js:12",
+   "js/modules/formateurs.js:141",
+   "js/modules/formateurs.js:263",
+   "js/modules/planning.js:259"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Conflit résolu",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:156"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Conflit suivant",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:349"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Conflits",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:298",
+   "js/modules/planning.js:306"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Conflits de planning",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:334"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Conformité",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:239"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Conformité du dossier",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:323"
+  ],
+  "count": 184
+ },
+ {
+  "key": "Connexions importées",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:548"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Conseil en formation",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:297"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Consolidé en euros",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "Constaté d’avance",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:259"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Contrat",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:256"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Contrat conclu avec la personne qui finance elle-même sa formation",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:343"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Contrat conclu avec l’entreprise qui finance la formation de son salarié",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:342"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Contrat de prestation",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:32"
+  ],
+  "count": 62
+ },
+ {
+  "key": "Contrat de vacation",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:32"
+  ],
+  "count": 62
+ },
+ {
+  "key": "Contrat à signer",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:32"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Contrat à signer et {0} autre",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Convocation envoyé",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/plateforme.js:108 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Copie classée dans les e-mails envoyés",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:273"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Copier le calendrier",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:591"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Copier le chemin",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:531"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Copier le lien",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:353"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Copier le lien de partage",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:553"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Copier le relevé",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:118"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Copier le tableau",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:344"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Copier le texte",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:590"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Copier les écritures",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:341"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Copier l’adresse e-mail",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:317"
+  ],
+  "count": 184
+ },
+ {
+  "key": "Credit",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:310"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Créneau libre",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:411"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Curriculum vitae",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:30"
+  ],
+  "count": 187
+ },
+ {
+  "key": "Cycle Contrôle de gestion délivré",
+  "routes": [
+   "facture"
+  ],
+  "sources": [],
+  "count": 7
+ },
+ {
+  "key": "C’est le seul conflit à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:388"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Dans le même dossier",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:532"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Date de validité",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:341"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Date du règlement",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:461"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Date invalide",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:472",
+   "js/modules/facturation.js:473"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Date à préciser",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:414"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Dates et durée",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344",
+   "js/modules/documents.js:349"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Debit",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:310"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Demi-j.",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:236 (approx.)"
+  ],
+  "count": 124
+ },
+ {
+  "key": "Demi-j. à {0} j",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:236"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Demi-journée à {0}",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:95 (approx.)"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Demi-journées",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:116"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Demi-journées à {0} jours",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:320"
+  ],
+  "count": 184
+ },
+ {
+  "key": "Depuis {0}",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:927 (approx.)",
+   "js/modules/formateurs.js:232 (approx.)",
+   "js/modules/portails.js:288 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Dernier rappel",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:430"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Dernière séance",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:457"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Des signatures faites hors connexion ne sont pas encore synchronisées",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:446"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Destinataire externe",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:316"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Diplômes et justificatifs de qualification",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:31"
+  ],
+  "count": 187
+ },
+ {
+  "key": "Diplômes manquants",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:31"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Disponibilité rétablie",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:160"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Disponibilités",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:327",
+   "js/modules/plateforme.js:259"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Disponibilités sur quatre semaines",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:150"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Dispos",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:347"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Doctorate of Business Administrat…",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "Document généré à partir du modèle « Contrat de formation professionnelle »",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "Document généré à partir du modèle « Convention de formation »",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Document généré à partir du modèle « Convocation »",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Document introuvable",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:536",
+   "js/modules/documents.js:537"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Document signé archivé avec sa preuve de signature",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:521"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Dont en retard",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:139"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Dossier conforme",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:226",
+   "js/modules/formateurs.js:239"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Dossier de conformité",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:326"
+  ],
+  "count": 184
+ },
+ {
+  "key": "Dossier formateur",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:306"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Dossier {0}",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/core/rules.js:24 (approx.)",
+   "js/core/sel.js:248 (approx.)",
+   "js/core/sel.js:250 (approx.)"
+  ],
+  "count": 14,
+  "glossaire": true
+ },
+ {
+  "key": "Dossier à compléter",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:226"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Dossiers",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:749 (approx.)",
+   "js/modules/crm.js:150 (approx.)",
+   "js/modules/formateurs.js:220 (approx.)"
+  ],
+  "count": 11,
+  "glossaire": true
+ },
+ {
+  "key": "Dossiers à compléter",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:220"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Dossiers/{0}/BESSON Yasmine",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "Durée et modalité",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:345"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Durée insuffisante",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:377"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Durée suivie",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:348"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Délai moyen de paiement",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:94"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Délivré après la délibération du jury pour les parcours diplômants et certifiants ; dès la fin de la session pour les formations courtes.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:351"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Déléguer et responsabiliser LOCATION:Salle Cocody\\",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Déléguer et responsabiliser {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/core/seed.js:257 (approx.)",
+   "js/core/seed.js:258 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Déplacement impossible",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:484",
+   "js/modules/planning.js:494",
+   "js/modules/planning.js:501"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Déplacer la séance",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:413",
+   "js/modules/planning.js:418"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Déplacer malgré le conflit",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:413"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Désactivée",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:376"
+  ],
+  "count": 1
+ },
+ {
+  "key": "E-mail envoyé",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:329"
+  ],
+  "count": 1
+ },
+ {
+  "key": "E-mails liés",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:576"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Effacer",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/portails.js:451",
+   "js/modules/presences.js:340",
+   "js/modules/presences.js:388"
+  ],
+  "count": 3,
+  "glossaire": true
+ },
+ {
+  "key": "Elle est en lecture seule ; les heures réalisées sont à jour. Utilisez « Rouvrir » pour corriger une signature.",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:399"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Elle ne peut plus être modifiée.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:375"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Elle vous a été adressée",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:76"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Elles sont classées dans le dossier de chaque participant et restent à envoyer.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:293"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Empreinte d’intégrité",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:564"
+  ],
+  "count": 11
+ },
+ {
+  "key": "En dessous de {0} d’assiduité",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:193"
+  ],
+  "count": 2
+ },
+ {
+  "key": "En salle",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:259"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Enregistrer la justification",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:232"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Enregistrer la pièce reçue",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:184"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Enregistrer le règlement",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:463"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Enregistrer un règlement",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:381",
+   "js/modules/facturation.js:458"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Entité ivoirienne",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:113"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Entité émettrice",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:350"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Entrée ajoutée au fil de la session",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:457"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Entrée ajoutée au fil du dossier",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:242"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Envoyer aussitôt par e-mail aux participants. Sans cela",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:282"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Envoyer le document",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:252"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Envoyer le document généré",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:211"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Envoyer le document généré ?",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:250"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Envoyer le message",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:263"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Envoyer les {0} relances",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:211 (approx.)",
+   "js/modules/documents.js:242 (approx.)",
+   "js/modules/documents.js:252 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Envoyé aujourd’hui pour signature",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:555"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Envoyé aujourd’hui pour signature.",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Envoyé par e-mail",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:517",
+   "js/modules/documents.js:518"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Envoyé pour signature",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:503"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Envoyé pour signature électronique",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:517",
+   "js/modules/documents.js:518"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Envoyée vingt et un jours avant le démarrage à chaque inscription validée ; l’envoi peut être anticipé depuis l’onglet « Documents ».",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Ex. certificat transmis par e-mail",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:230"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Expertise",
+  "routes": [
+   "formateur",
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:233",
+   "js/modules/formateurs.js:332"
+  ],
+  "count": 186
+ },
+ {
+  "key": "Exporter la semaine",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:341",
+   "js/modules/planning.js:587"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Exporter la semaine {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:341 (approx.)",
+   "js/modules/planning.js:587 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Exports",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:73",
+   "js/modules/facturation.js:338"
+  ],
+  "count": 10
+ },
+ {
+  "key": "Facturation électronique",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:279"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Facture annulée par avoir",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:450"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Facture introuvable",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:376"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Facture soldée",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:476"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Facture électronique",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:421"
+  ],
+  "count": 15
+ },
+ {
+  "key": "Factures filtrées",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:342"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Facturé depuis {0}",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:89"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Faire signer le contrat",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:182"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Feedback et entretiens LOCATION:Salle Cocody\\",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Feedback et entretiens {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/core/seed.js:258 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Fermé",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:248",
+   "js/modules/planning.js:278"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Feuille clôturée",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:368",
+   "js/modules/formateurs.js:375",
+   "js/modules/formateurs.js:397",
+   "js/modules/planning.js:467",
+   "js/modules/presences.js:327",
+   "js/modules/presences.js:457"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Feuille clôturée et scellée.",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:399"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Feuille d’émargement clôturée",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:195",
+   "js/modules/planning.js:450"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Feuille d’émargement rouverte",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:466 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Feuille imprimable",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:401"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Feuille scellée et horodatée",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:457"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Feuille signée",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:388"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Feuille verrouillée",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:425",
+   "js/modules/presences.js:522"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Feuille à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:467"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Feuilles à clôturer",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:96"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Fiche détaillée du programme",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:345"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Fiche programme",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:436",
+   "js/modules/formateurs.js:443"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Fiches programme de mes sessions",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:434"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Fil de la session",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:409"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Format iCalendar",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:591"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Formateur en double",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:11"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Formateur indisponible",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:13"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Formateur indisponible ce jour-là",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:13"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Formateur introuvable",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:309"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Formateurs planifiés",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:308"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Formateurs écartés",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:539"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Formation et session",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:347"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Fusionné avec l’opportunité",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:434"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Glissez pour déplacer",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:259"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Grève ou incident de transport",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:11"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Génération",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:374"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Génération groupée depuis la bibliothèque de documents",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:160"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Généré et envoyé à la fin de la session pour chaque participant.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:348"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Généré à l’admission du dossier lorsqu’aucune entreprise ne finance",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:343"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Générée et envoyée à la fin de la session",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:349"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Générée à l’admission du dossier lorsqu’une entreprise finance",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:342"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Heures de formation",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:309"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Heures réalisées mises à jour",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:457"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Honoraires",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:348"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Honoraires de {0}",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:105 (approx.)",
+   "js/modules/formateurs.js:322 (approx.)"
+  ],
+  "count": 183
+ },
+ {
+  "key": "Honoraires des derniers mois",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:105"
+  ],
+  "count": 124
+ },
+ {
+  "key": "Hors connexion",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:331",
+   "js/modules/presences.js:358",
+   "js/modules/presences.js:359"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Idevise",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:310"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Il vous a été adressé",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:76"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Importer les connexions de la classe virtuelle",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:373"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Importer à nouveau les connexions",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:373"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Indiquez la date de la séance",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:482"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Indiquez la date de la séance.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:406"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Indispo.",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "Indisponibilité déclarée",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:157 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Indisponible",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:151",
+   "js/modules/planning.js:255"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Intervenant de la session",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:537"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Intervenant référencé",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:301"
+  ],
+  "count": 184
+ },
+ {
+  "key": "Intervenants actifs",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:217"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Intitulé et niveau",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:345"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Joint à la convocation ; l’acceptation en ligne par l’apprenant est tracée parmi les pièces du dossier.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:346"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Jour avec conflit",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:281"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Jour précédent",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:105"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Jour suivant",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:107"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Journal des ventes",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:316",
+   "js/modules/facturation.js:339",
+   "js/modules/plateforme.js:288",
+   "js/modules/plateforme.js:289"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Journée",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:214"
+  ],
+  "count": 6,
+  "glossaire": true
+ },
+ {
+  "key": "Jours programmés sur {0} jours",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:218"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Justifier",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:153"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Justifier une absence",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:227"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Justifié",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:10"
+  ],
+  "count": 5
+ },
+ {
+  "key": "La date d’un règlement reçu ne peut pas être dans le futur.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:472"
+  ],
+  "count": 1
+ },
+ {
+  "key": "La facture n’est pas encore échue.",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:430"
+  ],
+  "count": 2
+ },
+ {
+  "key": "La feuille est clôturée et aucune signature du formateur n’y figure. Rouvrez-la pour l’ajouter.",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:387"
+  ],
+  "count": 4
+ },
+ {
+  "key": "La présence est relevée dans le journal de connexion de la classe virtuelle",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:372"
+  ],
+  "count": 1
+ },
+ {
+  "key": "La relance sera possible à partir de demain.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:555"
+  ],
+  "count": 1
+ },
+ {
+  "key": "La règle d’automatisation « Facture en retard » est désactivée. Réactivez-la dans Automatisations.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:299"
+  ],
+  "count": 1
+ },
+ {
+  "key": "La signature n’est plus possible.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:484"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le corps enseignant",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:215"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Le document part par e-mail à son destinataire",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:251"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le détail par financeur apparaîtra à la première émission.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:141"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le fil du planning",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:323"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Le formateur certifie avoir dispensé la séance « Innovation",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Le formateur doit signer dans le cadre.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:523"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le formateur signera à partir du début de la séance.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:387"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le message est envoyé au contact formation de",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:260"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le premier règlement s’enregistre depuis le bouton en haut de la page.",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:426"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Le relevé se construit à partir des séances dont la feuille d’émargement est clôturée.",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:104"
+  ],
+  "count": 62
+ },
+ {
+  "key": "Le signataire",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:555"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Le suivi apparaît dès la première émission.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:280"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les apprenants n’ont pas laissé de remarque écrite.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:467"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les documents apparaissent ici dès qu’un dossier est admis.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:204"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les documents restent à signer ; les e-mails sont consultables dans l’onglet « E-mails envoyés ».",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:243"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les envois apparaîtront ici dès le premier document envoyé.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:313"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les factures soldées apparaissent ici.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:233"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les factures émises et non échues apparaissent ici.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:233"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les fiches programme de vos prochaines sessions apparaîtront ici.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:437"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les prochaines signatures resteront sur le téléphone.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:504"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les prochaines échéances apparaîtront ici dès qu’elles approchent de leur date.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:233"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les produits constatés d’avance se calculent pendant le déroulement des sessions.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:252"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les réponses aux questionnaires de fin de session apparaîtront ici",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:272"
+  ],
+  "count": 63
+ },
+ {
+  "key": "Les signatures gardées sur le téléphone ont été envoyées avec leur heure d’origine.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:515"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les séances animées apparaîtront ici.",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:260"
+  ],
+  "count": 57
+ },
+ {
+  "key": "Les séances concernées sont clôturées",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:528"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Les échéances prévues à l’inscription deviennent des factures quand le service est rendu",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:72"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Les états déjà saisis n’ont pas été modifiés.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:440"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Lieu et salle",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Lignes et dossiers",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:395"
+  ],
+  "count": 15
+ },
+ {
+  "key": "Lignes par apprenant",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:350"
+  ],
+  "count": 3
+ },
+ {
+  "key": "L’aperçu ne peut pas être reconstitué",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:498"
+  ],
+  "count": 1
+ },
+ {
+  "key": "L’apprenant le scanne avec son téléphone",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:353"
+  ],
+  "count": 4
+ },
+ {
+  "key": "L’échéancier se crée à la validation de l’inscription ; chaque échéance devient une facture numérotée à sa date et les soldes partent en fin de session.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:350"
+  ],
+  "count": 3
+ },
+ {
+  "key": "L’émargement de cette séance est terminé. Rouvrez la feuille côté équipe pour corriger une signature.",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:327"
+  ],
+  "count": 3
+ },
+ {
+  "key": "L’émargement s’ouvre le jour de la séance.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:485"
+  ],
+  "count": 1
+ },
+ {
+  "key": "L’émission suit le service fait.",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:202"
+  ],
+  "count": 2
+ },
+ {
+  "key": "MBA Digital et intelligence artif…",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "Maladie",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:11"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Manquants",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:31"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Masquer la feuille",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:408"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Message envoyé à l’employeur",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:273"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Mis à jour à chaque modification de la fiche du catalogue",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:345"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Mode de règlement",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:410",
+   "js/modules/facturation.js:462"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Mode de signature",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:347"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Mode hors connexion",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:504"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Modifiez la date",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:485"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Modifiez la recherche ou le domaine.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:313"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Modifiez la recherche ou les filtres pour élargir la liste.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:230"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Modules",
+  "routes": [
+   "documents",
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/documents.js:345",
+   "js/modules/documents.js:352",
+   "js/modules/formateurs.js:445"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Modèle",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:466 (approx.)",
+   "js/modules/documents.js:490 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Mois",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:344"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Mois du relevé",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:89"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Mois précédent",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:346"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Mois suivant",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:346"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Mon dossier administratif",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:433"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Montant TTC",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:327"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Montant invalide",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:470"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Montant reçu",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:460"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Montant supérieur au reste dû",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:471"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Montantdevise",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:310"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Montants consolidés en euros ; chaque entité garde sa devise.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:72"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Méthodes agiles LOCATION:Studio {0}\\",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Méthodes agiles {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/core/seed.js:274 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "NPS +{0}",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [],
+  "count": 122
+ },
+ {
+  "key": "Non",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:332"
+  ],
+  "count": 1,
+  "glossaire": true
+ },
+ {
+  "key": "Non exigée pour ce statut",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:39"
+  ],
+  "count": 126
+ },
+ {
+  "key": "Non traité",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:151"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Notes par module",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:352"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Notes sur {0}",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:352"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Obligation professionnelle",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:11"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Organisme et déclaration d’activité",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:342",
+   "js/modules/documents.js:343"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Organisme et représentant légal",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:348"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Oui",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:332"
+  ],
+  "count": 184,
+  "glossaire": true
+ },
+ {
+  "key": "Ouverte pour chaque séance planifiée",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:347"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Ouvrir la facture",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:293",
+   "js/modules/facturation.js:387"
+  ],
+  "count": 16
+ },
+ {
+  "key": "Ouvrir la feuille",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:408",
+   "js/modules/presences.js:122"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Ouvrir la semaine {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:272 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Ouvrir la session",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:469"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Ouvrir le dernier document émis",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:468"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Ouvrir le planning",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:159"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Par entité",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:159"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Par financeur",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:132"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Par le financeur",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:410"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Par session",
+  "routes": [
+   "formateur",
+   "presences"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:279",
+   "js/modules/presences.js:214"
+  ],
+  "count": 128
+ },
+ {
+  "key": "Parcours en cours",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:422"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Parcours sur mesure intra-entrepr…",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "Part des demi-journées de salle occupées",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:281"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Pas de séance aujourd’hui",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:420"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Pas de transmission structurée pour ce payeur",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:421"
+  ],
+  "count": 10
+ },
+ {
+  "key": "Pas encore d’évaluation",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:272",
+   "js/modules/formateurs.js:463"
+  ],
+  "count": 64
+ },
+ {
+  "key": "Passer en classe virtuelle",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:538"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Passées",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:257"
+  ],
+  "count": 184
+ },
+ {
+  "key": "Payeur et financement",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:350"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Payées",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:192"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Pendant la formation",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:347"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Personne n’est attendu",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:319"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Personne n’est marqué",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:447"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Piste d’audit",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:564"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Piste d’audit de la signature",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:564"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Pièce enregistrée",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:178"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Pièce jointe",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:318",
+   "js/modules/documents.js:332"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Planifiés cette semaine",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:222"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Planning de la semaine {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:559 (approx.)",
+   "js/modules/planning.js:599 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Plateau DESCRIPTION:Session {0}\\nFormateur",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Postures de leadership LOCATION:Salle Cocody\\",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Postures de leadership {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/core/seed.js:258 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Première journée et horaires",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Prestataire depuis {0}",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [],
+  "count": 61
+ },
+ {
+  "key": "Prestations de {0}",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/facturation.js:318 (approx.)",
+   "js/modules/formateurs.js:114 (approx.)",
+   "js/modules/plateforme.js:288 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Preuve de présence par demi-journée",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:347"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Prochain conflit le {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:296 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Prochaines sessions",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:345",
+   "js/modules/documents.js:400"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Produit acquis",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:258"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Produits constatés d’avance",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:249"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Programme et niveau",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:351",
+   "js/modules/documents.js:352"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Programme et objectifs",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:342",
+   "js/modules/documents.js:343",
+   "js/modules/documents.js:349"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Proposition chiffrée adressée au prospect",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:341"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Pré-inscription à Gestion de projet et agilité",
+  "routes": [
+   "facture"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "Précédentes",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:149"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Prélèvement",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:456"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Présence à distance",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:370"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Présences enregistrées",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:382"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Prévenir l’employeur",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:153",
+   "js/modules/presences.js:258"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Prévue",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:361"
+  ],
+  "count": 15
+ },
+ {
+  "key": "Raison familiale",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:11"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Rangé sans intervention dès sa création",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:529"
+  ],
+  "count": 11
+ },
+ {
+  "key": "Rappel",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:430"
+  ],
+  "count": 10
+ },
+ {
+  "key": "Rattachement",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:566"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Rechercher un apprenant",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:142"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Rechercher un formateur",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:222"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Relance de signature envoyée",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:517"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Relance non envoyée",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:299"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Relance n° {0} due aujourd’hui",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:207 (approx.)",
+   "js/modules/facturation.js:304 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Relance n° {0} envoyée pour {1}",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/core/ops.js:574 (approx.)",
+   "js/core/sel.js:281 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Relancer la signature en attente ?",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:240"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Relancer tout",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:207"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Relancer {0} signatures en attente ?",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:240 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Relancer à nouveau",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:381"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Relances",
+  "routes": [
+   "facturation",
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:227",
+   "js/modules/facturation.js:429"
+  ],
+  "count": 17
+ },
+ {
+  "key": "Relances automatiques à {0}",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:430"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Relancée",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:361"
+  ],
+  "count": 15
+ },
+ {
+  "key": "Relevé copié dans le presse-papiers",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:121"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Relevé d’honoraires",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:82",
+   "js/modules/formateurs.js:112",
+   "js/modules/formateurs.js:113",
+   "js/modules/formateurs.js:317",
+   "js/modules/formateurs.js:333"
+  ],
+  "count": 186
+ },
+ {
+  "key": "Remise à l’apprenant en fin de parcours",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:349"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Renouveler l’attestation de vigilance",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:183"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Renvoyer",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:552"
+  ],
+  "count": 4,
+  "glossaire": true
+ },
+ {
+  "key": "Replanifier dans le planning",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:150"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Reprend l’onglet « à émettre » et les filtres de l’écran",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Reste dû :",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:426",
+   "js/modules/facturation.js:459"
+  ],
+  "count": 12
+ },
+ {
+  "key": "Retard enregistré",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:335"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Retards",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:95",
+   "js/modules/presences.js:186"
+  ],
+  "count": 7
+ },
+ {
+  "key": "Retour aux documents",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:537"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Retour aux présences",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:396"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Retour à la facturation",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:376"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Retournez à la liste pour en choisir un autre.",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:309"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Retours",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:349"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Reçu et à jour",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:30"
+  ],
+  "count": 187
+ },
+ {
+  "key": "Reçus",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:31"
+  ],
+  "count": 187
+ },
+ {
+  "key": "Rien à marquer",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:438"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Rien à modifier",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:382"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Rien à émettre dans les {0} prochains jours",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:233"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Risques et pilotage LOCATION:Studio {0}\\",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Risques et pilotage {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/core/seed.js:274 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Rouvrez la feuille pour ajouter la signature du formateur.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:522"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Rouvrez la feuille pour modifier une présence.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:425"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Règle appliquée :",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:250"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Règlement partiel enregistré",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:476"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Règlements reçus",
+  "routes": [
+   "documents",
+   "facture"
+  ],
+  "sources": [
+   "js/modules/documents.js:350",
+   "js/modules/facturation.js:425"
+  ],
+  "count": 16
+ },
+ {
+  "key": "Règles applicables aux stagiaires",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:346"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Réglé",
+  "routes": [
+   "facturation",
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:226",
+   "js/modules/facturation.js:327",
+   "js/modules/facturation.js:419",
+   "js/modules/portails.js:856"
+  ],
+  "count": 24
+ },
+ {
+  "key": "Répartition des créances par ancienneté",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:105"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Réseau rétabli",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:515",
+   "js/modules/presences.js:516"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Réseau {0}G",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:359"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Résoudre",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:293",
+   "js/modules/planning.js:455"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Résultat de l’évaluation",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:349"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Saisie par l’équipe",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:9",
+   "js/modules/presences.js:300"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Saisissez un montant supérieur à zéro.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:470"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Salarié depuis {0}",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [],
+  "count": 61
+ },
+ {
+  "key": "Salle en double",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:10"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Salle la plus occupée",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:307"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Salle trop petite",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:12"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Salle trop petite pour le groupe",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:12"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Salles et formateurs sont disponibles sur toutes les séances à venir.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:297"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Salles écartées",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:539"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Sans transmission",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:275"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Sem.",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Semaine",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:344",
+   "js/modules/planning.js:347"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Semaine du {0}",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:146 (approx.)"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Semaine précédente",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:346"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Semaine suivante",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:346"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Semaine {0}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:146 (approx.)",
+   "js/modules/planning.js:344 (approx.)",
+   "js/modules/planning.js:346 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Session et dates",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:341"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Seules les séances dont la feuille d’émargement est clôturée sont comptées. Document de démonstration",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:116"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Seydou Konan\\n{0} participant s attendus END:VEVENT BEGIN:VEVENT UID:{1} DTSTAMP:{2}T{3}Z DTSTART;TZID=Africa/Abidjan:{4}T{5} DTEND;TZID=Africa/Abidjan:{6}T{7} SUMMARY:Leadership et management d’équipe",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Seydou Konan\\n{0} participant s attendus END:VEVENT BEGIN:VEVENT UID:{1} DTSTAMP:{2}T{3}Z DTSTART;TZID=Europe/Paris:{4}T{5} DTEND;TZID=Europe/Paris:{6}T{7} SUMMARY:Gestion de projet et agilité",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Seydou Konan\\n{0} participant s attendus END:VEVENT END:VCALENDAR",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Si une échéance vient d’être émise",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:376"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Signataires",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:342",
+   "js/modules/documents.js:343"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Signature du formateur",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:385",
+   "js/modules/presences.js:386",
+   "js/modules/presences.js:388"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Signature enregistrée",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:335"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Signature gardée sur le téléphone",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:494"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Signature manquante",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:488",
+   "js/modules/presences.js:523"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Signatures en attente",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:446"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Signatures horodatées",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:347"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Signer en tant que formateur",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:388"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Signer la feuille",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:369"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Signer mon contrat",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:182"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Signez dans le cadre",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:340"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Signez d’abord la feuille",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:392"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Signez la feuille avant de la clôturer",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:370"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Signé hors connexion",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:298"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Signé électroniquement par {0}",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:520 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Solution conseillée",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:536",
+   "js/modules/planning.js:537"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Sous {0}",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:187"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Stagiaire",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:343"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Statut passé à « Absence justifiée »",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:242"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Stratégie RSE et rapport de durab…",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "Suivantes",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:149"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Suivi",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:151"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Suivi ajouté au fil du dossier",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:273"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Séance animée",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:151"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Séance attestée par le formateur",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:527"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Séance déplacée",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:156"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Séance déplacée avec un conflit",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:156"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Séance et créneau",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:347"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Séance introuvable",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:396"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Séance manquée",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:150"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Séance programmée",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:151"
+  ],
+  "count": 185
+ },
+ {
+  "key": "Séance replanifiée",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:146",
+   "js/modules/planning.js:315"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Séance à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:485"
+  ],
+  "count": 1
+ },
+ {
+  "key": "TVA",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:401"
+  ],
+  "count": 14
+ },
+ {
+  "key": "TVA ou exonération",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:350"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Tableau des factures copié",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:353"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tablette",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:9"
+  ],
+  "count": 5
+ },
+ {
+  "key": "Tarif de l’entité",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:345"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Tarif journalier",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:332"
+  ],
+  "count": 184
+ },
+ {
+  "key": "Taux d’assiduité",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:93"
+  ],
+  "count": 6
+ },
+ {
+  "key": "Taux d’occupation",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:305"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Texte",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:589"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tiers payeurs",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:141"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Total HT",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:403"
+  ],
+  "count": 1,
+  "glossaire": true
+ },
+ {
+  "key": "Total consolidé en euros",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "Total et TVA",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:341"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Total à payer",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:418"
+  ],
+  "count": 15
+ },
+ {
+  "key": "Tous les apprenants des sessions en cours dépassent {0} d’assiduité.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:195"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tous les apprenants ont déjà un état de présence.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:438"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tous les apprenants ont signé",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:476"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tous les apprenants sont déjà présents.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:382"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tous les payeurs",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:185"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Tous les règlements sont à jour sur ce périmètre.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:233"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tous les statuts",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:225"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Tout le monde est présent",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:369"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Tout marquer présent",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:401"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Tout sélectionner",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:216"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Toute conformité",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:226"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Toutes les absences des {0} derniers jours sont justifiées. Rien à relancer.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:147"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Toutes les convocations sont à jour",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:274"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Toutes les entités",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:184"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Toutes les expertises",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:223"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Toutes les factures en retard ont déjà reçu la relance correspondant à leur ancienneté.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:304"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Toutes les factures émises sont réglées.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:109"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Toutes les sessions en cours",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:175"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Toutes mes sessions",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:458"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Tracez votre signature dans le cadre avant de valider.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:488"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Transmettre une attestation à jour",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:183"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Transmise à la plateforme agréée",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:421"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Transmises en France",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:273"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Type de payeur",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:327"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Un avoir du montant total",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:449"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Un justificatif a été reçu et classé au dossier",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:231"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Un règlement partiel est possible ; il ne peut pas dépasser le reste dû.",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:460"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Une facture par échéance et par financeur",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:350"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Une fois clôturée",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:396"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Une échéance prévue ne devient facture qu’à son émission",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:202"
+  ],
+  "count": 2
+ },
+ {
+  "key": "VAE Manager marketing et stratégi…",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "Vacataire depuis {0}",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [],
+  "count": 61
+ },
+ {
+  "key": "Version en vigueur",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:365"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Veuillez trouver ci-joint",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:81 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Voir ce conflit",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:296"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Voir la feuille",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:122"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Voir le dossier",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:202"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Voir le relevé",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:95"
+  ],
+  "count": 186
+ },
+ {
+  "key": "Voir les retards",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:103"
+  ],
+  "count": 8
+ },
+ {
+  "key": "Vos indisponibilités sont transmises au planning",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:453"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Votre dossier est complet",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:432"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Votre dossier n’est pas complet.",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:432"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Votre prochain créneau apparaîtra ici dès que le planning sera établi.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:423"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Vous intervenez",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:446"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Vous pourrez la rouvrir si besoin.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:451"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Vous pouvez maintenant la clôturer.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:388"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Yao Dosso\\n{0} participants a ttendus END:VEVENT BEGIN:VEVENT UID:{1} DTSTAMP:{2}T{3}Z DTSTART;TZID=Africa/Abidjan:{4}T{5} DTEND;TZID=Africa/Abidjan:{6}T{7} SUMMARY:Leadership et management d’équipe",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Yao Dosso\\n{0} participants a ttendus END:VEVENT BEGIN:VEVENT UID:{1} DTSTAMP:{2}T{3}Z DTSTART;TZID=Europe/Paris:{4}T{5} DTEND;TZID=Europe/Paris:{6}T{7} SUMMARY:VAE Manager marketing et stratégie commerciale",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "Zone de signature",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:340"
+  ],
+  "count": 1,
+  "glossaire": true
+ },
+ {
+  "key": "a signé",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:365 (approx.)",
+   "js/modules/presences.js:356 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "absence à traiter",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:142"
+  ],
+  "count": 1
+ },
+ {
+  "key": "absences signalées sans ressaisie.",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:216"
+  ],
+  "count": 6
+ },
+ {
+  "key": "absences à traiter",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:142"
+  ],
+  "count": 1
+ },
+ {
+  "key": "accessibilité et pièces jointes.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344"
+  ],
+  "count": 3
+ },
+ {
+  "key": "active",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:273"
+  ],
+  "count": 1
+ },
+ {
+  "key": "activité récente",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:133"
+  ],
+  "count": 2
+ },
+ {
+  "key": "appel du payeur après la troisième.",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:207"
+  ],
+  "count": 3
+ },
+ {
+  "key": "apprenant marqué présent",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:382"
+  ],
+  "count": 1
+ },
+ {
+  "key": "apprenant n’a pas signé",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:396"
+  ],
+  "count": 1
+ },
+ {
+  "key": "apprenants marqués présents",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:382"
+  ],
+  "count": 1
+ },
+ {
+  "key": "apprenants n’ont pas signé",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:396"
+  ],
+  "count": 1
+ },
+ {
+  "key": "articles L. {0}-{1} et R. {2}-{3} et suivants du Code du travail",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:346"
+  ],
+  "count": 3
+ },
+ {
+  "key": "articles L. {0}-{1} à L. {2}-{3}",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:343"
+  ],
+  "count": 3
+ },
+ {
+  "key": "attend toujours votre signature.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:76"
+  ],
+  "count": 1
+ },
+ {
+  "key": "au bénéfice de {0}",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/core/docs.js:45 (approx.)",
+   "js/modules/documents.js:558 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "au débit du compte client {0} et au crédit du compte de produits {1}",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:339"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucun double emploi",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:306"
+  ],
+  "count": 4
+ },
+ {
+  "key": "aucun émargement",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:95"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune application à installer.",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:353"
+  ],
+  "count": 4
+ },
+ {
+  "key": "aucune facture échue",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:92"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune formation n’y est planifiée.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:98"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune journée ouvrée",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:305"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune signature sur {0} jours",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:487"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune séance",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:562"
+  ],
+  "count": 2
+ },
+ {
+  "key": "aucune séance en salle sur la période",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:307"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aucune écriture ce mois-ci",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:341"
+  ],
+  "count": 1
+ },
+ {
+  "key": "aujourd’hui. Tous partent de la plateforme et restent attachés au dossier",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:310"
+  ],
+  "count": 1
+ },
+ {
+  "key": "autre session à venir est à jour",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:281"
+  ],
+  "count": 1
+ },
+ {
+  "key": "autres sessions à venir sont à jour",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:281"
+  ],
+  "count": 1
+ },
+ {
+  "key": "avant et après. Rien n’a encore été modifié.",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:323"
+  ],
+  "count": 3
+ },
+ {
+  "key": "avec les solutions libres pour le lever ; chaque déplacement met à jour les agendas et les convocations.",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:340"
+  ],
+  "count": 4
+ },
+ {
+  "key": "avec un code de vérification consultable en ligne sans compte.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:351"
+  ],
+  "count": 3
+ },
+ {
+  "key": "bibliothèque documentaire",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:505",
+   "js/modules/documents.js:508",
+   "js/modules/documents.js:528"
+  ],
+  "count": 14
+ },
+ {
+  "key": "ce formateur n’est réservé qu’une fois par créneau.",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:334"
+  ],
+  "count": 184
+ },
+ {
+  "key": "ce mois-ci",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:296"
+  ],
+  "count": 1
+ },
+ {
+  "key": "ce qui permet de vérifier que la preuve n’a pas été modifiée.",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:565"
+  ],
+  "count": 11
+ },
+ {
+  "key": "certificat médical",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:11"
+  ],
+  "count": 2
+ },
+ {
+  "key": "certificat ou attestation de compétences",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:351"
+  ],
+  "count": 3
+ },
+ {
+  "key": "certifiées par le système national",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:277"
+  ],
+  "count": 9
+ },
+ {
+  "key": "cette semaine",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:296"
+  ],
+  "count": 1
+ },
+ {
+  "key": "chaque entité facture dans sa devise",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:159"
+  ],
+  "count": 9
+ },
+ {
+  "key": "chaque option indique si elle est libre.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:409"
+  ],
+  "count": 1
+ },
+ {
+  "key": "charge programmée",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:215"
+  ],
+  "count": 2
+ },
+ {
+  "key": "choisissez une date à venir.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:108"
+  ],
+  "count": 1
+ },
+ {
+  "key": "classe virtuelle possible",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:332"
+  ],
+  "count": 184
+ },
+ {
+  "key": "cliquez pour le détail.",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:259"
+  ],
+  "count": 2
+ },
+ {
+  "key": "cliquez pour lire",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:576"
+  ],
+  "count": 12
+ },
+ {
+  "key": "contact",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344"
+  ],
+  "count": 3
+ },
+ {
+  "key": "contenu",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:345"
+  ],
+  "count": 3
+ },
+ {
+  "key": "contenu…",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:309"
+  ],
+  "count": 2
+ },
+ {
+  "key": "contrat ou attestation de vigilance",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:220"
+  ],
+  "count": 2
+ },
+ {
+  "key": "convocations générées",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:160",
+   "js/modules/documents.js:293"
+  ],
+  "count": 2
+ },
+ {
+  "key": "copie à {0}",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:517 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "corrections possibles jusqu’à la prochaine clôture",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:466"
+  ],
+  "count": 2
+ },
+ {
+  "key": "créances en euros",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "créances sur factures émises",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:91"
+  ],
+  "count": 9
+ },
+ {
+  "key": "c{0}ebc{1}bd{2}e{3}adea{4} {5}d{6}e{7} f{8}b{9}b{10}d{11} {12}f{13}a{14}c {15}ca{16} {17}a{18}",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "dates et lieu",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:342",
+   "js/modules/documents.js:343"
+  ],
+  "count": 4
+ },
+ {
+  "key": "de façon anonyme.",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:272"
+  ],
+  "count": 63
+ },
+ {
+  "key": "de l’émission au dernier règlement",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:94"
+  ],
+  "count": 9
+ },
+ {
+  "key": "demi-journée animée",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:297"
+  ],
+  "count": 1
+ },
+ {
+  "key": "demi-journées animées",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:297",
+   "js/modules/formateurs.js:455"
+  ],
+  "count": 4
+ },
+ {
+  "key": "des salles",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:278"
+  ],
+  "count": 1
+ },
+ {
+  "key": "devis émis",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:359"
+  ],
+  "count": 2
+ },
+ {
+  "key": "disponible",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/core/seed.js:27 (approx.)",
+   "js/modules/documents.js:467 (approx.)",
+   "js/modules/formateurs.js:151 (approx.)"
+  ],
+  "count": 185
+ },
+ {
+  "key": "document envoyé",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:253"
+  ],
+  "count": 1
+ },
+ {
+  "key": "document émis",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:358"
+  ],
+  "count": 1
+ },
+ {
+  "key": "documents envoyés",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:253"
+  ],
+  "count": 1
+ },
+ {
+  "key": "documents générés ?",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:250"
+  ],
+  "count": 1
+ },
+ {
+  "key": "documents émis",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:358"
+  ],
+  "count": 1
+ },
+ {
+  "key": "données du dossier {0}",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:516 (approx.)"
+  ],
+  "count": 11
+ },
+ {
+  "key": "données et IA » et la présence des apprenants signataires.",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "dont {0} h réalisées",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "dont échu",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:105"
+  ],
+  "count": 8
+ },
+ {
+  "key": "dossier conforme",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [],
+  "count": 183
+ },
+ {
+  "key": "dossier {0}",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/core/app.js:201 (approx.)",
+   "js/core/app.js:202 (approx.)",
+   "js/core/ops.js:198 (approx.)"
+  ],
+  "count": 14
+ },
+ {
+  "key": "dossiers de conformité",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:215"
+  ],
+  "count": 2
+ },
+ {
+  "key": "du facturé et",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:141"
+  ],
+  "count": 8
+ },
+ {
+  "key": "du reste dû. Ils règlent directement l’organisme par subrogation",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:141"
+  ],
+  "count": 8
+ },
+ {
+  "key": "durée de l’action et résultat de l’évaluation des acquis.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:349"
+  ],
+  "count": 3
+ },
+ {
+  "key": "débit {0} = crédit {1}",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:341 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "décision du jury et mention pour les parcours diplômants et certifiants.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:352"
+  ],
+  "count": 3
+ },
+ {
+  "key": "délai de rétractation et acompte plafonné à {0}.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:343"
+  ],
+  "count": 3
+ },
+ {
+  "key": "délibération à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:422"
+  ],
+  "count": 1
+ },
+ {
+  "key": "déplacement",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:323"
+  ],
+  "count": 1
+ },
+ {
+  "key": "désactivez « Hors connexion » avant de clôturer.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:446"
+  ],
+  "count": 1
+ },
+ {
+  "key": "d’après la session et le nom de l’apprenant ; emplacement synchronisé avec SharePoint et OneDrive.",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 11
+ },
+ {
+  "key": "elle a reçu son numéro définitif.",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:376"
+  ],
+  "count": 1
+ },
+ {
+  "key": "elle change à chaque envoi et à la signature",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:565"
+  ],
+  "count": 11
+ },
+ {
+  "key": "elle ne figure plus dans les créances ni dans le facturé.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:390"
+  ],
+  "count": 1
+ },
+ {
+  "key": "elle ne peut plus être déplacée.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:106"
+  ],
+  "count": 1
+ },
+ {
+  "key": "elle n’a pas encore de numéro de facture. L’émission suit le service fait ; à l’émission",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:391 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "elle reçoit alors un numéro",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:202"
+  ],
+  "count": 2
+ },
+ {
+  "key": "elle sort des créances et du facturé",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:449"
+  ],
+  "count": 2
+ },
+ {
+  "key": "elles se génèrent ici.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:273"
+  ],
+  "count": 1
+ },
+ {
+  "key": "en attente de synchronisation",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:298",
+   "js/modules/presences.js:314",
+   "js/modules/presences.js:331"
+  ],
+  "count": 1
+ },
+ {
+  "key": "en attente de synchronisation.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:360",
+   "js/modules/presences.js:494"
+  ],
+  "count": 1
+ },
+ {
+  "key": "en attente depuis aujourd’hui",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:504"
+  ],
+  "count": 5
+ },
+ {
+  "key": "en euros ou en francs CFA selon l’entité.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:350"
+  ],
+  "count": 3
+ },
+ {
+  "key": "en francs CFA",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/cockpit.js:34",
+   "js/modules/facturation.js:19"
+  ],
+  "count": 65
+ },
+ {
+  "key": "en même temps que le certificat de réalisation.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:349"
+  ],
+  "count": 3
+ },
+ {
+  "key": "en subrogation pour {0}",
+  "routes": [
+   "facture"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "entreprises et OPCO non encore transmises",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:274"
+  ],
+  "count": 9
+ },
+ {
+  "key": "envoyée au payeur",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:430"
+  ],
+  "count": 9
+ },
+ {
+  "key": "est confiée",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:447"
+  ],
+  "count": 1
+ },
+ {
+  "key": "est déjà passé",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:108"
+  ],
+  "count": 1
+ },
+ {
+  "key": "est un jour sans formation",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:99"
+  ],
+  "count": 1
+ },
+ {
+  "key": "et certifiée par le système national de facture électronique pour la Côte d’Ivoire. Le statut de transmission figure sur la fiche de chaque facture.",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:280"
+  ],
+  "count": 8
+ },
+ {
+  "key": "et de la TVA collectée quand l’entité y est assujettie",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:339"
+  ],
+  "count": 1
+ },
+ {
+  "key": "et le certificat de réalisation mentionne les heures effectives. Contactez l’apprenant et son employeur avant la fin de la session.",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:193"
+  ],
+  "count": 2
+ },
+ {
+  "key": "et l’opération est tracée au fil du dossier. Cette action est définitive.",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:449"
+  ],
+  "count": 2
+ },
+ {
+  "key": "et passe à l’état « Envoyé ». L’envoi est tracé au fil du dossier.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:251"
+  ],
+  "count": 1
+ },
+ {
+  "key": "et rattachée à votre dossier.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:335"
+  ],
+  "count": 1
+ },
+ {
+  "key": "euro",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:184"
+  ],
+  "count": 9
+ },
+ {
+  "key": "facturation en euros",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:113"
+  ],
+  "count": 3
+ },
+ {
+  "key": "facturation en francs CFA",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:113"
+  ],
+  "count": 3
+ },
+ {
+  "key": "factures émises cette année",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:89"
+  ],
+  "count": 9
+ },
+ {
+  "key": "facturé",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:132"
+  ],
+  "count": 9
+ },
+ {
+  "key": "facultatif",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/portails.js:598",
+   "js/modules/presences.js:230"
+  ],
+  "count": 3
+ },
+ {
+  "key": "faites signer les apprenants ou utilisez « Tout marquer présent » avant de clôturer la feuille.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:447"
+  ],
+  "count": 1
+ },
+ {
+  "key": "fermé",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:562"
+  ],
+  "count": 1
+ },
+ {
+  "key": "fermé cette semaine",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:209"
+  ],
+  "count": 1
+ },
+ {
+  "key": "feuille clôturée",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:455"
+  ],
+  "count": 3
+ },
+ {
+  "key": "feuille d’émargement",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:420"
+  ],
+  "count": 1
+ },
+ {
+  "key": "feuille scellée",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:361"
+  ],
+  "count": 1
+ },
+ {
+  "key": "feuille scellée à la clôture",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:216"
+  ],
+  "count": 6
+ },
+ {
+  "key": "feuilles clôturées",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:297"
+  ],
+  "count": 123
+ },
+ {
+  "key": "feuilles scellées",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:361"
+  ],
+  "count": 1
+ },
+ {
+  "key": "format structuré",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:273"
+  ],
+  "count": 9
+ },
+ {
+  "key": "formateurs et sessions sur un seul calendrier. Un double emploi est signalé dès qu’il apparaît",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:340"
+  ],
+  "count": 4
+ },
+ {
+  "key": "formation",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:341"
+  ],
+  "count": 3
+ },
+ {
+  "key": "franc CFA",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:184"
+  ],
+  "count": 9
+ },
+ {
+  "key": "horaires",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344"
+  ],
+  "count": 3
+ },
+ {
+  "key": "hors les murs",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:395"
+  ],
+  "count": 1
+ },
+ {
+  "key": "identité confirmée par un code à usage unique reçu par SMS",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:520"
+  ],
+  "count": 4
+ },
+ {
+  "key": "il est enregistré dans les e-mails envoyés sans quitter le navigateur.",
+  "routes": [
+   "presences"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "il n’y a plus rien à déplacer.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:528"
+  ],
+  "count": 1
+ },
+ {
+  "key": "il sera marqué absent",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:396"
+  ],
+  "count": 1
+ },
+ {
+  "key": "ils seront marqués absents",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:396"
+  ],
+  "count": 1
+ },
+ {
+  "key": "indisponible",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/documents.js:467 (approx.)",
+   "js/modules/formateurs.js:151 (approx.)",
+   "js/modules/planning.js:13 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "indisponible ce jour-là",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:401"
+  ],
+  "count": 1
+ },
+ {
+  "key": "jour férié ou fermeture de l’établissement",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:99"
+  ],
+  "count": 1
+ },
+ {
+  "key": "jour non travaillé",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:143"
+  ],
+  "count": 90
+ },
+ {
+  "key": "justificatif classé",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:240"
+  ],
+  "count": 1
+ },
+ {
+  "key": "justifié",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:314"
+  ],
+  "count": 1
+ },
+ {
+  "key": "la convocation et le site web reprennent toujours la même version.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:345"
+  ],
+  "count": 3
+ },
+ {
+  "key": "la convocation part d’elle-même vingt et un jours avant le démarrage. Cette action anticipe l’envoi pour les inscriptions déjà validées.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:273"
+  ],
+  "count": 2
+ },
+ {
+  "key": "la différence est une facture à établir.",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:250"
+  ],
+  "count": 8
+ },
+ {
+  "key": "la feuille est verrouillée",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:396"
+  ],
+  "count": 1
+ },
+ {
+  "key": "la salle et le formateur sont disponibles.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:411"
+  ],
+  "count": 1
+ },
+ {
+  "key": "la salle ou le formateur.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:485"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le créneau",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:485"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le dossier ou la session liés à ce document sont introuvables.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:498"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le délai de règlement de {0} jours court à partir du jour même.",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:391 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "le formateur",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:386"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le relevé est à zéro.",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:116"
+  ],
+  "count": 1
+ },
+ {
+  "key": "le signataire",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:520"
+  ],
+  "count": 1
+ },
+ {
+  "key": "les absences sont signalées aux financeurs et la séance compte dans vos honoraires.",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:396"
+  ],
+  "count": 1
+ },
+ {
+  "key": "les convocations ne partent plus seules",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:273"
+  ],
+  "count": 1
+ },
+ {
+  "key": "les convocations restent à l’état « Généré »",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:282"
+  ],
+  "count": 2
+ },
+ {
+  "key": "les signatures sont gardées sur ce téléphone",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:331"
+  ],
+  "count": 1
+ },
+ {
+  "key": "les signatures sont gardées sur le téléphone puis envoyées au retour du réseau.",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:358"
+  ],
+  "count": 4
+ },
+ {
+  "key": "lieu",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344"
+  ],
+  "count": 3
+ },
+ {
+  "key": "lisible par Outlook et les agendas en ligne.",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:591"
+  ],
+  "count": 1
+ },
+ {
+  "key": "l’équipe ne vous programmera pas sur ces jours.",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:453"
+  ],
+  "count": 3
+ },
+ {
+  "key": "l’équipe tranche.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:372"
+  ],
+  "count": 1
+ },
+ {
+  "key": "mais une séance est programmée",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:159"
+  ],
+  "count": 1
+ },
+ {
+  "key": "matin. L’absence passera en « Absence justifiée » et ne comptera plus comme absence non justifiée auprès du financeur.",
+  "routes": [
+   "presences"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "mention Bien",
+  "routes": [
+   "facture"
+  ],
+  "sources": [],
+  "count": 5
+ },
+ {
+  "key": "modalités d’évaluation et accessibilité. Jointe au devis et à la convocation.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:345"
+  ],
+  "count": 3
+ },
+ {
+  "key": "modifiez-les ou réinitialisez-les.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:234"
+  ],
+  "count": 1
+ },
+ {
+  "key": "mois affiché",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:298"
+  ],
+  "count": 2
+ },
+ {
+  "key": "montants hors taxes",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:249",
+   "js/modules/portails.js:871"
+  ],
+  "count": 10
+ },
+ {
+  "key": "montants à virgule décimale",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "month",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "moyenne générale",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:352"
+  ],
+  "count": 3
+ },
+ {
+  "key": "ne figure plus dans les créances.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:450"
+  ],
+  "count": 1
+ },
+ {
+  "key": "nombre de places",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:341"
+  ],
+  "count": 3
+ },
+ {
+  "key": "n’anime pas de classe virtuelle.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:113"
+  ],
+  "count": 1
+ },
+ {
+  "key": "objet",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:309"
+  ],
+  "count": 2
+ },
+ {
+  "key": "ou le calendrier dans un fichier à importer dans un agenda.",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:589"
+  ],
+  "count": 1
+ },
+ {
+  "key": "ouvrable dans un tableur.",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "ouvrir la semaine",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "par avoir ?",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:448"
+  ],
+  "count": 1
+ },
+ {
+  "key": "par la plateforme de facturation électronique pour les entreprises en France",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:202"
+  ],
+  "count": 2
+ },
+ {
+  "key": "part chez le payeur",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:202"
+  ],
+  "count": 2
+ },
+ {
+  "key": "participants",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/core/seed.js:674 (approx.)",
+   "js/core/seed.js:684 (approx.)",
+   "js/core/seed.js:741 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "particuliers et financeurs institutionnels",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:275"
+  ],
+  "count": 9
+ },
+ {
+  "key": "payeur",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:183"
+  ],
+  "count": 9
+ },
+ {
+  "key": "payées",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:336"
+  ],
+  "count": 1
+ },
+ {
+  "key": "pièce",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:220",
+   "js/modules/inscriptions.js:466"
+  ],
+  "count": 3
+ },
+ {
+  "key": "plateforme agréée",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:273"
+  ],
+  "count": 9
+ },
+ {
+  "key": "plus rien ne dort dans une boîte personnelle.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:310"
+  ],
+  "count": 1
+ },
+ {
+  "key": "première journée",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:344"
+  ],
+  "count": 3
+ },
+ {
+  "key": "prix et durée de validité.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:341"
+  ],
+  "count": 3
+ },
+ {
+  "key": "produit acquis = montant contractuel de la session × jours réalisés ÷ jours de la session. Produit constaté d’avance = montant facturé − produit acquis",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:250"
+  ],
+  "count": 8
+ },
+ {
+  "key": "présence marquée",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:548"
+  ],
+  "count": 1
+ },
+ {
+  "key": "présence relevée",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:547"
+  ],
+  "count": 1
+ },
+ {
+  "key": "présences marquées",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:548"
+  ],
+  "count": 1
+ },
+ {
+  "key": "présences relevées",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:547"
+  ],
+  "count": 1
+ },
+ {
+  "key": "présent",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:362",
+   "js/modules/presences.js:314",
+   "js/modules/presences.js:440"
+  ],
+  "count": 1
+ },
+ {
+  "key": "présentiel uniquement",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:332"
+  ],
+  "count": 1
+ },
+ {
+  "key": "prévue le {0}",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:687 (approx.)",
+   "js/modules/catalogue.js:928 (approx.)",
+   "js/modules/facturation.js:360 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "prêt",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:77"
+  ],
+  "count": 1
+ },
+ {
+  "key": "puis envoyé aussitôt pour signature électronique. La signature déclenche la suite.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:343"
+  ],
+  "count": 3
+ },
+ {
+  "key": "puis envoyée aussitôt pour signature électronique. La signature déclenche la suite.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:342"
+  ],
+  "count": 3
+ },
+ {
+  "key": "puis scellée à la clôture de la séance.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:347"
+  ],
+  "count": 3
+ },
+ {
+  "key": "puis suivent leur encaissement jusqu’au lettrage.",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:72"
+  ],
+  "count": 1
+ },
+ {
+  "key": "puis suivent leur encaissement jusqu’au lettrage. Montants consolidés en euros ; chaque entité garde sa devise.",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 8
+ },
+ {
+  "key": "quand",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:323",
+   "js/modules/plateforme.js:964"
+  ],
+  "count": 4
+ },
+ {
+  "key": "quand la facturation devance la formation. Si la formation a avancé plus vite que la facturation",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:250"
+  ],
+  "count": 8
+ },
+ {
+  "key": "quatre semaines",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:150 (approx.)"
+  ],
+  "count": 185
+ },
+ {
+  "key": "qui",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:323"
+  ],
+  "count": 3
+ },
+ {
+  "key": "relance due",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:207 (approx.)",
+   "js/modules/facturation.js:304 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "relances automatiques à {0}",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:207"
+  ],
+  "count": 3
+ },
+ {
+  "key": "remplaçants possibles",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:223"
+  ],
+  "count": 1
+ },
+ {
+  "key": "reste dû et retard",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:132"
+  ],
+  "count": 9
+ },
+ {
+  "key": "reste {0}",
+  "routes": [
+   "facture"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "rien à générer.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:281 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "règlement",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:425"
+  ],
+  "count": 1
+ },
+ {
+  "key": "résultat de jury",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:363"
+  ],
+  "count": 1
+ },
+ {
+  "key": "résultats de jury",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:363"
+  ],
+  "count": 1
+ },
+ {
+  "key": "salle en double",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "sans avance de l’apprenant ni de l’entreprise.",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:141"
+  ],
+  "count": 8
+ },
+ {
+  "key": "sans limite de salle",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:214"
+  ],
+  "count": 3
+ },
+ {
+  "key": "sans nom",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:285"
+  ],
+  "count": 122
+ },
+ {
+  "key": "satisfaction et honoraires.",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:215"
+  ],
+  "count": 2
+ },
+ {
+  "key": "semaine affichée",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:298"
+  ],
+  "count": 3
+ },
+ {
+  "key": "semaine {0} BEGIN:VEVENT UID:{1} DTSTAMP:{2}T{3}Z DTSTART;TZID=Africa/Abidjan:{4}T{5} DTEND;TZID=Africa/Abidjan:{6}T{7} SUMMARY:Leadership et management d’équipe",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "sessions auxquelles Romain intervient",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [],
+  "count": 61
+ },
+ {
+  "key": "sessions auxquelles Souleymane intervient",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [],
+  "count": 61
+ },
+ {
+  "key": "sessions en cours",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:249"
+  ],
+  "count": 9
+ },
+ {
+  "key": "signature ignorée",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:515"
+  ],
+  "count": 1
+ },
+ {
+  "key": "signature sur téléphone",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:216"
+  ],
+  "count": 6
+ },
+ {
+  "key": "signature synchronisée",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:515"
+  ],
+  "count": 1
+ },
+ {
+  "key": "signatures",
+  "routes": [
+   "emargement",
+   "presences"
+  ],
+  "sources": [
+   "js/modules/documents.js:211 (approx.)",
+   "js/modules/documents.js:240 (approx.)",
+   "js/modules/planning.js:450 (approx.)"
+  ],
+  "count": 5
+ },
+ {
+  "key": "signatures en attente ?",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:240"
+  ],
+  "count": 1
+ },
+ {
+  "key": "signatures ignorées",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:515"
+  ],
+  "count": 1
+ },
+ {
+  "key": "signatures synchronisées",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:515"
+  ],
+  "count": 1
+ },
+ {
+  "key": "signer en ligne depuis votre espace.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:77"
+  ],
+  "count": 1
+ },
+ {
+  "key": "signer en ligne en quelques instants depuis votre espace",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:76"
+  ],
+  "count": 1
+ },
+ {
+  "key": "signée sur téléphone",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:347"
+  ],
+  "count": 3
+ },
+ {
+  "key": "simulation sur téléphone",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:352"
+  ],
+  "count": 5
+ },
+ {
+  "key": "soit {0} la demi-journée",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:114 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "son destinataire",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:261",
+   "js/modules/documents.js:517"
+  ],
+  "count": 2
+ },
+ {
+  "key": "sont confiées",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:447"
+  ],
+  "count": 1
+ },
+ {
+  "key": "suivi de la transmission des factures émises",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:279"
+  ],
+  "count": 9
+ },
+ {
+  "key": "sur ce créneau.",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:538"
+  ],
+  "count": 1
+ },
+ {
+  "key": "sur le périmètre affiché. Copiez le texte dans un message",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:589"
+  ],
+  "count": 1
+ },
+ {
+  "key": "sur tablette ou en classe virtuelle ; exigée par les financeurs.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:347"
+  ],
+  "count": 3
+ },
+ {
+  "key": "sur {0} jours",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/cockpit.js:106",
+   "js/modules/documents.js:487",
+   "js/modules/presences.js:94",
+   "js/modules/qualite.js:595"
+  ],
+  "count": 5,
+  "glossaire": true
+ },
+ {
+  "key": "sur {0} référencés",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:217 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "séance programmée",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:150"
+  ],
+  "count": 1
+ },
+ {
+  "key": "séances",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:278"
+  ],
+  "count": 2
+ },
+ {
+  "key": "séances passées non scellées",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:96"
+  ],
+  "count": 6
+ },
+ {
+  "key": "séances programmées",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:150"
+  ],
+  "count": 1
+ },
+ {
+  "key": "séances sur {0} jours glissants",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:217"
+  ],
+  "count": 1
+ },
+ {
+  "key": "tableau",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:342"
+  ],
+  "count": 1
+ },
+ {
+  "key": "tarif journalier {0}",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [],
+  "count": 185
+ },
+ {
+  "key": "tel qu’il est envoyé et archivé",
+  "routes": [
+   "document"
+  ],
+  "sources": [
+   "js/modules/documents.js:562"
+  ],
+  "count": 12
+ },
+ {
+  "key": "titre délivré",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:362"
+  ],
+  "count": 1
+ },
+ {
+  "key": "titres délivrés",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:362"
+  ],
+  "count": 1
+ },
+ {
+  "key": "tombe un week-end",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:98"
+  ],
+  "count": 1
+ },
+ {
+  "key": "tous les dossiers sont conformes",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:220"
+  ],
+  "count": 1
+ },
+ {
+  "key": "tous rattachés à un dossier",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:488"
+  ],
+  "count": 1
+ },
+ {
+  "key": "toutes les séances passées sont scellées",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:96"
+  ],
+  "count": 1
+ },
+ {
+  "key": "un autre créneau",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:409"
+  ],
+  "count": 1
+ },
+ {
+  "key": "un financeur",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:193"
+  ],
+  "count": 2
+ },
+ {
+  "key": "une autre salle ou un autre formateur",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:409"
+  ],
+  "count": 1
+ },
+ {
+  "key": "une expertise…",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:222"
+  ],
+  "count": 2
+ },
+ {
+  "key": "une écriture par facture émise",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:339"
+  ],
+  "count": 1
+ },
+ {
+  "key": "votre signature confirme l’inscription.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:76"
+  ],
+  "count": 1
+ },
+ {
+  "key": "votre signature est conservée sur ce téléphone et sera envoyée dès le retour du réseau.",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:335"
+  ],
+  "count": 1
+ },
+ {
+  "key": "vous pouvez intervenir sans autre démarche.",
+  "routes": [
+   "espace-formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:432"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} absences à traiter sur les {1} derniers jours",
+  "routes": [
+   "presences"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "{0} absent",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/core/ops.js:371 (approx.)",
+   "js/modules/formateurs.js:35 (approx.)",
+   "js/modules/formateurs.js:371 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} apprenant",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/core/app.js:29 (approx.)",
+   "js/core/app.js:205 (approx.)",
+   "js/core/docs.js:129 (approx.)"
+  ],
+  "count": 1,
+  "glossaire": true
+ },
+ {
+  "key": "{0} autres sessions à venir sont à jour",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:281 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} demi-journée animées",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [],
+  "count": 61
+ },
+ {
+  "key": "{0} demi-journées animées",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:297 (approx.)",
+   "js/modules/formateurs.js:455 (approx.)"
+  ],
+  "count": 122
+ },
+ {
+  "key": "{0} demi-journées animées en {1}",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [],
+  "count": 122
+ },
+ {
+  "key": "{0} demi-journées de salle sur {1}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:305 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} demi-journées occupées sur {1}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:211 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} demi-journées sur {1}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "{0} demi-journées à animer",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} des émargements",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:95 (approx.)"
+  ],
+  "count": 5
+ },
+ {
+  "key": "{0} devis émis",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:359 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} documents émis",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:358 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} du total facturé",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:90 (approx.)"
+  ],
+  "count": 8
+ },
+ {
+  "key": "{0} d’occupation",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:305 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} envoyée",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/core/ops.js:284 (approx.)",
+   "js/core/ops.js:434 (approx.)",
+   "js/core/ops.js:437 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} envoyées",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/core/sel.js:335 (approx.)",
+   "js/modules/catalogue.js:613 (approx.)",
+   "js/modules/catalogue.js:614 (approx.)"
+  ],
+  "count": 6
+ },
+ {
+  "key": "{0} et {1} jours après l’échéance",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:430"
+  ],
+  "count": 9
+ },
+ {
+  "key": "{0} et {1} jours de retard",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:207"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} factures échues",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:92 (approx.)",
+   "js/modules/portails.js:253 (approx.)"
+  ],
+  "count": 8
+ },
+ {
+  "key": "{0} factures émises",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/core/ops.js:455 (approx.)",
+   "js/modules/documents.js:360 (approx.)",
+   "js/modules/facturation.js:89 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} feuilles scellées",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:361 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} feuilles à clôturer",
+  "routes": [
+   "presences"
+  ],
+  "sources": [],
+  "count": 5
+ },
+ {
+  "key": "{0} fiches programme",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/core/sel.js:327 (approx.)",
+   "js/modules/formateurs.js:437 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} formateurs",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [
+   "js/core/seed.js:684 (approx.)",
+   "js/core/seed.js:770 (approx.)",
+   "js/modules/planning.js:297 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} h de formation LUNDI {1} DÉCEMBRE {2} {3}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} inscrits à cette séance",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:311 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "{0} jours de retard",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:116 (approx.)",
+   "js/modules/facturation.js:207 (approx.)",
+   "js/modules/facturation.js:415 (approx.)"
+  ],
+  "count": 9
+ },
+ {
+  "key": "{0} jours à animer",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:320 (approx.)"
+  ],
+  "count": 183
+ },
+ {
+  "key": "{0} justifié",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/core/rules.js:58 (approx.)",
+   "js/core/seed.js:721 (approx.)",
+   "js/core/sel.js:260 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "{0} ligne",
+  "routes": [
+   "facture"
+  ],
+  "sources": [],
+  "count": 14
+ },
+ {
+  "key": "{0} lignes. Séparateur point-virgule",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} n’a pas encore signé. La relance sera possible à partir de demain.",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "{0} participants JEUDI {1} DÉCEMBRE {2} {3}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} participants MARDI {1} DÉCEMBRE {2} {3}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} participants MERCREDI {1} DÉCEMBRE {2} {3}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} participants VENDREDI {1} DÉCEMBRE {2}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} participants {1}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/core/seed.js:674 (approx.)",
+   "js/core/seed.js:684 (approx.)",
+   "js/core/seed.js:741 (approx.)"
+  ],
+  "count": 1
+ },
+ {
+  "key": "{0} pers.",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "{0} pièces sur {1} en règle",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:326 (approx.)",
+   "js/modules/inscriptions.js:363 (approx.)",
+   "js/modules/plateforme.js:95 (approx.)"
+  ],
+  "count": 183
+ },
+ {
+  "key": "{0} présents",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/core/ops.js:351 (approx.)",
+   "js/modules/formateurs.js:382 (approx.)",
+   "js/modules/plateforme.js:116 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "{0} relance",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/core/app.js:206 (approx.)",
+   "js/core/seed.js:733 (approx.)",
+   "js/core/seed.js:734 (approx.)"
+  ],
+  "count": 3
+ },
+ {
+  "key": "{0} relances",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/core/app.js:206 (approx.)",
+   "js/modules/documents.js:243 (approx.)",
+   "js/modules/facturation.js:207 (approx.)"
+  ],
+  "count": 6
+ },
+ {
+  "key": "{0} relances dues",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "{0} règlement",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/core/docs.js:48 (approx.)",
+   "js/core/ops.js:283 (approx.)",
+   "js/core/sel.js:335 (approx.)"
+  ],
+  "count": 6
+ },
+ {
+  "key": "{0} réglé",
+  "routes": [
+   "facture"
+  ],
+  "sources": [],
+  "count": 12
+ },
+ {
+  "key": "{0} résultats de jury",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:363 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} séances du {1}",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} titres délivrés",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:362 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} {1} participants attendus",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/qualite.js:209 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "{0} {1} participants attendus pour {2} places",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 2
+ },
+ {
+  "key": "{0} {1}e DESCRIPTION:Session {2}\\nFormateur",
+  "routes": [
+   "planning"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0} émargements depuis l’ouverture des sessions",
+  "routes": [
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:93 (approx.)"
+  ],
+  "count": 5
+ },
+ {
+  "key": "{0} évaluation",
+  "routes": [
+   "formateur"
+  ],
+  "sources": [
+   "js/core/docs.js:76 (approx.)",
+   "js/core/docs.js:77 (approx.)",
+   "js/core/rules.js:198 (approx.)"
+  ],
+  "count": 61
+ },
+ {
+  "key": "{0} évaluations des apprenants",
+  "routes": [
+   "formateurs"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0}befd{1}bd aa{2}ae {3}b{4} c{5}cb{6}bec {7}d{8} {9}a{10}f{11} e{12}cf{13}f c{14}d{15}",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 1
+ },
+ {
+  "key": "{0}e{1}ba{2}a{3} f{4}ca{5} fd{6}d{7} a{8} {9}c{10}c{11}c f{12} {13}ca{14}",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 3
+ },
+ {
+  "key": "{0}fca{1} {2}b{3}c{4}a a{5}c{6}a{7} {8}a{9}de{10}ed{11} c{12}a{13}a a{14}b{15}be {16}dbfec{17}",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 4
+ },
+ {
+  "key": "« en retard » si la connexion a eu lieu plus de {0} minutes après le début. En dessous",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:372"
+  ],
+  "count": 1
+ },
+ {
+  "key": "« présent » à partir de {0} de la durée",
+  "routes": [],
+  "sources": [
+   "js/modules/presences.js:372"
+  ],
+  "count": 1
+ },
+ {
+  "key": "À clôturer",
+  "routes": [
+   "emargement",
+   "presences"
+  ],
+  "sources": [
+   "js/modules/catalogue.js:778",
+   "js/modules/presences.js:37"
+  ],
+  "count": 4,
+  "glossaire": true
+ },
+ {
+  "key": "À distance et hors les murs",
+  "routes": [
+   "planning"
+  ],
+  "sources": [
+   "js/modules/planning.js:214"
+  ],
+  "count": 3
+ },
+ {
+  "key": "À facturer",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:260"
+  ],
+  "count": 9
+ },
+ {
+  "key": "À la demande.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:371"
+  ],
+  "count": 1
+ },
+ {
+  "key": "À rattraper",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:420"
+  ],
+  "count": 1
+ },
+ {
+  "key": "À renouveler avant toute nouvelle intervention",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:300"
+  ],
+  "count": 1
+ },
+ {
+  "key": "À titre individuel",
+  "routes": [
+   "emargement",
+   "presences"
+  ],
+  "sources": [
+   "js/modules/presences.js:27"
+  ],
+  "count": 9
+ },
+ {
+  "key": "À émarger",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:408",
+   "js/modules/formateurs.js:421"
+  ],
+  "count": 1
+ },
+ {
+  "key": "À émettre",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:170",
+   "js/modules/facturation.js:192"
+  ],
+  "count": 10
+ },
+ {
+  "key": "À émettre sous {0} jours",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:93"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Échéance aujourd’hui",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:37"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Échéance prévue au {0}",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:391 (approx.)"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Échéancier par financeur",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:342"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Écritures comptables copiées",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:352"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Écritures comptables du mois",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:339"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Émarger",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:265"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Émettre la facture",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:380"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Émettre la sélection",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:203"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Émettre l’avoir",
+  "routes": [
+   "facture"
+  ],
+  "sources": [
+   "js/modules/facturation.js:448"
+  ],
+  "count": 2
+ },
+ {
+  "key": "Émises en Côte d’Ivoire",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:277"
+  ],
+  "count": 9
+ },
+ {
+  "key": "Établi après la délibération du jury",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:352"
+  ],
+  "count": 3
+ },
+ {
+  "key": "Établi le {0}",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/documents.js:423 (approx.)",
+   "js/modules/formateurs.js:113 (approx.)",
+   "js/modules/plateforme.js:817 (approx.)"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Établissement fermé cette semaine",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:241"
+  ],
+  "count": 1
+ },
+ {
+  "key": "État de présence",
+  "routes": [
+   "emargement"
+  ],
+  "sources": [
+   "js/modules/presences.js:292",
+   "js/modules/presences.js:316"
+  ],
+  "count": 4
+ },
+ {
+  "key": "Évaluations de la session",
+  "routes": [],
+  "sources": [
+   "js/modules/formateurs.js:466"
+  ],
+  "count": 1
+ },
+ {
+  "key": "Évaluations des apprenants",
+  "routes": [
+   "espace-formateur",
+   "formateur"
+  ],
+  "sources": [
+   "js/modules/formateurs.js:272",
+   "js/modules/formateurs.js:277",
+   "js/modules/formateurs.js:463"
+  ],
+  "count": 187
+ },
+ {
+  "key": "à lever sur la période",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:306"
+  ],
+  "count": 1
+ },
+ {
+  "key": "à partir des résultats arrêtés par le responsable pédagogique.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:352"
+  ],
+  "count": 3
+ },
+ {
+  "key": "à relire avant envoi",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:160"
+  ],
+  "count": 1
+ },
+ {
+  "key": "à relire avant envoi.",
+  "routes": [
+   "documents"
+  ],
+  "sources": [
+   "js/modules/documents.js:282"
+  ],
+  "count": 2
+ },
+ {
+  "key": "à venir",
+  "routes": [],
+  "sources": [
+   "js/modules/planning.js:309"
+  ],
+  "count": 1
+ },
+ {
+  "key": "à venir n’attend sa convocation.",
+  "routes": [],
+  "sources": [
+   "js/modules/documents.js:274"
+  ],
+  "count": 1
+ },
+ {
+  "key": "à {0}",
+  "routes": [
+   "document"
+  ],
+  "sources": [],
+  "count": 11
+ },
+ {
+  "key": "échéance sélectionnée",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:203"
+  ],
+  "count": 1
+ },
+ {
+  "key": "échéances sélectionnées",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:203"
+  ],
+  "count": 1
+ },
+ {
+  "key": "échéance…",
+  "routes": [
+   "facturation"
+  ],
+  "sources": [
+   "js/modules/facturation.js:183"
+  ],
+  "count": 9
+ },
+ {
+  "key": "émises",
+  "routes": [],
+  "sources": [
+   "js/modules/facturation.js:336"
+  ],
+  "count": 1
+ }
+]

@@ -66,15 +66,36 @@
     year: function (iso) { return +String(iso).slice(0, 4); }
   });
 
-  var MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-  var MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-  var JOURS = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
-  var JOURS_LONG = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-  TR.cal = { MOIS: MOIS, MOIS_LONG: MOIS_LONG, JOURS: JOURS, JOURS_LONG: JOURS_LONG };
+  /* Calendriers par langue. TR.cal suit la langue de TR.i18n (fr par défaut) ; TR.cal.FR reste toujours français :
+     à utiliser pour les textes enregistrés dans les données (ils ne dépendent pas de la langue d'affichage). */
+  var CAL = {
+    fr: {
+      MOIS: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+      MOIS_LONG: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+      JOURS: ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'],
+      JOURS_LONG: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
+    },
+    en: {
+      MOIS: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      MOIS_LONG: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      JOURS: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      JOURS_LONG: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    },
+    zh: {
+      MOIS: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+      MOIS_LONG: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+      JOURS: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+      JOURS_LONG: ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日']
+    }
+  };
+  var L = (TR.i18n && TR.i18n.lang) || 'fr';
+  var MOIS = CAL[L].MOIS, MOIS_LONG = CAL[L].MOIS_LONG, JOURS = CAL[L].JOURS, JOURS_LONG = CAL[L].JOURS_LONG;
+  TR.cal = { MOIS: MOIS, MOIS_LONG: MOIS_LONG, JOURS: JOURS, JOURS_LONG: JOURS_LONG, FR: CAL.fr, all: CAL, lang: L };
 
   /* ---------- Formats ---------- */
   // Intl sépare les milliers par une espace fine insécable (U+202F) que toutes les polices n'ont pas : on la remplace par une insécable classique.
-  function nf(opts) { var f = new Intl.NumberFormat('fr-FR', opts); return { format: function (n) { return f.format(n).replace(/[\u202f\u2009]/g, '\u00a0'); } }; }
+  var LOCALE = { fr: 'fr-FR', en: 'en-GB', zh: 'zh-CN' }[L];
+  function nf(opts) { var f = new Intl.NumberFormat(LOCALE, opts); return { format: function (n) { return f.format(n).replace(/[\u202f\u2009]/g, '\u00a0'); } }; }
   var nf0 = nf({ maximumFractionDigits: 0 });
   var nf1 = nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 });
   var nf2 = nf({ minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -86,12 +107,19 @@
     money: function (n, cur, opts) {
       n = n || 0;
       if (cur === 'XOF') return nf0.format(Math.round(n)) + ' F CFA';
+      if (L !== 'fr') return (n < 0 ? '-' : '') + '€' + (opts && opts.cents ? nf2.format(Math.abs(n)) : nf0.format(Math.abs(Math.round(n)))); // en et zh : €12,000
       return (opts && opts.cents ? nf2.format(n) : nf0.format(Math.round(n))) + ' €';
     },
     /* Montant abrégé pour les indicateurs : 128 k€, 1,4 M€, 12,5 M F CFA. */
     kmoney: function (n, cur) {
       n = n || 0;
       var unit = cur === 'XOF' ? ' F CFA' : '€', a = Math.abs(n);
+      if (L !== 'fr') { // €128k, €1.4M, 12.5M F CFA
+        var xof = cur === 'XOF', pre = xof ? '' : '€', suf = xof ? ' F CFA' : '';
+        if (a >= 1e6) return (n < 0 ? '-' : '') + pre + nf1.format(a / 1e6).replace(/[.,]0$/, '') + 'M' + suf;
+        if (a >= 1e4) return (n < 0 ? '-' : '') + pre + nf0.format(a / 1e3) + 'k' + suf;
+        return F.money(n, cur);
+      }
       if (a >= 1e6) return nf1.format(n / 1e6).replace(',0', '') + ' M' + (cur === 'XOF' ? unit : '€');
       if (a >= 1e4 && cur !== 'XOF') return nf0.format(n / 1e3) + ' k€';
       if (a >= 1e4) return nf0.format(n / 1e3) + ' k' + unit;
@@ -101,12 +129,28 @@
     fromEur: function (n, cur) { return cur === 'XOF' ? Math.round((n * TR.XOF_PER_EUR) / 500) * 500 : n; },
     pct: function (x, digits) {
       if (x == null || isNaN(x)) return '—';
-      return (digits ? nf1.format(x * 100) : nf0.format(Math.round(x * 100))) + ' %';
+      return (digits ? nf1.format(x * 100) : nf0.format(Math.round(x * 100))) + (L === 'fr' ? ' %' : '%');
     },
     /* style : 'court' 12 janv. · 'moyen' 12 janv. 2027 (défaut) · 'long' mardi 12 janvier 2027 · 'num' 12/01/2027 · 'jour' mar. 12 */
     date: function (iso, style) {
       if (!iso) return '—';
       var d = toDate(iso), j = d.getDate(), m = d.getMonth(), y = d.getFullYear();
+      if (L === 'zh') {
+        if (style === 'num') return y + '/' + pad(m + 1) + '/' + pad(j);
+        if (style === 'court') return (m + 1) + '月' + j + '日';
+        if (style === 'jour') return j + '日 ' + JOURS[D.dow(iso) - 1];
+        if (style === 'long') return y + '年' + (m + 1) + '月' + j + '日 ' + JOURS_LONG[D.dow(iso) - 1];
+        if (style === 'mois') return y + '年' + (m + 1) + '月';
+        return y + '年' + (m + 1) + '月' + j + '日';
+      }
+      if (L === 'en') {
+        if (style === 'num') return pad(j) + '/' + pad(m + 1) + '/' + y;
+        if (style === 'court') return j + ' ' + MOIS[m];
+        if (style === 'jour') return JOURS[D.dow(iso) - 1] + ' ' + j;
+        if (style === 'long') return JOURS_LONG[D.dow(iso) - 1] + ' ' + j + ' ' + MOIS_LONG[m] + ' ' + y;
+        if (style === 'mois') return MOIS_LONG[m] + ' ' + y;
+        return j + ' ' + MOIS[m] + ' ' + y;
+      }
       if (style === 'num') return pad(j) + '/' + pad(m + 1) + '/' + y;
       if (style === 'court') return j + ' ' + MOIS[m];
       if (style === 'jour') return JOURS[D.dow(iso) - 1] + ' ' + j;
@@ -114,18 +158,18 @@
       if (style === 'mois') return MOIS_LONG[m] + ' ' + y;
       return j + ' ' + MOIS[m] + ' ' + y;
     },
-    time: function (isoDateTime) { return isoDateTime && isoDateTime.length > 10 ? isoDateTime.slice(11, 16).replace(':', ' h ') : ''; },
+    time: function (isoDateTime) { return isoDateTime && isoDateTime.length > 10 ? (L === 'fr' ? isoDateTime.slice(11, 16).replace(':', ' h ') : isoDateTime.slice(11, 16)) : ''; },
     dateTime: function (isoDateTime) {
       if (!isoDateTime) return '—';
       var t = F.time(isoDateTime);
-      return F.date(isoDateTime, 'moyen') + (t ? ' à ' + t : '');
+      return F.date(isoDateTime, 'moyen') + (t ? (L === 'fr' ? ' à ' : L === 'en' ? ', ' : ' ') + t : '');
     },
     range: function (a, b) {
       if (!a) return '—';
       if (!b || a === b) return F.date(a);
       var da = toDate(a), db = toDate(b);
       if (da.getFullYear() === db.getFullYear() && da.getMonth() === db.getMonth())
-        return da.getDate() + ' – ' + F.date(b);
+        return L === 'zh' ? F.date(a) + ' – ' + db.getDate() + '日' : da.getDate() + ' – ' + F.date(b);
       if (da.getFullYear() === db.getFullYear()) return F.date(a, 'court') + ' – ' + F.date(b);
       return F.date(a) + ' – ' + F.date(b);
     },
@@ -140,7 +184,7 @@
       if (n < -1 && n > -60) return 'il y a ' + -n + ' j';
       return F.date(iso);
     },
-    hours: function (h) { return (Math.round(h * 10) / 10 + '').replace('.', ',') + ' h'; },
+    hours: function (h) { var t = Math.round(h * 10) / 10 + ''; return L === 'fr' ? t.replace('.', ',') + ' h' : t + (L === 'zh' ? ' 小时' : ' h'); },
     initials: function (name) {
       var p = String(name || '').trim().split(/\s+/);
       return ((p[0] || '').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase();

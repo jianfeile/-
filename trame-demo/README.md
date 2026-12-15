@@ -24,6 +24,8 @@ Le fil conducteur : une demande saisie sur le site devient une opportunité, pui
 index.html            gabarit, ordre de chargement des scripts
 css/trame.css         système visuel (jetons, composants)
 css/modules/*.css     styles propres à un module (facultatif, classes préfixées)
+js/core/i18n.js       langues fr / en / zh : traduction du DOM, dictionnaires TR.i18n.add / addPatterns, TR.i18n.t
+js/i18n/*.js          dictionnaires (glossaire partagé, socle, groupe-a/b/c) ; tools/i18n/glossaire.md = terminologie
 js/core/util.js       TR.html (gabarits échappés), dates TR.d, formats TR.fmt, hasard à graine TR.prng
 js/core/store.js      base en mémoire TR.db, lecture/écriture, persistance, synchronisation entre onglets
 js/core/rules.js      règles métier TR.rules : statuts, pièces, financements, échéanciers, jours ouvrés, référentiel qualité
@@ -70,8 +72,17 @@ Règles :
 6. **Fenêtres et messages** : `ui.modal`, `ui.confirm`, `ui.toast`. Jamais `alert`, `confirm`, `prompt`, `window.print`, `window.open` ni téléchargement : la page doit fonctionner dans un cadre isolé. Un export s'affiche dans une fenêtre avec `ui.copy(texte, libellé)`.
 7. **Périmètre** : respecter le site choisi dans la barre du haut (`S.inScope(objet)`, `S.cur()` pour la devise, `S.conv(montant, devise)` pour consolider).
 8. **Aucun bouton factice** : tout ce qui est cliquable produit un effet réel sur les données ou ouvre un vrai contenu.
-9. **Textes** : français, vouvoiement, apostrophe typographique (’), pas d'anglicisme, pas de jargon technique à l'écran.
+9. **Textes** : français, vouvoiement, apostrophe typographique (’), pas d'anglicisme, pas de jargon technique à l'écran. Tout texte visible doit pouvoir être traduit par `js/core/i18n.js` (voir « Langues ») : pas de texte français dans un attribut `data-*` ni dans une image.
 10. **Styles** : composants de `css/trame.css`. Les compléments d'un module vont dans `css/modules/<module>.css`, avec des classes préfixées (`.pl-…` pour le planning, etc.).
+
+## Langues (français, anglais, chinois simplifié)
+
+Les écrans s'écrivent toujours en français ; `js/core/i18n.js` traduit le DOM quand la langue n'est pas `fr` (sélecteur FR · EN · 中文 dans la barre du haut, choix conservé dans `localStorage` sous `trame.lang`). Un lien `index.html?lang=en` (ou `zh`) ouvre directement dans la langue voulue. Dates et nombres suivent la langue (`TR.cal`, `TR.fmt`) ; montants `€12,000` en anglais et en chinois.
+
+- **Dictionnaires** : `TR.i18n.add('en', { 'Texte français': 'English text' })`, clé = texte français exact. Les nombres, dates, montants, codes (`SES-26-001`), e-mails et noms propres de la base sont remplacés par `{0}`, `{1}`… : `'Il reste {0} places': '{0} places left'`.
+- **Phrases dynamiques** : `TR.i18n.addPatterns('en', [[/^Relance envoyée à (.+)$/, 'Reminder sent to $1']])` (`$tN` = capture traduite, ou une fonction). `TR.i18n.keep([...])` laisse des marques telles quelles. Les textes composés (`A · B`, `A — B`, `A : B`, `A, B`) sont traduits morceau par morceau.
+- **Hors DOM** : `TR.i18n.t('Texte français')`. Ne jamais traduire dans `render` : écrire en français et laisser la couche faire. Les textes enregistrés dans les données restent en français (`TR.cal.FR` pour les noms de mois).
+- **Outils** : `node tools/i18n-harvest.js` (catalogue des textes à traduire → `tools/i18n/catalog.json` et `tools/i18n/parts/*.json`) ; `node tools/i18n-check.js [--lang en|zh] [--routes a,b] [--shots dossier] [--fr]` (manques, français résiduel, erreurs de console ; code de sortie 1 s'il en reste).
 
 ## Données
 

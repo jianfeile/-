@@ -37,6 +37,8 @@ node tools/e2e.js
 
 ## Déployer derrière HTTPS (région UE)
 
+Procédure complète sur une VM Debian/Ubuntu (Caddy, systemd, sauvegarde, effacement) : [deploy/DEPLOIEMENT.md](deploy/DEPLOIEMENT.md).
+
 Les **service workers n’existent que dans un contexte sécurisé** (HTTPS, hors `localhost`) : sans HTTPS, pas de mise en cache de l’application, donc pas de rechargement hors connexion. Il faut aussi HTTPS pour que `navigator.storage.persist()` et l’installation sur l’écran d’accueil fonctionnent normalement. Placer le conteneur derrière un reverse proxy TLS (Caddy, Traefik, nginx, ou le routeur de la plateforme) hébergé dans une région UE.
 
 ```bash

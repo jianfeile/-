@@ -1,0 +1,33 @@
+# Trame · Émargement — reverse proxy HTTPS (Caddy 2).
+# Remplacer emargement.exemple.fr par votre nom de domaine (enregistrement DNS A déjà créé,
+# ports 80 et 443 ouverts) : Caddy obtient et renouvelle seul le certificat Let’s Encrypt.
+#
+# Copier ce fichier vers /etc/caddy/Caddyfile puis : systemctl reload caddy
+
+emargement.exemple.fr {
+	# Compression des réponses texte
+	encode zstd gzip
+
+	# L’application envoie déjà : Content-Security-Policy, X-Content-Type-Options,
+	# Referrer-Policy et X-Frame-Options. Ils ne sont donc PAS repris ici.
+	# Le proxy ajoute seulement ce que l’application ne peut pas savoir (HTTPS) :
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Caddy transmet X-Forwarded-For (adresse réelle du client) et X-Forwarded-Proto :
+	# c’est ce qu’attend TRUST_PROXY=1. L’application n’écoute que sur 127.0.0.1.
+	reverse_proxy 127.0.0.1:3000 {
+		health_uri /api/health
+		health_interval 30s
+	}
+
+	log {
+		output file /var/log/caddy/emargement.log {
+			roll_size 10mb
+			roll_keep 10
+		}
+	}
+}

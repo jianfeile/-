@@ -1,0 +1,50 @@
+# Trame · Émargement — service systemd.
+# Installation : cp trame-emargement.service /etc/systemd/system/ && systemctl daemon-reload
+#                systemctl enable --now trame-emargement
+# Le secret ADMIN_TOKEN n’est PAS dans ce fichier ni dans le dépôt : il est lu dans
+# /etc/trame-emargement.env (voir DEPLOIEMENT.md).
+
+[Unit]
+Description=Trame · Émargement (serveur Node)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=trame
+Group=trame
+WorkingDirectory=/opt/trame-emargement
+EnvironmentFile=/etc/trame-emargement.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=DATA_DIR=/var/lib/trame-emargement
+Environment=TRUST_PROXY=1
+ExecStart=/usr/bin/node /opt/trame-emargement/server.js
+
+# Redémarrage automatique en cas d’arrêt anormal
+Restart=on-failure
+RestartSec=5
+
+# Durcissement
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+# Seul répertoire en écriture : les données (journal et ancrage)
+ReadWritePaths=/var/lib/trame-emargement
+
+[Install]
+WantedBy=multi-user.target

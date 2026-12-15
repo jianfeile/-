@@ -188,6 +188,8 @@
   I.addPatterns('en', [
     [/^Bonjour ([^,]+),$/, 'Hello $1,'], [/^Bonjour ([^,]+)$/, 'Hello $1'], [/^Bonjour,?$/, 'Hello,']
   ]);
+  /* Formes courtes des étiquettes de domaine (ui.sys). */
+  I.add('en', { 'étiquette : Scolarité': 'Academics' });
   I.addPatterns('zh', [
     [/^Bonjour ([^,]+),$/, '$1，您好：'], [/^Bonjour ([^,]+)$/, '$1，您好'], [/^Bonjour,?$/, '您好：']
   ]);

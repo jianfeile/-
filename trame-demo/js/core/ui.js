@@ -71,7 +71,12 @@
   /* ui.status('enrol', 'inscrit') — kind : opp | enrol | session | invoice | doc | attendance */
   ui.status = function (kind, id) { var m = R.meta(kind, id); return ui.pill(m.label, m.tone); };
   ui.chip = function (label) { return h`<span class="chip">${label}</span>`; };
-  ui.sys = function (system) { var m = R.systems[system] || { tone: 'neutral' }; return h`<span class="tag-sys tag-sys--${m.tone}">${system}</span>`; };
+  ui.sys = function (system) {
+    var m = R.systems[system] || { tone: 'neutral' }, I = TR.i18n, k = 'étiquette : ' + system;
+    /* Hors français, une étiquette peut avoir sa forme courte (« Scolarité » : menu « Academic administration », étiquette « Academics »). */
+    if (I && I.lang !== 'fr' && I.has(I.lang, k)) return h`<span class="tag-sys tag-sys--${m.tone}" data-i18n-skip>${I.t(k)}</span>`;
+    return h`<span class="tag-sys tag-sys--${m.tone}">${system}</span>`;
+  };
   function hue(name) { var s = 0, n = String(name || ''); for (var i = 0; i < n.length; i++) s = (s + n.charCodeAt(i) * (i + 1)) % 6; return s + 1; }
   ui.avatar = function (name, size) { return h`<span class="avatar avatar--h${hue(name)}${size ? ' avatar--' + size : ''}" aria-hidden="true">${F.initials(name)}</span>`; };
   ui.who = function (name, sub, size) { return h`<span class="who">${ui.avatar(name, size)}<span class="grow"><span class="who__name">${name}</span>${sub ? h`<span class="who__sub" style="display:block">${sub}</span>` : ''}</span></span>`; };

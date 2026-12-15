@@ -124,7 +124,7 @@ function pzw_sanitize_settings( $in ) {
 	};
 
 	foreach ( array_keys( pzw_defaults() ) as $k ) {
-		if ( ! array_key_exists( $k, $in ) ) {
+		if ( ! array_key_exists( $k, $in ) || ! is_scalar( $in[ $k ] ) ) {
 			continue;
 		}
 		$v = trim( sanitize_text_field( wp_unslash( (string) $in[ $k ] ) ) );
@@ -226,7 +226,13 @@ function pzw_settings_page() {
 		if ( ! empty( $sm['error'] ) ) {
 			echo '<div class="notice notice-warning inline"><p>' . esc_html( $sm['error'] ) . '</p></div>';
 		}
+		// A static robots.txt is answered by the web server: WordPress cannot add the Sitemap line to it.
+		$robots = ABSPATH . 'robots.txt';
+		if ( is_readable( $robots ) && false === stripos( (string) file_get_contents( $robots ), '/sitemap.xml' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+			echo '<div class="notice notice-warning inline"><p>Un fichier robots.txt statique existe à la racine du site : ajoutez-y la ligne « Sitemap: ' . esc_html( home_url( '/sitemap.xml' ) ) . ' ».</p></div>';
+		}
 		?>
+		<p>Tant que l'extension est active, les autres pages WordPress (ancien site) restent accessibles mais sont servies en « noindex » aux visiteurs. Pour en garder une dans Google : filtre <code>pzw_noindex_leftover</code>.</p>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'pzw' ); ?>
 			<?php foreach ( pzw_fields() as $group ) : ?>

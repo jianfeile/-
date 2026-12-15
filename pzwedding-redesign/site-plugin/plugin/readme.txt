@@ -14,8 +14,14 @@ Public pages of pzwedding.com, served as lean standalone HTML.
 * Stores quote requests in WordPress (menu "Demandes") and e-mails a notification. Requests are deleted automatically after three years.
 * Redirects the addresses of the previous site (301) to the matching section of the new page.
 * Hides user names from anonymous visitors (REST users endpoint, author archives, feeds, oEmbed, core user sitemap).
-* Marks what remains of the previous site as noindex for anonymous visitors while it is active.
+* Marks what remains of the previous site as noindex for anonymous visitors while it is active. To keep one page indexed, return false from the filter `pzw_noindex_leftover` (arguments: true, queried object ID).
 * Replaces the static /sitemap.xml on activation (the previous file is kept as sitemap.xml.pzw-bak and restored on deactivation).
+
+== After installing: three checks ==
+
+1. robots.txt. If a static robots.txt file exists at the web root, WordPress cannot change it: it must contain the line "Sitemap: https://<site>/sitemap.xml" (the settings page warns when it does not).
+2. Caching of assets. `curl -I https://<site>/wp-content/plugins/pz-wedding-site/assets/site.<hash>.css` must show "cache-control: public, max-age=31536000, immutable". If it does not (nginx, or Apache without mod_headers), add a Cloudflare Cache Rule for /wp-content/plugins/pz-wedding-site/assets/* with Edge TTL and Browser TTL of one year.
+3. Notification e-mail. Send one test request from the form and check that the message arrives (and is not in the spam folder). If it is, the domain needs an SPF/DKIM record for the server, or an SMTP plugin.
 
 == Rollback ==
 

@@ -20,10 +20,10 @@ function pzw_legacy_map() {
 	return array(
 		'#^(accueil|mariage-en-croisiere|hello-world)$#'                 => '/',
 		'#^(programme-forfait|a-propos-programme-forfait(-m)?)$#'        => '/#offres',
-		'#^(galeries?(-m|-mobile)?|images|videos)$#'                     => '/#lieux',
+		'#^(galeries?(-m|-mobile)?(/(images|videos))?|images|videos)$#'  => '/#lieux',
 		'#^robes?-de-mariee(-m|-mobile)?$#'                              => '/#robes',
 		'#^contact(-m|-mobile)?$#'                                       => '/#contact',
-		'#^(author/.+|feed|comments/feed|category/.+|tag/.+|\d{4}(/\d{2}){0,2})$#' => '/',
+		'#^(author/.+|(.+/)?feed(/[a-z0-9-]+)?|category/.+|tag/.+|\d{4}(/\d{2}){0,2}(/.+)?)$#' => '/',
 	);
 }
 
@@ -33,7 +33,19 @@ function pzw_legacy_map() {
  * @return array
  */
 function pzw_wp_query_keys() {
-	return array( 'rest_route', 'p', 'page_id', 'preview', 'preview_id', 'preview_nonce', 'elementor-preview', 'elementor_library', 'customize_changeset_uuid', 'wp_customize', 'attachment_id', 'doing_wp_cron', 'wc-ajax', 'robots', 'sitemap' );
+	// WordPress redirects or answers these itself, for everyone.
+	$keys = array( 'p', 'page_id', 'attachment_id', 'robots', 'sitemap' );
+	// Previews and the editors' tools only mean something to a signed-in user.
+	if ( is_user_logged_in() ) {
+		$keys = array_merge( $keys, array( 'preview', 'preview_id', 'preview_nonce', 'elementor-preview', 'elementor_library', 'customize_changeset_uuid', 'wp_customize' ) );
+	}
+	if ( defined( 'ALTERNATE_WP_CRON' ) && ALTERNATE_WP_CRON ) {
+		$keys[] = 'doing_wp_cron';
+	}
+	if ( class_exists( 'WooCommerce' ) ) {
+		$keys[] = 'wc-ajax';
+	}
+	return $keys;
 }
 
 /**
@@ -70,9 +82,8 @@ function pzw_request_path() {
 		}
 		$path = '/' . substr( $path, strlen( $base ) );
 	}
-	if ( false !== strpos( $path, '//' ) ) {
-		return null;
-	}
+	// "//" must not be a way around the router: WordPress treats it as "/".
+	$path = preg_replace( '#/{2,}#', '/', $path );
 	// The previous site also answered under /index.php/slug.
 	$path = preg_replace( '#^/index\.php(/|$)#', '/', $path );
 	return array( trim( $path, '/' ), '/' === substr( $path, -1 ) );
@@ -133,7 +144,8 @@ function pzw_route() {
 	}
 	// phpcs:disable WordPress.Security.NonceVerification
 	$editor = current_user_can( 'edit_pages' );
-	if ( isset( $_GET['rest_route'] ) ) {
+	// Same test as WordPress: an empty rest_route is not a REST request.
+	if ( ! empty( $_GET['rest_route'] ) && is_string( $_GET['rest_route'] ) ) {
 		return;
 	}
 	// User-name enumeration (/?author=1), old search/feed/archive views: not for visitors.
@@ -143,7 +155,8 @@ function pzw_route() {
 			// On our own addresses every such key is redirected; elsewhere only the ones
 			// that reveal login names, so other plugins' URLs are left alone.
 			if ( isset( $_GET[ $k ] ) && ( $ours || in_array( $k, array( 'author', 'author_name', 'feed' ), true ) ) ) {
-				pzw_redirect( '/' );
+				// Our own page again, without the stray parameter (and in the same language).
+				pzw_redirect( $ours && '' !== $path ? '/' . strtolower( $path ) . '/' : '/' );
 			}
 		}
 	}

@@ -266,11 +266,23 @@ function pzw_lead_create( $request ) {
 	$suspect = '';
 	if ( ! empty( $p['pzw_hp'] ) ) {
 		$suspect = 'champ caché rempli';
-	} elseif ( pzw_hit( 'pzw_r_all' ) > PZW_RATE_GLOBAL ) {
-		$suspect = 'volume inhabituel';
+	} else {
+		$all = pzw_hit( 'pzw_r_all' );
+		if ( $all > PZW_RATE_GLOBAL ) {
+			$suspect = 'volume inhabituel';
+			if ( PZW_RATE_GLOBAL + 1 === $all ) {
+				pzw_lead_alert(); // Once per hour: these requests are stored without their own e-mail.
+			}
+		}
 	}
 	if ( '' !== $suspect && pzw_hit( 'pzw_r_sus' ) > PZW_RATE_SUSPECT ) {
-		return $ok; // Flood of junk: stop filling the database.
+		if ( 'volume inhabituel' === $suspect ) {
+			// Nothing more is stored during a flood. Say so: the page then points to WhatsApp and e-mail.
+			$r = $bad( 'rate', 429 );
+			$r->header( 'Retry-After', (string) HOUR_IN_SECONDS );
+			return $r;
+		}
+		return $ok; // Hidden field filled in: a robot, which gets no hint.
 	}
 
 	$summary = implode( "\n", array_filter( array( $contact, $date, $msg ) ) );
@@ -370,6 +382,37 @@ function pzw_lead_notify( $id ) {
 	}
 	$subject = '[PZ Wedding] Demande de devis — ' . $d['name'] . ' (' . $d['service_label'] . ')';
 	wp_mail( $to, $subject, implode( "\n", $lines ), $headers );
+}
+
+/**
+ * One message when the hourly volume becomes abnormal: from then on requests are
+ * stored without an individual e-mail, so somebody has to look at the list.
+ */
+function pzw_lead_alert() {
+	$to = pzw_opt( 'notify_email' );
+	if ( '' === $to || ! is_email( $to ) ) {
+		return;
+	}
+	try {
+		wp_mail(
+			$to,
+			'[PZ Wedding] Volume inhabituel de demandes',
+			implode(
+				"\n",
+				array(
+					'Plus de ' . PZW_RATE_GLOBAL . ' demandes sont arrivées en une heure sur ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '.',
+					'',
+					'Pendant cette heure, les demandes suivantes sont enregistrées avec la mention « Suspect : volume inhabituel » et ne sont plus envoyées une par une par e-mail.',
+					'Il peut s\'agir d\'envois automatiques, mais aussi de vraies demandes : merci de vérifier la liste.',
+					'',
+					admin_url( 'edit.php?post_type=' . PZW_LEAD ),
+				)
+			),
+			array( 'Content-Type: text/plain; charset=UTF-8' )
+		);
+	} catch ( \Throwable $e ) {
+		error_log( 'pz-wedding-site: alert failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+	}
 }
 
 /* ------------------------------------------------------------------ admin */
@@ -490,9 +533,11 @@ add_action(
 						'key'     => '_pzw_suspect',
 						'compare' => 'NOT EXISTS',
 					),
+					// Only robots (hidden field filled in) are left out: "volume inhabituel" may be real customers.
 					array(
-						'key'   => '_pzw_suspect',
-						'value' => '',
+						'key'     => '_pzw_suspect',
+						'value'   => 'champ caché rempli',
+						'compare' => '!=',
 					),
 				),
 				'fields'         => 'ids',

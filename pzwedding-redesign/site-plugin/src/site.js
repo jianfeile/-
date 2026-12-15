@@ -22,10 +22,25 @@
         burger.setAttribute("aria-expanded", open ? "true" : "false");
         onScroll();
       };
-      burger.addEventListener("click", function () { setNav(!nav.classList.contains("open")); });
-      $$("a", nav).forEach(function (a) { a.addEventListener("click", function () { setNav(false); }); });
+      var links = $$("a", nav), isOpen = function () { return nav.classList.contains("open"); };
+      burger.addEventListener("click", function () {
+        setNav(!isOpen());
+        if (isOpen() && links[0]) links[0].focus();
+      });
+      links.forEach(function (a) { a.addEventListener("click", function () { setNav(false); }); });
       d.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && nav.classList.contains("open")) { setNav(false); burger.focus(); }
+        if (!isOpen()) return;
+        if (e.key === "Escape") { setNav(false); burger.focus(); return; }
+        /* The panel sits before the button in the page: leaving it by either end returns to the button. */
+        if (e.key === "Tab" && ((e.shiftKey && d.activeElement === links[0]) || (!e.shiftKey && d.activeElement === links[links.length - 1]))) {
+          e.preventDefault(); setNav(false); burger.focus();
+        }
+      });
+      nav.addEventListener("focusout", function (e) {
+        if (isOpen() && e.relatedTarget && !nav.contains(e.relatedTarget) && e.relatedTarget !== burger) setNav(false);
+      });
+      d.addEventListener("pointerdown", function (e) {
+        if (isOpen() && !nav.contains(e.target) && !burger.contains(e.target)) setNav(false);
       });
     }
   }
@@ -142,6 +157,12 @@
         if (/^(_ga|_gid|_gat|_gcl_|_fbp|_fbc)/.test(n)) domains.forEach(function (dom) { d.cookie = n + "=; Max-Age=0; path=/" + dom; });
       });
     };
+    /* Refusal or withdrawal: switch the tools off first (they rewrite their cookies when the page closes). */
+    var stopTags = function () {
+      if (CFG.ga) w["ga-disable-" + CFG.ga] = true;
+      if (w.fbq) { try { w.fbq("consent", "revoke"); } catch (e) {} }
+      dropCookies();
+    };
     var fromFooter = false;
     var showCk = function () { ck.classList.add("on"); };
     var decide = function (v) {
@@ -151,12 +172,17 @@
       if (fromFooter && ckOpen) ckOpen.focus({ preventScroll: true });
       fromFooter = false;
       if (v === "yes") { loadTags(); return; }
-      dropCookies();
+      stopTags();
       if (before === "yes" && tagsLoaded) w.location.reload(); /* withdrawal: stop the tags already running */
     };
     var consent = readConsent();
     if (consent === "yes") loadTags();
-    else if (consent !== "no") w.setTimeout(showCk, 1800);
+    else if (consent === "no") dropCookies(); /* anything rewritten after the refusal, e.g. by another tab */
+    else w.setTimeout(showCk, 1800);
+    /* The choice was changed in another tab: stop here too, without reloading (a form may be half filled in). */
+    w.addEventListener("storage", function (e) {
+      if (e.key === KEY && tagsLoaded && readConsent() !== "yes") stopTags();
+    });
     $("#ckYes").addEventListener("click", function () { decide("yes"); });
     $("#ckNo").addEventListener("click", function () { decide("no"); });
     if (ckOpen) ckOpen.addEventListener("click", function () { fromFooter = true; showCk(); $("#ckYes").focus(); });
@@ -221,7 +247,8 @@
       return;
     }
     if (!validContact(val("contact"))) return fail(T.errContact, form.elements.contact);
-    if (val("date") && val("date") < today()) return fail(T.errDate, form.elements.date);
+    var dt = val("date");
+    if (dt && (dt < today() || dt > form.elements.date.max)) return fail(T.errDate, form.elements.date);
     var g = form.elements.guests;
     if (!validGuests(val("guests")) || (g.validity && g.validity.badInput)) return fail(T.errGuests, g);
     var btn = $("button[data-via=form]", form), label = $("span", btn), old = label.textContent;
@@ -238,7 +265,8 @@
           /* The request is already stored: the follow-up message only needs to say who is writing. */
           var svc = form.elements.service, ok = $("#okWa");
           if (ok) ok.href = waUrl("PZ Wedding — " + (T.waHead || "") + (T.waSep || ": ") + svc.options[svc.selectedIndex].text + "\n" + val("name"));
-          form.hidden = true; done.hidden = false; done.classList.add("in"); done.focus();
+          form.hidden = true; done.hidden = false; done.classList.add("in");
+          done.focus({ preventScroll: true }); done.scrollIntoView({ block: "start" });
           return;
         }
         if (r.s === 429) return fail(T.errRate);

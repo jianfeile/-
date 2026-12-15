@@ -12,14 +12,24 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 global $wpdb;
 
-// Quote requests, in batches until none is left. wp_delete_post() also removes their meta.
+// Quote requests, in batches. wp_delete_post() also removes their meta and revisions.
 do {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s LIMIT 200", 'pzw_lead' ) );
+	$ids     = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s LIMIT 200", 'pzw_lead' ) );
+	$deleted = 0;
 	foreach ( $ids as $lead_id ) {
-		wp_delete_post( (int) $lead_id, true );
+		if ( wp_delete_post( (int) $lead_id, true ) ) {
+			++$deleted;
+		}
 	}
-} while ( ! empty( $ids ) );
+} while ( $deleted > 0 );
+
+// Whatever could not be deleted that way (another plugin refusing the deletion) goes
+// directly: the erasure promised to the client must not depend on anything else.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE post_id IN ( SELECT ID FROM ( SELECT ID FROM {$wpdb->posts} WHERE post_type = %s ) AS t )", 'pzw_lead' ) );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$wpdb->delete( $wpdb->posts, array( 'post_type' => 'pzw_lead' ) );
 
 delete_option( 'pzw_settings' );
 delete_option( 'pzw_settings_time' );

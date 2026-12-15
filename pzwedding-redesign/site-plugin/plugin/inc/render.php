@@ -40,8 +40,16 @@ function pzw_meta() {
  * @return bool
  */
 function pzw_build_ok() {
-	$m = pzw_meta();
-	return ! empty( $m['langs']['fr'] ) && is_readable( PZW_DIR . 'pages/home-fr.php' );
+	static $ok = null;
+	if ( null === $ok ) {
+		$m  = pzw_meta();
+		$ok = ! empty( $m['langs']['fr'] );
+		// Every fragment, so an incomplete upload falls back to WordPress instead of serving empty pages.
+		foreach ( array( 'home-fr', 'home-en', 'home-zh', 'doc-fr', 'doc-en', 'doc-zh' ) as $f ) {
+			$ok = $ok && is_readable( PZW_DIR . 'pages/' . $f . '.php' );
+		}
+	}
+	return $ok;
 }
 
 /**
@@ -169,6 +177,14 @@ function pzw_head( $a ) {
 	$h[] = '<link rel="icon" href="' . esc_url( $icons[1] ) . '" sizes="192x192">';
 	$h[] = '<link rel="apple-touch-icon" href="' . esc_url( $icons[2] ) . '">';
 
+	// The first-screen image is requested before the fonts: it is the largest paint.
+	if ( ! empty( $a['home'] ) && ! empty( $meta['hero']['files'] ) ) {
+		$set = array();
+		foreach ( $meta['hero']['files'] as $f ) {
+			$set[] = $assets . $f['f'] . ' ' . (int) $f['w'] . 'w';
+		}
+		$h[] = '<link rel="preload" as="image" type="image/webp" imagesrcset="' . esc_attr( implode( ', ', $set ) ) . '" imagesizes="' . esc_attr( $meta['hero']['sizes'] ) . '" fetchpriority="high">';
+	}
 	// Critical resources: the fonts the first screen is set in, per language.
 	$fonts = 'zh' === $a['lang'] ? array( 'noto', 'figtree' ) : array( 'bodoni', 'figtree' );
 	if ( 'zh' !== $a['lang'] && ! empty( $a['home'] ) ) {
@@ -176,13 +192,6 @@ function pzw_head( $a ) {
 	}
 	foreach ( $fonts as $f ) {
 		$h[] = '<link rel="preload" href="' . esc_url( $assets . $meta['fonts'][ $f ] ) . '" as="font" type="font/woff2" crossorigin>';
-	}
-	if ( ! empty( $a['home'] ) && ! empty( $meta['hero']['files'] ) ) {
-		$set = array();
-		foreach ( $meta['hero']['files'] as $f ) {
-			$set[] = $assets . $f['f'] . ' ' . (int) $f['w'] . 'w';
-		}
-		$h[] = '<link rel="preload" as="image" type="image/webp" imagesrcset="' . esc_attr( implode( ', ', $set ) ) . '" imagesizes="' . esc_attr( $meta['hero']['sizes'] ) . '" fetchpriority="high">';
 	}
 	$h[] = '<link rel="stylesheet" href="' . esc_url( $assets . $meta['css'] ) . '">';
 	$h[] = '<script>document.documentElement.className+=" js"</script>';
